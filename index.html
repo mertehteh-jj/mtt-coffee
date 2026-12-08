@@ -310,6 +310,16 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
     </div>
     <button class="btn ghost" onclick="openDocs('buyParchment')">ดู แก้ไข หรือลบรายการที่บันทึกไว้</button>
     <button class="btn ghost" onclick="go('other')">ตัดจ่ายอื่นๆ และตรวจนับ</button>
+    <div class="steps" style="margin-top:18px">
+      <div class="fork">เอกสารสำหรับลูกค้า</div>
+      <button class="step" onclick="openQd('quote')"><span class="no" style="background:var(--s6);color:var(--s6d)"><svg class="ic"><use href="#i-file"/></svg></span>
+        <span class="tx"><b>ใบเสนอราคา</b><small>ออกฉบับแก้ไข V2, V3 ได้ · ไม่ตัดสต๊อก</small></span><span class="ar">›</span></button>
+      <button class="step" onclick="openQd('deposit')"><span class="no" style="background:var(--s5);color:var(--s5d)"><svg class="ic"><use href="#i-coin"/></svg></span>
+        <span class="tx"><b>ใบรับเงินมัดจำ</b><small>ใส่ยอดเต็ม + % มัดจำ · ดึงจากใบเสนอราคาได้</small></span><span class="ar">›</span></button>
+      <button class="step" onclick="openReceiptList()"><span class="no" style="background:var(--s1);color:var(--s1d)"><svg class="ic"><use href="#i-receipt"/></svg></span>
+        <span class="tx"><b>ใบเสร็จรับเงิน</b><small>ออกจากรายการขาย · เลือกใบมัดจำมาหักได้</small></span><span class="ar">›</span></button>
+      <button class="btn ghost" style="margin-top:2px" onclick="openQdList('quote')">ดูใบเสนอราคา / ใบมัดจำที่ออกแล้ว</button>
+    </div>
   </div>
 </section>
 
@@ -428,13 +438,14 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
     <div class="card">
       <h3>เพิ่มรายการ</h3>
       <div class="seg" style="margin-top:10px">
-        <button class="on" data-k="ซอง" onclick="kindTab('ซอง')">เมล็ดคั่ว (ซอง)</button>
+        <button class="on" data-k="ซอง" onclick="kindTab('ซอง')">คั่ว (ซอง)</button>
+        <button data-k="kgR" onclick="kindTab('kgR')">คั่ว (kg)</button>
         <button data-k="kg" onclick="kindTab('kg')">สารเขียว (kg)</button>
       </div>
       <div id="kBag">
         <label for="a5Roast">ระดับคั่ว</label><select id="a5Roast" onchange="fill5()"></select>
-        <label for="a5Size">ขนาด</label>
-        <div class="seg" id="sizeSeg" style="margin-top:2px"></div>
+        <div id="kSize"><label for="a5Size">ขนาด</label>
+        <div class="seg" id="sizeSeg" style="margin-top:2px"></div></div>
       </div>
       <div id="kKg" style="display:none">
         <label for="a5Green">สินค้า</label><select id="a5Green" onchange="fill5()"></select>
@@ -625,6 +636,8 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
         <div><label for="rCTel">โทรผู้ติดต่อ</label><input id="rCTel" inputmode="tel"></div>
       </div>
 
+      <label for="rDepPick">เลือกใบรับเงินมัดจำที่จะหัก</label>
+      <select id="rDepPick" onchange="pickDeposit()"></select>
       <div class="g2">
         <div><label for="rDep">หักมัดจำ (บาท)</label><input id="rDep" type="number" inputmode="decimal" step="any" value="0" oninput="rPrev()"></div>
         <div><label for="rDepRef">เลขที่ใบมัดจำ</label><input id="rDepRef" placeholder="-"></div>
@@ -657,6 +670,76 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
   </div>
 </section>
 
+<!-- ══ ใบเสนอราคา / ใบรับเงินมัดจำ ══ -->
+<section id="s-qd" class="screen">
+  <div class="top"><button class="back" onclick="go('rec')">‹</button><h2 style="flex:1" id="qdTitle">ใบเสนอราคา</h2>
+    <button class="link" onclick="openQdList(QD.type)">ที่ออกแล้ว</button></div>
+  <div class="wrap">
+    <div class="card">
+      <div class="g2">
+        <div><label for="qNo">เลขที่</label><input id="qNo" oninput="qPrev()"></div>
+        <div><label for="qDate">วันที่</label><input id="qDate" type="date" onchange="qValidAuto();qPrev()"></div>
+      </div>
+      <div class="hint" id="qInfo"></div>
+      <div id="qValidBox"><label for="qValid">ยืนราคาถึง</label><input id="qValid" type="date" onchange="qPrev()"></div>
+      <div id="qRefBox" style="display:none">
+        <label for="qRef">ดึงรายการจากใบเสนอราคา <span style="color:var(--muted)">· ไม่บังคับ</span></label>
+        <select id="qRef" onchange="pullQuote()"></select>
+      </div>
+    </div>
+    <div class="card">
+      <h3><span class="ttl"><svg class="ic"><use href="#i-home"/></svg>ลูกค้า</span></h3>
+      <label for="qCPick">เลือกลูกค้าที่เคยบันทึก</label><select id="qCPick" onchange="qPickCust()"></select>
+      <label for="qName">ชื่อลูกค้า</label><input id="qName" oninput="qPrev()">
+      <label for="qAddr1">ที่อยู่</label><input id="qAddr1" placeholder="บรรทัดที่ 1">
+      <input id="qAddr2" placeholder="บรรทัดที่ 2" style="margin-top:6px">
+      <div class="g2">
+        <div><label for="qTel">โทร</label><input id="qTel" inputmode="tel"></div>
+        <div><label for="qTax">เลขประจำตัวผู้เสียภาษี</label><input id="qTax" inputmode="numeric"></div>
+      </div>
+      <div class="g2">
+        <div><label for="qContact">ผู้ติดต่อ</label><input id="qContact"></div>
+        <div><label for="qCTel">โทรผู้ติดต่อ</label><input id="qCTel" inputmode="tel"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3><span class="ttl"><svg class="ic"><use href="#i-bean"/></svg>รายการ</span><span class="pill" id="qCount">0</span></h3>
+      <div id="qLines"></div>
+      <button class="btn ghost" onclick="qAddLine()"><svg class="ic sm"><use href="#i-plus"/></svg>เพิ่มรายการ</button>
+    </div>
+    <div class="card">
+      <label for="qNote">หมายเหตุ</label><textarea id="qNote" rows="2" oninput="qPrev()"></textarea>
+      <label for="qSignPick" id="qSignLb">ผู้เสนอราคา</label><select id="qSignPick" onchange="qPickSigner()"></select>
+      <input id="qSigner" placeholder="พิมพ์ชื่อ" style="margin-top:6px" oninput="qPrev()">
+      <label for="qCopies">พิมพ์</label>
+      <select id="qCopies">
+        <option value="both">ต้นฉบับ + สำเนา (2 แผ่น)</option>
+        <option value="orig">ต้นฉบับอย่างเดียว</option>
+        <option value="copy">สำเนาอย่างเดียว</option>
+      </select>
+      <div class="prev" id="qPrev">—</div>
+      <button class="btn b6" id="btnQd" onclick="makeQd(false)">สร้างเอกสาร</button>
+      <button class="btn ghost" id="btnQdNew" style="display:none" onclick="makeQd(true)">ออกเป็นฉบับแก้ไขใหม่</button>
+      <div class="hint">หน้าเอกสารจะเปิดขึ้นมา กดพิมพ์แล้วเลือก <b>บันทึกเป็น PDF</b> ได้ · ระบบเก็บไฟล์ลง Google Drive โฟลเดอร์เดียวกับใบเสร็จให้ด้วย · เอกสารนี้ไม่ตัดสต๊อก</div>
+    </div>
+  </div>
+  <datalist id="unitList"><option>kg</option><option>ถุง</option><option>ซอง</option><option>กล่อง</option><option>ชิ้น</option></datalist>
+</section>
+
+<section id="s-qdlist" class="screen">
+  <div class="top"><button class="back" onclick="go('rec')">‹</button><h2 style="flex:1" id="qlTitle">ใบเสนอราคาที่ออกแล้ว</h2>
+    <button class="link" onclick="openQd(QL)">+ ออกใบใหม่</button></div>
+  <div class="wrap">
+    <div class="seg" style="margin-bottom:11px">
+      <button data-ql="quote" onclick="openQdList('quote')">ใบเสนอราคา</button>
+      <button data-ql="deposit" onclick="openQdList('deposit')">ใบรับเงินมัดจำ</button>
+    </div>
+    <input id="qlSearch" placeholder="ค้นหาเลขที่หรือชื่อลูกค้า" oninput="renderQdList()" style="margin-bottom:11px">
+    <div class="card"><div id="qlList"><div class="empty">กำลังโหลด…</div></div></div>
+    <div class="hint" id="qlHint"></div>
+  </div>
+</section>
+
 <!-- ══ ตั้งค่า ══ -->
 <section id="s-set" class="screen">
   <div class="top"><button class="back" onclick="go('home')">‹</button><h2 style="flex:1">ตั้งค่า</h2></div>
@@ -686,7 +769,7 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
 <div class="toast" id="toast"></div>
 
 <script>
-var APPVER='2026.11.02-แก้ข้อความระดับคั่ว';   /* แก้เลขนี้ทุกครั้งที่แก้ไฟล์ จะได้รู้ว่าเครื่องโหลดตัวใหม่แล้วหรือยัง */
+var APPVER='2026.12.08-ใบเสนอราคา-มัดจำ';   /* แก้เลขนี้ทุกครั้งที่แก้ไฟล์ จะได้รู้ว่าเครื่องโหลดตัวใหม่แล้วหรือยัง */
 var CFG=JSON.parse(localStorage.getItem('mttCfg')||'{}');
 var DATA=JSON.parse(localStorage.getItem('mttData')||'null');
 var BOX=JSON.parse(localStorage.getItem('mttBox')||'[]');
@@ -946,7 +1029,7 @@ function go(t){
   document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on');});
   $('s-'+t).classList.add('on');
   var mainTab={home:'home',rec:'rec',stock:'stock',sum:'sum'}[t] ||
-    (t.indexOf('f')===0||t==='other'||t==='spec'||t==='docs'||t==='rcp'||t==='rcplist'?'rec':
+    (t.indexOf('f')===0||t==='other'||t==='spec'||t==='docs'||t==='rcp'||t==='rcplist'||t==='qd'||t==='qdlist'?'rec':
     (t==='det'||t==='new'?'stock':''));
   document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.t===mainTab);});
   window.scrollTo(0,0);
@@ -1073,8 +1156,8 @@ var SHOP_FALLBACK={
   logo:'/logo.png',
   footer:'สินค้าตามรายการข้างต้นแม้จะได้ส่งมอบให้แก่ผู้ซื้อแล้วก็ยังคงเป็นทรัพย์สินของผู้ขายจนกว่าผู้ซื้อจะได้ชำระเงินเรียบร้อยแล้ว'
 };
-function shopInfo(){
-  var src=(RCP&&RCP.seller)?RCP.seller:{};
+function shopInfo(sel){
+  var src=sel||((RCP&&RCP.seller)?RCP.seller:{});
   var out={};
   Object.keys(SHOP_FALLBACK).forEach(function(k){
     var v=src[k];
@@ -1105,6 +1188,7 @@ function openReceipt(docNo){
       (d.customers||[]).map(function(x,i){return '<option value="'+i+'">'+esc(x.name)+'</option>';}).join('');
     var sel=(d.customers||[]).findIndex(function(x){return x.name===(c.name||'');});
     if(sel>=0) $('rPick').value=String(sel);
+    renderDepPick();
 
     var rc=d.receivers||[];
     $('rRecvPick').innerHTML='<option value="">— พิมพ์ใหม่เอง —</option>'+
@@ -1187,7 +1271,7 @@ function pickCust(){
   $('rName').value=c.name||''; $('rAddr1').value=c.addr1||''; $('rAddr2').value=c.addr2||'';
   $('rTel').value=c.tel||''; $('rTax').value=c.taxId||'';
   $('rContact').value=c.contact||''; $('rCTel').value=c.contactTel||'';
-  rPrev();
+  renderDepPick(); rPrev();
 }
 
 function rPrev(){
@@ -1403,6 +1487,385 @@ function bahtTH(amount){
   return rd(baht)+'บาท'+(sat>0?rd(sat)+'สตางค์':'ถ้วน');
 }
 
+
+/* ══════════ ใบเสนอราคา · ใบรับเงินมัดจำ (เอกสารอิสระ ไม่ตัดสต๊อก) ══════════ */
+var QD={type:'quote',form:null,lines:[],editNo:'',base:'',ver:1}, QL='quote', QLIST=[];
+var QDNAME={quote:'ใบเสนอราคา',deposit:'ใบรับเงินมัดจำ'};
+function money2(v){ return (Math.round((Number(v)||0)*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function addDaysIso(isoStr,n){ var d=new Date(isoStr+'T00:00:00'); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+
+/* เปิดฟอร์มใบใหม่ (หรือแก้ไขใบเดิมเมื่อส่ง doc มา) */
+function openQd(type,doc,copyFrom){
+  QD.type=type; QD.editNo=doc?doc.no:''; QD.base=doc?doc.base:''; QD.ver=doc?(doc.ver||1):1;
+  toast('กำลังเตรียม'+QDNAME[type]+'…');
+  return api('docForm',{type:type}).then(function(fm){
+    QD.form=fm;
+    var dep=type==='deposit';
+    $('qdTitle').textContent=(doc?'แก้ไข':'ออก')+QDNAME[type];
+    $('btnQd').className='btn '+(dep?'b5':'b6');
+    $('btnQd').textContent=doc?'บันทึกทับและสร้างใหม่':'สร้าง'+QDNAME[type];
+    $('btnQdNew').style.display=(doc&&type==='quote')?'flex':'none';
+    $('qValidBox').style.display=dep?'none':'block';
+    $('qRefBox').style.display=dep?'block':'none';
+    $('qSignLb').textContent=dep?'ผู้รับเงิน':'ผู้เสนอราคา';
+    $('qNo').value=doc?doc.no:(type==='quote'?fm.nextNo+'V1':fm.nextNo);
+    $('qNo').disabled=!!doc;
+    $('qDate').value=doc?doc.date:iso();
+    $('qInfo').innerHTML=doc
+      ? '<span style="color:var(--warn)">แก้ไข '+esc(doc.no)+' · กดบันทึกทับจะใช้เลขเดิมและแทนไฟล์ใน Drive'+(type==='quote'?' · หรือออกเป็นฉบับแก้ไขใหม่ (V'+(QD.ver+1)+') โดยเก็บฉบับเดิมไว้':'')+'</span>'
+      : (type==='quote'?'แก้ไขภายหลังแล้วออกเป็นฉบับใหม่ได้ (V2, V3…)':'ใส่ยอดเต็มกับ % มัดจำ ระบบคำนวณยอดรับและข้อความในรายละเอียดให้');
+    if(type==='quote') $('qValid').value=doc?(doc.validUntil||''):(fm.validDays>0?addDaysIso($('qDate').value,fm.validDays):'');
+    $('qNote').value=doc?(doc.note||''):(type==='quote'?(fm.defaultNote||''):'');
+    /* ลูกค้า */
+    $('qCPick').innerHTML='<option value="">— พิมพ์ใหม่เอง —</option>'+
+      (fm.customers||[]).map(function(x,i){return '<option value="'+i+'">'+esc(x.name)+'</option>';}).join('');
+    setQCust(doc?doc.customer:{});
+    var si=(fm.customers||[]).findIndex(function(x){return doc&&x.name===(doc.customer||{}).name;});
+    $('qCPick').value=si>=0?String(si):'';
+    /* ผู้ลงนาม */
+    var rc=fm.receivers||[];
+    $('qSignPick').innerHTML='<option value="">— พิมพ์ใหม่เอง —</option>'+rc.map(function(x,i){return '<option value="'+i+'">'+esc(x.name)+'</option>';}).join('');
+    if(doc&&doc.signer){ $('qSigner').value=doc.signer; var k=rc.findIndex(function(x){return x.name===doc.signer;}); $('qSignPick').value=k>=0?String(k):''; }
+    else if(rc.length){ $('qSignPick').value='0'; $('qSigner').value=rc[0].name; }
+    else $('qSigner').value=(fm.seller&&fm.seller.receiver)||'';
+    /* อ้างอิงใบเสนอราคา (ฝั่งมัดจำ) */
+    if(dep){
+      $('qRef').innerHTML='<option value="">— ไม่อ้างอิง —</option>'+(fm.quotes||[]).filter(function(q){return !q.superseded;}).map(function(q){
+        return '<option value="'+esc(q.no)+'">'+esc(q.no)+' · '+esc(q.customer||'')+' · '+f(q.total)+'</option>';}).join('');
+      $('qRef').value=doc?(doc.ref||''):'';
+    }
+    QD.lines=doc?(doc.lines||[]).map(function(l){return Object.assign({},l);}):[];
+    if(!doc&&copyFrom) return pullQuote(copyFrom);
+    if(!QD.lines.length) qAddLine(true);
+    renderQLines(); go('qd');
+  }).catch(function(e){ toast(e.message,'err'); });
+}
+function setQCust(c){
+  c=c||{};
+  $('qName').value=c.name||''; $('qAddr1').value=c.addr1||''; $('qAddr2').value=c.addr2||'';
+  $('qTel').value=c.tel||''; $('qTax').value=c.taxId||''; $('qContact').value=c.contact||''; $('qCTel').value=c.contactTel||'';
+}
+function qPickCust(){
+  var i=$('qCPick').value; if(i==='') return;
+  setQCust((QD.form.customers||[])[+i]); qPrev();
+}
+function qPickSigner(){
+  var i=$('qSignPick').value; if(i==='') return;
+  var r=(QD.form.receivers||[])[+i]; if(r) $('qSigner').value=r.name; qPrev();
+}
+function qValidAuto(){
+  if(QD.type!=='quote'||!QD.form||!(QD.form.validDays>0)||QD.editNo) return;
+  $('qValid').value=addDaysIso($('qDate').value||iso(),QD.form.validDays);
+}
+/* ดึงรายการจากใบเสนอราคามาใส่ใบมัดจำ (มัดจำ 50% เป็นค่าตั้งต้น) */
+function pullQuote(no){
+  no=no||$('qRef').value;
+  if(!no){ return Promise.resolve(); }
+  return api('docGet',{type:'quote',no:no}).then(function(q){
+    $('qRef').value=no;
+    setQCust(q.customer);
+    var si=(QD.form.customers||[]).findIndex(function(x){return x.name===(q.customer||{}).name;});
+    $('qCPick').value=si>=0?String(si):'';
+    QD.lines=(q.lines||[]).map(function(l){
+      var o={code:l.code||'',name:l.name||'',desc:l.desc||l.detail||'',qty:l.qty,unit:l.unit||'kg',price:l.price,pct:50,manual:false};
+      o.amount=depAmt(o); return o;
+    });
+    renderQLines(); go('qd'); toast('ดึงรายการจาก '+no+' แล้ว · มัดจำ 50% ปรับได้');
+  }).catch(function(e){ toast(e.message,'err'); });
+}
+
+/* ── รายการ ── */
+function qProducts(){ return (QD.form&&QD.form.products)||[]; }
+function qAddLine(silent){
+  var p=qProducts()[0];
+  var o={code:'',name:'',desc:'',qty:'',unit:'kg',price:'',pct:QD.type==='deposit'?50:'',amount:0,manual:false};
+  QD.lines.push(o);
+  if(!silent) renderQLines();
+}
+function qDelLine(i){ QD.lines.splice(i,1); if(!QD.lines.length) qAddLine(true); renderQLines(); }
+function depAmt(l){ var base=(+l.qty||0)*(+l.price||0); return Math.round(base*(+l.pct||0))/100; }
+function lineAmount(l){
+  if(QD.type==='deposit') return l.manual?(+l.amount||0):depAmt(l);
+  return (+l.qty||0)*(+l.price||0);
+}
+/* ข้อความรายละเอียดที่พิมพ์ลงเอกสาร */
+function lineDetail(l){
+  if(QD.type!=='deposit') return l.desc||'';
+  var base=(+l.qty||0)*(+l.price||0), t=l.desc||'';
+  if(base>0) t+=' ('+f4(l.qty)+(l.unit||'')+' × '+f(l.price)+' บาท = '+f(base)+' บาท)';
+  if(+l.pct>0) t+=' รับเงินมัดจำ '+f(l.pct)+'%';
+  return t.trim();
+}
+function renderQLines(){
+  var dep=QD.type==='deposit', prods=qProducts();
+  $('qCount').textContent=QD.lines.length;
+  $('qLines').innerHTML=QD.lines.map(function(l,i){
+    var pp=prods.filter(function(p){return p.code===l.code;})[0];
+    var art=pp?itemArt({name:pp.name,type:pp.type,roast:pp.roast,qty:1,reorder:0},30,true):'<span class="ib" style="background:var(--soft);color:var(--ink2)">'+ic('edit','sm')+'</span>';
+    return '<div class="lv">'+
+      '<div class="h"><span>'+art+'รายการที่ '+(i+1)+'</span>'+
+        (QD.lines.length>1?'<button class="x" aria-label="ลบรายการ" onclick="qDelLine('+i+')">×</button>':'')+'</div>'+
+      '<label>สินค้า</label><select onchange="qPickProd('+i+',this.value)">'+
+        '<option value="">— พิมพ์เอง —</option>'+
+        prods.map(function(p){return '<option value="'+esc(p.code)+'"'+(p.code===l.code?' selected':'')+'>'+esc(p.name)+(p.roast?' · '+esc(p.roast):'')+'</option>';}).join('')+
+      '</select>'+
+      '<div class="g2"><div><label>ชื่อสินค้า</label><input value="'+esc(l.name||'')+'" oninput="qSet('+i+',\'name\',this.value)"></div>'+
+        '<div><label>หน่วย</label><input list="unitList" value="'+esc(l.unit||'')+'" oninput="qSet('+i+',\'unit\',this.value)"></div></div>'+
+      '<label>รายละเอียด</label><input value="'+esc(l.desc||'')+'" oninput="qSet('+i+',\'desc\',this.value)">'+
+      '<div class="g2"><div><label>จำนวน</label><input type="number" inputmode="decimal" step="any" value="'+(l.qty===''?'':l.qty)+'" oninput="qSet('+i+',\'qty\',this.value)"></div>'+
+        '<div><label>ราคา/หน่วย</label><input type="number" inputmode="decimal" step="any" value="'+(l.price===''?'':l.price)+'" oninput="qSet('+i+',\'price\',this.value)"></div></div>'+
+      (dep?'<div class="g2"><div><label>มัดจำ (%)</label><input type="number" inputmode="decimal" step="any" value="'+(l.pct===''?'':l.pct)+'" oninput="qSet('+i+',\'pct\',this.value)"></div>'+
+        '<div><label>ยอดมัดจำ (บาท)</label><input id="qAmt'+i+'" type="number" inputmode="decimal" step="any" value="'+lineAmount(l)+'" oninput="qSetAmt('+i+',this.value)"></div></div>':'')+
+      '<div class="pr hi" style="margin-top:8px"><span id="qDet'+i+'" style="font-size:11.5px;color:var(--muted)">'+esc(dep?lineDetail(l):'')+'</span><b id="qLa'+i+'">'+f(lineAmount(l))+'</b></div>'+
+    '</div>';
+  }).join('');
+  qPrev();
+}
+function qPickProd(i,code){
+  var l=QD.lines[i], p=qProducts().filter(function(x){return x.code===code;})[0];
+  l.code=code;
+  if(p){ l.name=p.name; l.desc=p.detail; if(!l.unit) l.unit='kg'; if(!(+l.price)&&p.price) l.price=p.price; }
+  renderQLines();
+}
+function qSet(i,k,v){
+  var l=QD.lines[i]; if(!l) return;
+  l[k]=(k==='qty'||k==='price'||k==='pct')?(v===''?'':+v):v;
+  if(QD.type==='deposit'&&(k==='qty'||k==='price'||k==='pct')){ l.manual=false; var a=$('qAmt'+i); if(a) a.value=lineAmount(l); }
+  var d=$('qDet'+i); if(d&&QD.type==='deposit') d.textContent=lineDetail(l);
+  var la=$('qLa'+i); if(la) la.textContent=f(lineAmount(l));
+  qPrev();
+}
+function qSetAmt(i,v){
+  var l=QD.lines[i]; if(!l) return;
+  l.manual=true; l.amount=+v||0;
+  var la=$('qLa'+i); if(la) la.textContent=f(lineAmount(l));
+  qPrev();
+}
+function qTotal(){ return QD.lines.reduce(function(s,l){return s+lineAmount(l);},0); }
+function qPrev(){
+  if(!QD.form) return;
+  var tot=qTotal(), dep=QD.type==='deposit';
+  var used=QD.lines.filter(function(l){return (l.name||'').trim()&&lineAmount(l)>0;}).length;
+  $('qPrev').innerHTML=pr('รายการ',used+' รายการ')+
+    pr('<b style="font-weight:600">'+(dep?'รวมเงินมัดจำ':'รวมเงินทั้งสิ้น')+'</b>','<b>'+f(tot)+'</b>','hi')+
+    pr('ตัวอักษร','<span style="font-family:var(--f);font-weight:400">('+esc(bahtTH(tot))+')</span>')+
+    pr('ลูกค้า',esc($('qName').value||'— ยังไม่ได้กรอก —'))+
+    (!dep&&$('qValid').value?pr('ยืนราคาถึง',esc(thDate($('qValid').value))):'')+
+    pr(dep?'ผู้รับเงิน':'ผู้เสนอราคา',esc($('qSigner').value||'— ยังไม่ได้กรอก —'));
+}
+
+/* ── บันทึก + เปิดหน้าพิมพ์ ── */
+function makeQd(newVersion){
+  if(!QD.form) return;
+  var cust={name:$('qName').value.trim(),addr1:$('qAddr1').value.trim(),addr2:$('qAddr2').value.trim(),
+            tel:$('qTel').value.trim(),taxId:$('qTax').value.trim(),contact:$('qContact').value.trim(),contactTel:$('qCTel').value.trim()};
+  if(!cust.name) return toast('กรอกชื่อลูกค้าก่อน','err');
+  var lines=QD.lines.filter(function(l){return (l.name||'').trim()&&lineAmount(l)>0;}).map(function(l){
+    return {code:l.code||'',name:l.name.trim(),desc:l.desc||'',detail:lineDetail(l),qty:l.qty===''?'':+l.qty,unit:l.unit||'',
+            price:l.price===''?'':+l.price,pct:l.pct===''?'':+l.pct,amount:Math.round(lineAmount(l)*100)/100,manual:!!l.manual};
+  });
+  if(!lines.length) return toast('ใส่ชื่อสินค้าและยอดเงินอย่างน้อย 1 รายการ','err');
+
+  /* เลขที่: ใบเสนอราคาแยกเป็นเลขหลัก + ฉบับ */
+  var no=$('qNo').value.trim(), base=no, ver=1;
+  if(QD.type==='quote'){
+    var m=/^(.*?)V(\d+)$/i.exec(no);
+    if(m){ base=m[1]; ver=+m[2]; }
+    if(newVersion){ ver=(QD.ver||ver)+1; no=base+'V'+ver; }
+  }
+  var dt=$('qDate').value||iso();
+  var data={type:QD.type,no:no,date:dt,validUntil:QD.type==='quote'?$('qValid').value:'',customer:cust,lines:lines,
+            signer:$('qSigner').value.trim(),note:$('qNote').value.trim(),ref:QD.type==='deposit'?$('qRef').value:''};
+  var html=docHTML(data,$('qCopies').value);
+  var w=window.open('','_blank');
+  if(!w){ toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ ให้อนุญาต popup ก่อน','err'); return; }
+  w.document.write(html); w.document.close();
+
+  toast('กำลังบันทึกและอัปโหลดขึ้น Drive…');
+  api('docSave',{type:QD.type,base:base,ver:ver,newVersion:!!newVersion,date:dt,validUntil:data.validUntil,
+    customer:cust,lines:lines,signer:data.signer,note:data.note,ref:data.ref,html:html,user:CFG.user||''})
+    .then(function(r){
+      if(r&&r.uploadError) toast('บันทึก '+r.no+' แล้ว แต่อัปขึ้น Drive ไม่สำเร็จ: '+r.uploadError,'warn');
+      else toast('บันทึก '+r.no+' แล้ว'+(r.drive&&(r.drive.pdfUrl||r.drive.htmlUrl)?' · อัปขึ้น Drive แล้ว':''));
+      QD.editNo=r.no; QD.base=r.base; QD.ver=r.ver;
+      $('qNo').value=r.no; $('qNo').disabled=true;
+      $('btnQd').textContent='บันทึกทับและสร้างใหม่';
+      if(QD.type==='quote') $('btnQdNew').style.display='flex';
+    })
+    .catch(function(e){ toast('เปิดเอกสารแล้ว แต่บันทึกไม่สำเร็จ: '+e.message,'warn'); });
+}
+
+/* ── รายการเอกสารที่ออกแล้ว ── */
+function openQdList(type){
+  QL=type||QL; go('qdlist');
+  $('qlTitle').textContent=QDNAME[QL]+'ที่ออกแล้ว';
+  document.querySelectorAll('[data-ql]').forEach(function(b){b.classList.toggle('on',b.dataset.ql===QL);});
+  $('qlHint').textContent=QL==='quote'
+    ? 'ฉบับที่ถูกแก้แล้วจะขึ้นจาง ๆ · ปุ่มเหรียญ = ออกใบรับเงินมัดจำจากใบเสนอราคานี้'
+    : 'ใบมัดจำที่ถูกหักในใบเสร็จแล้วจะบอกเลขที่ใบเสร็จไว้ · ลบไม่ได้จนกว่าจะแก้ใบเสร็จนั้น';
+  $('qlList').innerHTML='<div class="empty">กำลังโหลด…</div>';
+  api('docList',{type:QL,limit:80}).then(function(d){ QLIST=d.docs||[]; renderQdList(); })
+    .catch(function(e){ $('qlList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
+}
+function renderQdList(){
+  var q=($('qlSearch').value||'').toLowerCase();
+  var list=QLIST.filter(function(r){ return !q||((r.no||'')+' '+(r.customer||'')).toLowerCase().indexOf(q)>=0; });
+  $('qlList').innerHTML=list.length?list.map(function(r){
+    var off=r.cancelled||r.superseded;
+    return '<div class="doc'+(off?' off':'')+'">'+badge(QL==='quote'?'file':'coin',QL==='quote'?'s6':'s5',32)+
+      '<div class="dx"><b>'+esc(r.no)+'</b><small>'+esc(r.date)+' · '+esc(r.customer||'')+
+        (r.cancelled?' · ยกเลิกแล้ว':(r.superseded?' · มีฉบับใหม่กว่า':''))+
+        (r.validUntil&&!off?' · ยืนราคาถึง '+esc(r.validUntil):'')+
+        (r.ref?' · อ้างอิง '+esc(r.ref):'')+
+        (r.usedIn?' · <span style="color:var(--ok)">หักแล้วใน '+esc(r.usedIn)+'</span>':'')+'</small></div>'+
+      '<div class="da">'+f(r.total)+'</div>'+
+      (r.cancelled?'':'<div class="ops">'+
+        (r.url?'<button class="op" title="เปิดไฟล์" onclick="window.open(\''+esc(r.url)+'\',\'_blank\')">'+ic('file')+'</button>':'')+
+        (QL==='quote'&&!r.superseded?'<button class="op" title="ออกใบรับเงินมัดจำจากใบนี้" onclick="openQd(\'deposit\',null,\''+esc(r.no)+'\')">'+ic('coin')+'</button>':'')+
+        '<button class="op" title="แก้ไข" onclick="editQd(\''+esc(r.no)+'\')">'+ic('edit')+'</button>'+
+        '<button class="op del" title="ยกเลิก" onclick="voidQd(\''+esc(r.no)+'\')">'+ic('trash')+'</button>'+
+      '</div>')+
+    '</div>';
+  }).join(''):'<div class="empty">ยังไม่มี'+QDNAME[QL]+'</div>';
+}
+function editQd(no){
+  api('docGet',{type:QL,no:no}).then(function(d){ openQd(QL,d); }).catch(function(e){ toast(e.message,'err'); });
+}
+function voidQd(no){
+  if(!confirm('ยกเลิก '+no+' ?\nไฟล์ใน Drive จะถูกย้ายลงถังขยะ แต่ข้อมูลในชีตยังเก็บไว้ดูย้อนหลังได้')) return;
+  api('docVoid',{type:QL,no:no}).then(function(){ toast('ยกเลิก '+no+' แล้ว'); openQdList(QL); })
+    .catch(function(e){ toast(e.message,'err'); });
+}
+
+/* ── หน้าพิมพ์ ใช้รูปแบบเดียวกับใบเสร็จ ── */
+function docHTML(D,copies){
+  var S=shopInfo(QD.form&&QD.form.seller), dep=D.type==='deposit', L=D.lines;
+  var tot=L.reduce(function(s,l){return s+(+l.amount||0);},0);
+  var title=dep?'ใบรับเงินมัดจำ':'ใบเสนอราคา';
+  var pages=copies==='both'?['ต้นฉบับ','สำเนา']:(copies==='copy'?['สำเนา']:['ต้นฉบับ']);
+  function rows(){
+    var h='';
+    L.forEach(function(l,i){
+      h+=dep
+        ? '<tr><td class="c">'+(i+1)+'</td><td>'+esc(l.name)+'</td><td colspan="2">'+esc(l.detail)+'</td><td class="r">'+money2(l.amount)+'</td></tr>'
+        : '<tr><td class="c">'+(i+1)+'</td><td>'+esc(l.name)+'</td><td>'+esc(l.detail)+'</td><td class="c">'+(l.qty===''?'':f4(l.qty))+'</td>'+
+          '<td class="c">'+esc(l.unit||'')+'</td><td class="r">'+(l.price===''?'':money2(l.price))+'</td><td class="r">'+money2(l.amount)+'</td></tr>';
+    });
+    for(var k=L.length;k<8;k++) h+=dep?'<tr class="blank"><td>&nbsp;</td><td></td><td colspan="2"></td><td></td></tr>'
+                                      :'<tr class="blank"><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
+    return h;
+  }
+  var payBox='<div class="paytitle">'+(dep?'ชำระโดย':'การชำระเงิน')+'</div>'+
+    (S.bank?'<div class="chk"><span class="tick">☑</span> โอนเงินเข้า &nbsp; บัญชีธนาคาร'+esc(S.bank)+'</div>':'')+
+    (S.acctName?'<div class="ind">ชื่อบัญชี '+esc(S.acctName)+'</div>':'')+
+    (S.acctNo?'<div class="ind">เลขที่บัญชี '+esc(S.acctNo)+'</div>':'');
+  var head=dep
+    ? '<th>ลำดับ</th><th>ชื่อสินค้า</th><th colspan="2">รายละเอียด</th><th>จำนวนเงิน</th>'
+    : '<th style="width:6%">ลำดับ</th><th style="width:14%">ชื่อสินค้า</th><th style="width:31%">รายละเอียด</th><th style="width:7%">จำนวน</th>'+
+      '<th style="width:7%">หน่วย</th><th style="width:16%">ราคา/หน่วย</th><th style="width:19%">จำนวนเงิน</th>';
+  var foot=dep
+    ? '<tr><td class="pay" colspan="3" rowspan="2">'+payBox+'</td><td class="sl">รวมเงิน</td><td class="r"><b>'+money2(tot)+'</b></td></tr>'+
+      '<tr><td class="wrow" colspan="2"><span>ตัวอักษร</span><b>('+esc(bahtTH(tot))+')</b></td></tr>'
+    : '<tr><td class="pay" colspan="4" rowspan="2">'+payBox+'</td><td class="sl" colspan="2">รวมเงินทั้งสิ้น</td><td class="r"><b>'+money2(tot)+'</b></td></tr>'+
+      '<tr><td class="wrow" colspan="3"><span>ตัวอักษร</span><b>('+esc(bahtTH(tot))+')</b></td></tr>';
+  var noteTxt=(D.note||'')+(dep&&D.ref?((D.note?' · ':'')+'อ้างอิงใบเสนอราคาเลขที่ '+D.ref):'');
+  var sign=dep
+    ? '<table class="sign"><tr><td></td><td class="rt"><div>ในนาม &nbsp; '+esc(S.name)+'</div><div>&nbsp;</div>'+
+        '<div class="ln">ผู้รับเงิน <span></span></div><div class="cn">('+esc(D.signer||S.receiver||'')+')</div>'+
+        '<div class="ln">วันที่ <span class="dt">'+esc(thDate(D.date))+'</span></div></td></tr></table>'
+    : '<table class="sign"><tr><td><div>&nbsp;</div><div>&nbsp;</div>'+
+        '<div class="ln">อนุมัติ <span></span></div><div class="cn">(<span class="blankname"></span>)</div>'+
+        '<div class="ln">วันที่ <span></span></div></td>'+
+        '<td class="rt"><div>ในนาม &nbsp; '+esc(S.name)+'</div><div>&nbsp;</div>'+
+        '<div class="ln">ผู้เสนอราคา <span></span></div><div class="cn">('+esc(D.signer||S.receiver||'')+')</div>'+
+        '<div class="ln">วันที่ <span class="dt">'+esc(thDate(D.date))+'</span></div></td></tr></table>';
+  var c=D.customer||{};
+  var page=pages.map(function(tag){
+    return '<div class="sheet'+(S.logo?' haslogo':'')+'">'+
+      '<div class="mark">(เอกสารออกเป็นชุด)</div>'+
+      (S.logo?'<img class="logo" src="'+esc(absUrl(S.logo))+'" alt="">':'')+
+      '<div class="hd"><div class="ttl">'+title+'</div><div class="sub">'+tag+'</div></div>'+
+      '<div class="top2"><div class="me"><b>'+esc(S.name)+'</b><br>'+
+        (S.addr1?esc(S.addr1)+'<br>':'')+(S.addr2?esc(S.addr2)+'<br>':'')+
+        (S.taxId?'เลขประจำตัวผู้เสียภาษี '+esc(S.taxId)+'<br>':'')+(S.tel?'โทร '+esc(S.tel):'')+'</div>'+
+        '<div class="noBox"><table><tr><td>เลขที่</td><td class="u">'+esc(D.no)+'</td></tr>'+
+        '<tr><td>วันที่</td><td class="u">'+esc(thDate(D.date))+'</td></tr>'+
+        (!dep&&D.validUntil?'<tr><td>ยืนราคาถึง</td><td class="u">'+esc(thDate(D.validUntil))+'</td></tr>':'')+
+        '</table></div></div>'+
+      '<table class="cust"><colgroup><col style="width:6%"><col style="width:45%"><col style="width:13%"><col style="width:36%"></colgroup>'+
+        '<tr><td class="lb">ลูกค้า</td><td class="u2">'+esc(c.name||'')+'</td><td colspan="2"></td></tr>'+
+        '<tr><td class="lb">ที่อยู่</td><td class="u2">'+esc(c.addr1||'')+'</td><td colspan="2"></td></tr>'+
+        '<tr><td></td><td class="u2">'+esc(c.addr2||'')+'</td><td colspan="2"></td></tr>'+
+        '<tr><td class="lb">โทร.</td><td class="u2">'+esc(c.tel||'')+'</td><td class="lb">ผู้ติดต่อ</td><td class="u2">'+esc(c.contact||'')+'</td></tr>'+
+        '<tr><td class="taxc" colspan="2"><div class="taxw"><span class="lb">เลขประจำตัวผู้เสียภาษี</span><span class="u3">'+esc(c.taxId||'')+'</span></div></td>'+
+          '<td class="lb">โทร.</td><td class="u2">'+esc(c.contactTel||'')+'</td></tr>'+
+      '</table>'+
+      '<table class="items">'+(dep?'<colgroup><col style="width:7%"><col style="width:17%"><col style="width:36%"><col style="width:20%"><col style="width:20%"></colgroup>':'')+
+        '<thead><tr>'+head+'</tr></thead><tbody>'+rows()+foot+'</tbody></table>'+
+      (noteTxt?'<div class="note">หมายเหตุ : '+esc(noteTxt)+'</div>':'')+
+      sign+
+    '</div>';
+  }).join('');
+  return '<!DOCTYPE html><html lang="th"><head><meta charset="utf-8">'+
+  '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+' '+esc(D.no)+'</title><style>'+
+  '*{box-sizing:border-box}'+
+  'body{font-family:Tahoma,"Segoe UI","Leelawadee UI",sans-serif;font-size:11.5px;margin:0;background:#F5F1EA;color:#000}'+
+  '.bar{position:sticky;top:0;display:flex;gap:8px;padding:10px;background:#fff;border-bottom:1px solid #ddd;z-index:9}'+
+  '.bar button{flex:1;padding:12px;border:0;border-radius:10px;background:#4A3F35;color:#fff;font-size:14px;font-weight:bold;font-family:inherit;cursor:pointer}'+
+  '.bar button.g{background:#fff;color:#4A3F35;border:1px solid #ccc}'+
+  '.sheet{background:#fff;width:200mm;min-height:288mm;margin:12px auto;padding:11mm 10mm;border:1px solid #000;position:relative}'+
+  '.mark{position:absolute;right:10mm;top:8mm;font-size:10.5px}'+
+  '.logo{position:absolute;left:12mm;top:10mm;width:80px;height:80px;object-fit:contain;border-radius:50%}'+
+  '.haslogo .top2{margin-top:38px}'+
+  '.hd{text-align:center;margin-bottom:14px;padding-top:6px}'+
+  '.ttl{font-size:19px;font-weight:bold;letter-spacing:.5px}.sub{font-size:10.5px;margin-top:2px}'+
+  '.top2{display:flex;justify-content:space-between;gap:12px;margin-top:8px}'+
+  '.me{line-height:1.55;font-size:11.5px;padding-left:1mm}'+
+  '.noBox td{padding:1px 4px;font-size:11.5px;white-space:nowrap}.noBox .u{border-bottom:1px dotted #000;min-width:124px}'+
+  '.cust{width:100%;margin:9px 0 7px;border-collapse:collapse;font-size:11.5px;table-layout:fixed}'+
+  '.cust td{padding:2px 4px;vertical-align:bottom}.cust .lb{white-space:nowrap}.cust td.taxc{padding:2px 4px}'+
+  '.cust .taxw{display:flex;gap:6px;align-items:flex-end}.cust .u3{flex:1;border-bottom:1px dotted #000;color:#1a3fa0;min-width:0}'+
+  '.cust .u2{border-bottom:1px dotted #000;color:#1a3fa0}'+
+  '.items{width:100%;border-collapse:collapse;font-size:11.5px;table-layout:fixed}'+
+  '.items th,.items td{border:1px solid #000;padding:3px 5px;height:20px;word-wrap:break-word}'+
+  '.items th{background:#f6ecd8;font-weight:bold;text-align:center;font-size:11px}'+
+  '.items .c{text-align:center}.items .r{text-align:right}'+
+  '.items td.pay{vertical-align:top;text-align:left;padding:6px 8px 10px}.paytitle{margin-bottom:3px}'+
+  '.items td.sl{text-align:right;font-size:10.5px;white-space:nowrap;padding:3px 6px;font-weight:bold}'+
+  '.chk{margin-top:2px}.ind{margin-left:82px}.tick{font-size:16px;line-height:1;vertical-align:-2px}'+
+  '.items td.wrow{white-space:nowrap;padding:3px 8px}.items td.wrow span{float:left}.items td.wrow b{display:block;text-align:center}'+
+  '.note{font-size:10.5px;margin-top:7px;line-height:1.5}'+
+  '.sign{width:100%;margin-top:58px;font-size:11.5px;table-layout:fixed}'+
+  '.sign td{width:50%;vertical-align:top;line-height:1.85}.sign td.rt{padding-left:70px}'+
+  '.ln{margin-top:8px}.ln span{display:inline-block;border-bottom:1px dotted #000;min-width:180px}'+
+  '.ln .dt{text-align:center}.cn{margin-left:60px}.blankname{display:inline-block;min-width:150px}'+
+  '@media print{body{background:#fff}.bar{display:none}.sheet{width:auto;min-height:auto;margin:0;border:0;padding:8mm;page-break-after:always}'+
+  '.sheet:last-child{page-break-after:auto}@page{size:A4;margin:6mm}}'+
+  '</style></head><body><div class="bar"><button onclick="window.print()">พิมพ์ / บันทึกเป็น PDF</button>'+
+  '<button class="g" onclick="window.close()">ปิด</button></div>'+page+'</body></html>';
+}
+
+/* ── ใบเสร็จ: เลือกใบมัดจำมาหัก ── */
+function renderDepPick(){
+  if(!$('rDepPick')||!RCP) return;
+  var list=RCP.deposits||[], cn=($('rName').value||'').trim();
+  var mine=list.filter(function(d){return cn&&d.customer===cn;}), rest=list.filter(function(d){return !(cn&&d.customer===cn);});
+  function opt(d){ return '<option value="'+esc(d.no)+'">'+esc(d.no)+' · '+esc(d.customer||'')+' · '+f(d.total)+(d.usedIn?' · หักแล้วใน '+esc(d.usedIn):'')+'</option>'; }
+  $('rDepPick').innerHTML='<option value="">— ไม่หัก / พิมพ์เอง —</option>'+
+    (mine.length?'<optgroup label="ของลูกค้าคนนี้">'+mine.map(opt).join('')+'</optgroup>':'')+
+    (rest.length?'<optgroup label="ทั้งหมด">'+rest.map(opt).join('')+'</optgroup>':'');
+  var cur=$('rDepRef').value.trim().split(/\s+/)[0];
+  if(cur&&list.some(function(d){return d.no===cur;})) $('rDepPick').value=cur;
+}
+function pickDeposit(){
+  var no=$('rDepPick').value;
+  if(!no){ $('rDep').value=0; $('rDepRef').value=''; rPrev(); return; }
+  var d=(RCP.deposits||[]).filter(function(x){return x.no===no;})[0]; if(!d) return;
+  if(d.usedIn&&!confirm('ใบมัดจำ '+no+' ถูกหักในใบเสร็จ '+d.usedIn+' ไปแล้ว\nยังต้องการหักซ้ำในใบนี้หรือไม่?')){ $('rDepPick').value=''; return; }
+  $('rDep').value=d.total; $('rDepRef').value=d.no+'   '+d.dateTh; rPrev();
+  if(d.total>RCP.order.total) toast('ยอดมัดจำ '+f(d.total)+' มากกว่ายอดบิลนี้ '+f(RCP.order.total)+' — ตรวจสอบหรือแก้ยอดหักเองได้','warn');
+}
+
 /* ══════════ รายการที่บันทึก · แก้ไข · ลบ ══════════ */
 var DOCKIND='buyParchment', EDIT=null;
 var KINDLABEL={buyParchment:'1 ซื้อกะลา',buyGreen:'1B ซื้อสารเขียว',mill:'2 ผลิตสารเขียว',roast:'3 ผลิตเมล็ดคั่ว',
@@ -1519,11 +1982,11 @@ function fillForm(kind,d){
     renderBoxes();
     CART=(d.lines||[]).map(function(l){
       var p=null;
-      if(l.kind==='ซอง'){ T('เมล็ดคั่ว').forEach(function(b){ if((b.roast||b.name)===l.roast) p=b; }); }
+      if(l.kind==='ซอง'||l.roast){ T('เมล็ดคั่ว').forEach(function(b){ if((b.roast||b.name)===l.roast) p=b; }); }
       else p=T('สารเขียว')[0];
       if(!p) p=T('เมล็ดคั่ว')[0];
       return {code:p.code,kind:l.kind,size:l.size,
-              name:p.name+(l.kind==='ซอง'?' '+l.size+'g':''),
+              name:p.name+(l.kind==='ซอง'?' '+l.size+'g':(l.roast?' (kg)':'')),
               unit:l.kind==='ซอง'?'ซอง':'kg',qty:l.qty,price:l.price,cost:l.cost};
     });
     renderCart(); p5();
@@ -1762,14 +2225,15 @@ function save4(){
 /* ── 5 ── */
 function kindTab(k){
   KIND=k;
-  $('kBag').style.display=k==='ซอง'?'block':'none';
+  $('kBag').style.display=(k==='ซอง'||k==='kgR')?'block':'none';
+  $('kSize').style.display=k==='ซอง'?'block':'none';
   $('kKg').style.display=k==='kg'?'block':'none';
   document.querySelectorAll('[data-k]').forEach(function(b){b.classList.toggle('on',b.dataset.k===k);});
   fill5();
 }
 function fill5(){
   fillSel();
-  var p= KIND==='ซอง' ? P($('a5Roast').value) : P($('a5Green').value);
+  var p= KIND!=='kg' ? P($('a5Roast').value) : P($('a5Green').value);
   if(!p) return;
   if(KIND==='ซอง'){
     var kg=SIZE/1000;
@@ -1786,7 +2250,7 @@ function fill5(){
 }
 function addLine(){
   var q=+$('a5Qty').value||0, price=+$('a5Price').value||0;
-  var p= KIND==='ซอง' ? P($('a5Roast').value) : P($('a5Green').value);
+  var p= KIND!=='kg' ? P($('a5Roast').value) : P($('a5Green').value);
   if(!p||q<=0) return toast('เลือกสินค้าและจำนวน','err');
   var unitCost;
   if(KIND==='ซอง'){
@@ -1795,7 +2259,7 @@ function addLine(){
     var po=spec&&spec.pouchCode?P(spec.pouchCode):null, sk=spec&&spec.stickerCode?P(spec.stickerCode):null;
     unitCost=p.avgCost*kg+(po?po.avgCost*spec.pouchQty:0)+(sk?sk.avgCost*spec.stickerQty:0);
   } else unitCost=p.avgCost;
-  CART.push({code:p.code,kind:KIND,size:KIND==='ซอง'?SIZE:0,name:p.name+(KIND==='ซอง'?' '+SIZE+'g':''),
+  CART.push({code:p.code,kind:KIND==='kgR'?'kg':KIND,size:KIND==='ซอง'?SIZE:0,name:p.name+(KIND==='ซอง'?' '+SIZE+'g':(KIND==='kgR'?' (kg)':'')),
     unit:KIND==='ซอง'?'ซอง':'kg',qty:q,price:price,cost:unitCost});
   $('a5Qty').value=''; $('a5Price').value=''; renderCart(); p5();
 }
