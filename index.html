@@ -645,6 +645,15 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
       <label for="rRecvPick">ผู้รับเงิน</label>
       <select id="rRecvPick" onchange="pickRecv()"></select>
       <input id="rRecv" placeholder="พิมพ์ชื่อผู้รับเงิน" style="margin-top:6px" oninput="rPrev()">
+      <div id="rSignBox">
+        <label>ลายมือชื่อผู้รับเงิน <span style="color:var(--muted)">· ไม่บังคับ เลือกใหม่ทุกครั้งที่ออกใบ ระบบไม่เก็บรูปไว้</span></label>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div id="rSignPrev" style="flex:1;min-height:52px;border:1px dashed var(--line);border-radius:9px;display:flex;align-items:center;justify-content:center;background:#fff;font-size:12px;color:var(--muted)">ไม่มีลายเซ็น</div>
+          <button class="btn ghost sm" style="margin:0" onclick="$('rSignFile').click()">เลือกรูป</button>
+          <button class="x" id="rSignClear" style="display:none" aria-label="เอาลายเซ็นออก" onclick="setSign('','r')">×</button>
+        </div>
+        <input type="file" id="rSignFile" accept="image/png,image/*" style="display:none" onchange="onSignPicked(this,'r')">
+      </div>
 
       <label for="rCopies">พิมพ์</label>
       <select id="rCopies">
@@ -697,7 +706,7 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
         <div><label for="qTel">โทร</label><input id="qTel" inputmode="tel"></div>
         <div><label for="qTax">เลขประจำตัวผู้เสียภาษี</label><input id="qTax" inputmode="numeric"></div>
       </div>
-      <div class="g2">
+      <div class="g2" id="qContactRow">
         <div><label for="qContact">ผู้ติดต่อ</label><input id="qContact"></div>
         <div><label for="qCTel">โทรผู้ติดต่อ</label><input id="qCTel" inputmode="tel"></div>
       </div>
@@ -711,6 +720,15 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
       <label for="qNote">หมายเหตุ</label><textarea id="qNote" rows="2" oninput="qPrev()"></textarea>
       <label for="qSignPick" id="qSignLb">ผู้เสนอราคา</label><select id="qSignPick" onchange="qPickSigner()"></select>
       <input id="qSigner" placeholder="พิมพ์ชื่อ" style="margin-top:6px" oninput="qPrev()">
+      <div id="qSignBox">
+        <label>ลายมือชื่อ <span style="color:var(--muted)">· ไม่บังคับ เลือกใหม่ทุกครั้งที่ออกใบ ระบบไม่เก็บรูปไว้</span></label>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div id="qSignPrev" style="flex:1;min-height:52px;border:1px dashed var(--line);border-radius:9px;display:flex;align-items:center;justify-content:center;background:#fff;font-size:12px;color:var(--muted)">ไม่มีลายเซ็น</div>
+          <button class="btn ghost sm" style="margin:0" onclick="$('qSignFile').click()">เลือกรูป</button>
+          <button class="x" id="qSignClear" style="display:none" aria-label="เอาลายเซ็นออก" onclick="setSign('','q')">×</button>
+        </div>
+        <input type="file" id="qSignFile" accept="image/png,image/*" style="display:none" onchange="onSignPicked(this,'q')">
+      </div>
       <label for="qCopies">พิมพ์</label>
       <select id="qCopies">
         <option value="both">ต้นฉบับ + สำเนา (2 แผ่น)</option>
@@ -1200,6 +1218,7 @@ function openReceipt(docNo){
     $('btnMakeRcp').textContent = noProof ? 'ต้องแนบหลักฐานก่อน'
       : (d.issued ? 'บันทึกการแก้ไขและสร้างใหม่' : 'สร้างใบเสร็จ');
     if(noProof) $('rIssued').innerHTML='<span style="color:var(--bad)">ยังไม่ได้แนบหลักฐานการรับเงินของบิลนี้ — กลับไปกดปุ่มคลิปหนีบกระดาษในรายการที่บันทึกเพื่อแนบก่อน</span>';
+    setSign('','r');                         /* ลายเซ็นเลือกใหม่ทุกใบ ไม่เก็บไว้ */
     rPrev(); go('rcp');
   }).catch(function(e){ toast(e.message,'err'); });
 }
@@ -1396,7 +1415,7 @@ function receiptHTML(no,dateIso,cust,dep,depRef,copies,recvName){
           '<div class="cn">&nbsp;</div>'+          /* เว้นให้ตรงกับบรรทัด (ชื่อผู้รับเงิน) ฝั่งขวา */
           '<div class="ln">วันที่ <span></span></div></td>'+
         '<td class="rt"><div>ในนาม &nbsp; '+esc(S.name)+'</div><div>&nbsp;</div>'+
-          '<div class="ln">ผู้รับเงิน <span></span></div>'+
+          '<div class="ln sigln">ผู้รับเงิน <span>'+(SIGN.r?'<img class="sig" src="'+SIGN.r+'" alt="ลายมือชื่อ">':'')+'</span></div>'+
           '<div class="cn">('+esc(recvName||S.receiver||'')+')</div>'+
           '<div class="ln">วันที่ <span class="dt">'+esc(thDate(dateIso))+'</span></div></td>'+
       '</tr></table>'+
@@ -1443,6 +1462,7 @@ function receiptHTML(no,dateIso,cust,dep,depRef,copies,recvName){
   '.ln{margin-top:8px}.ln span{display:inline-block;border-bottom:1px dotted #000;min-width:180px}'+
   '.ln .dt{text-align:center;border-bottom:1px dotted #000}'+
   '.cn{margin-left:60px}'+
+  '.sigln span{position:relative}.sig{position:absolute;left:6px;bottom:-6px;width:172px;height:auto}'+
   '@media print{body{background:#fff}.bar{display:none}'+
   '.sheet{width:auto;min-height:auto;margin:0;border:0;padding:8mm;page-break-after:always}'+
   '.sheet:last-child{page-break-after:auto}'+
@@ -1489,7 +1509,7 @@ function bahtTH(amount){
 
 
 /* ══════════ ใบเสนอราคา · ใบรับเงินมัดจำ (เอกสารอิสระ ไม่ตัดสต๊อก) ══════════ */
-var QD={type:'quote',form:null,lines:[],editNo:'',base:'',ver:1}, QL='quote', QLIST=[];
+var QD={type:'quote',form:null,lines:[],editNo:'',base:'',ver:1}, SIGN={q:'',r:''}, QL='quote', QLIST=[];
 var QDNAME={quote:'ใบเสนอราคา',deposit:'ใบรับเงินมัดจำ'};
 function money2(v){ return (Math.round((Number(v)||0)*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function addDaysIso(isoStr,n){ var d=new Date(isoStr+'T00:00:00'); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
@@ -1508,6 +1528,8 @@ function openQd(type,doc,copyFrom){
     $('qValidBox').style.display=dep?'none':'block';
     $('qRefBox').style.display=dep?'block':'none';
     $('qSignLb').textContent=dep?'ผู้รับเงิน':'ผู้เสนอราคา';
+    $('qContactRow').style.display=dep?'grid':'none';   /* ใบเสนอราคาไม่มีผู้ติดต่อ */
+    setSign('','q');                                          /* ลายเซ็นเลือกใหม่ทุกใบ */
     $('qNo').value=doc?doc.no:(type==='quote'?fm.nextNo+'V1':fm.nextNo);
     $('qNo').disabled=!!doc;
     $('qDate').value=doc?doc.date:iso();
@@ -1539,6 +1561,41 @@ function openQd(type,doc,copyFrom){
     if(!QD.lines.length) qAddLine(true);
     renderQLines(); go('qd');
   }).catch(function(e){ toast(e.message,'err'); });
+}
+/* ลายมือชื่อ: อ่านรูป ย่อให้กว้างไม่เกิน 600px เก็บพื้นใสไว้ แล้วใช้เฉพาะใบนี้ */
+function setSign(url,k){
+  k=k||'q'; SIGN[k]=url||'';
+  $(k+'SignPrev').innerHTML=SIGN[k]?'<img src="'+SIGN[k]+'" alt="ลายมือชื่อ" style="max-height:46px;max-width:100%">':'ไม่มีลายเซ็น';
+  $(k+'SignClear').style.display=SIGN[k]?'inline-block':'none';
+  $(k+'SignFile').value='';
+}
+function onSignPicked(input,k){
+  var file=input.files&&input.files[0]; if(!file) return;
+  if(!/^image\//.test(file.type)) return toast('เลือกไฟล์รูปภาพ (แนะนำ PNG พื้นใส)','err');
+  if(file.size>10*1024*1024) return toast('รูปใหญ่เกิน 10MB','err');
+  var rd=new FileReader();
+  rd.onload=function(){
+    var im=new Image();
+    im.onload=function(){
+      var w=Math.min(600,im.naturalWidth), h=Math.round(im.naturalHeight*w/im.naturalWidth);
+      var c=document.createElement('canvas'); c.width=w; c.height=h;
+      var g=c.getContext('2d'); g.drawImage(im,0,0,w,h);
+      /* ตัดขอบใสรอบลายเซ็นออก ลายเซ็นจะได้ขนาดเท่ากันทุกใบ */
+      try{
+        var px=g.getImageData(0,0,w,h).data, x0=w,y0=h,x1=-1,y1=-1;
+        for(var y=0;y<h;y++) for(var x=0;x<w;x++) if(px[(y*w+x)*4+3]>20){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
+        if(x1>x0&&y1>y0&&(x1-x0<w-4||y1-y0<h-4)){
+          var t=document.createElement('canvas'); t.width=x1-x0+1; t.height=y1-y0+1;
+          t.getContext('2d').drawImage(c,x0,y0,t.width,t.height,0,0,t.width,t.height); c=t;
+        }
+      }catch(e){}
+      setSign(c.toDataURL('image/png'),k);
+      if(!/png/i.test(file.type)) toast('ถ้ารูปมีพื้นขาว ลายเซ็นจะมีกรอบขาวทับเส้นประ · แนะนำใช้ PNG พื้นใส','warn');
+    };
+    im.onerror=function(){ toast('เปิดรูปนี้ไม่ได้','err'); };
+    im.src=rd.result;
+  };
+  rd.readAsDataURL(file);
 }
 function setQCust(c){
   c=c||{};
@@ -1659,6 +1716,7 @@ function makeQd(newVersion){
   if(!QD.form) return;
   var cust={name:$('qName').value.trim(),addr1:$('qAddr1').value.trim(),addr2:$('qAddr2').value.trim(),
             tel:$('qTel').value.trim(),taxId:$('qTax').value.trim(),contact:$('qContact').value.trim(),contactTel:$('qCTel').value.trim()};
+  if(QD.type==='quote'){ delete cust.contact; delete cust.contactTel; }
   if(!cust.name) return toast('กรอกชื่อลูกค้าก่อน','err');
   var lines=QD.lines.filter(function(l){return (l.name||'').trim()&&lineAmount(l)>0;}).map(function(l){
     return {code:l.code||'',name:l.name.trim(),desc:l.desc||'',detail:lineDetail(l),qty:l.qty===''?'':+l.qty,unit:l.unit||'',
@@ -1675,7 +1733,8 @@ function makeQd(newVersion){
   }
   var dt=$('qDate').value||iso();
   var data={type:QD.type,no:no,date:dt,validUntil:QD.type==='quote'?$('qValid').value:'',customer:cust,lines:lines,
-            signer:$('qSigner').value.trim(),note:$('qNote').value.trim(),ref:QD.type==='deposit'?$('qRef').value:''};
+            signer:$('qSigner').value.trim(),note:$('qNote').value.trim(),ref:QD.type==='deposit'?$('qRef').value:'',
+            sign:SIGN.q};
   var html=docHTML(data,$('qCopies').value);
   var w=window.open('','_blank');
   if(!w){ toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ ให้อนุญาต popup ก่อน','err'); return; }
@@ -1756,13 +1815,13 @@ function docHTML(D,copies){
     return h;
   }
   var payBox='<div class="paytitle">'+(dep?'ชำระโดย':'การชำระเงิน')+'</div>'+
-    (S.bank?'<div class="chk"><span class="tick">☑</span> โอนเงินเข้า &nbsp; บัญชีธนาคาร'+esc(S.bank)+'</div>':'')+
+    (S.bank?'<div class="chk"><span class="tick">'+(dep?'☑':'☐')+'</span> โอนเงินเข้า &nbsp; บัญชีธนาคาร'+esc(S.bank)+'</div>':'')+
     (S.acctName?'<div class="ind">ชื่อบัญชี '+esc(S.acctName)+'</div>':'')+
     (S.acctNo?'<div class="ind">เลขที่บัญชี '+esc(S.acctNo)+'</div>':'');
   var head=dep
     ? '<th>ลำดับ</th><th>ชื่อสินค้า</th><th colspan="2">รายละเอียด</th><th>จำนวนเงิน</th>'
-    : '<th style="width:6%">ลำดับ</th><th style="width:14%">ชื่อสินค้า</th><th style="width:31%">รายละเอียด</th><th style="width:7%">จำนวน</th>'+
-      '<th style="width:7%">หน่วย</th><th style="width:16%">ราคา/หน่วย</th><th style="width:19%">จำนวนเงิน</th>';
+    : '<th style="width:6%">ลำดับ</th><th style="width:14%">ชื่อสินค้า</th><th style="width:41%">รายละเอียด</th><th style="width:7%">จำนวน</th>'+
+      '<th style="width:6%">หน่วย</th><th style="width:11%">ราคา/หน่วย</th><th style="width:15%">จำนวนเงิน</th>';
   var foot=dep
     ? '<tr><td class="pay" colspan="3" rowspan="2">'+payBox+'</td><td class="sl">รวมเงิน</td><td class="r"><b>'+money2(tot)+'</b></td></tr>'+
       '<tr><td class="wrow" colspan="2"><span>ตัวอักษร</span><b>('+esc(bahtTH(tot))+')</b></td></tr>'
@@ -1771,13 +1830,13 @@ function docHTML(D,copies){
   var noteTxt=(D.note||'')+(dep&&D.ref?((D.note?' · ':'')+'อ้างอิงใบเสนอราคาเลขที่ '+D.ref):'');
   var sign=dep
     ? '<table class="sign"><tr><td></td><td class="rt"><div>ในนาม &nbsp; '+esc(S.name)+'</div><div>&nbsp;</div>'+
-        '<div class="ln">ผู้รับเงิน <span></span></div><div class="cn">('+esc(D.signer||S.receiver||'')+')</div>'+
+        '<div class="ln sigln">ผู้รับเงิน <span>'+(D.sign?'<img class="sig" src="'+D.sign+'" alt="ลายมือชื่อ">':'')+'</span></div><div class="cn">('+esc(D.signer||S.receiver||'')+')</div>'+
         '<div class="ln">วันที่ <span class="dt">'+esc(thDate(D.date))+'</span></div></td></tr></table>'
     : '<table class="sign"><tr><td><div>&nbsp;</div><div>&nbsp;</div>'+
         '<div class="ln">อนุมัติ <span></span></div><div class="cn">(<span class="blankname"></span>)</div>'+
         '<div class="ln">วันที่ <span></span></div></td>'+
         '<td class="rt"><div>ในนาม &nbsp; '+esc(S.name)+'</div><div>&nbsp;</div>'+
-        '<div class="ln">ผู้เสนอราคา <span></span></div><div class="cn">('+esc(D.signer||S.receiver||'')+')</div>'+
+        '<div class="ln sigln">ผู้เสนอราคา <span>'+(D.sign?'<img class="sig" src="'+D.sign+'" alt="ลายมือชื่อ">':'')+'</span></div><div class="cn">('+esc(D.signer||S.receiver||'')+')</div>'+
         '<div class="ln">วันที่ <span class="dt">'+esc(thDate(D.date))+'</span></div></td></tr></table>';
   var c=D.customer||{};
   var page=pages.map(function(tag){
@@ -1796,9 +1855,12 @@ function docHTML(D,copies){
         '<tr><td class="lb">ลูกค้า</td><td class="u2">'+esc(c.name||'')+'</td><td colspan="2"></td></tr>'+
         '<tr><td class="lb">ที่อยู่</td><td class="u2">'+esc(c.addr1||'')+'</td><td colspan="2"></td></tr>'+
         '<tr><td></td><td class="u2">'+esc(c.addr2||'')+'</td><td colspan="2"></td></tr>'+
-        '<tr><td class="lb">โทร.</td><td class="u2">'+esc(c.tel||'')+'</td><td class="lb">ผู้ติดต่อ</td><td class="u2">'+esc(c.contact||'')+'</td></tr>'+
-        '<tr><td class="taxc" colspan="2"><div class="taxw"><span class="lb">เลขประจำตัวผู้เสียภาษี</span><span class="u3">'+esc(c.taxId||'')+'</span></div></td>'+
-          '<td class="lb">โทร.</td><td class="u2">'+esc(c.contactTel||'')+'</td></tr>'+
+        (dep
+          ? '<tr><td class="lb">โทร.</td><td class="u2">'+esc(c.tel||'')+'</td><td class="lb">ผู้ติดต่อ</td><td class="u2">'+esc(c.contact||'')+'</td></tr>'+
+            '<tr><td class="taxc" colspan="2"><div class="taxw"><span class="lb">เลขประจำตัวผู้เสียภาษี</span><span class="u3">'+esc(c.taxId||'')+'</span></div></td>'+
+            '<td class="lb">โทร.</td><td class="u2">'+esc(c.contactTel||'')+'</td></tr>'
+          : '<tr><td class="lb">โทร.</td><td class="u2">'+esc(c.tel||'')+'</td><td colspan="2"></td></tr>'+
+            '<tr><td class="taxc" colspan="2"><div class="taxw"><span class="lb">เลขประจำตัวผู้เสียภาษี</span><span class="u3">'+esc(c.taxId||'')+'</span></div></td><td colspan="2"></td></tr>')+
       '</table>'+
       '<table class="items">'+(dep?'<colgroup><col style="width:7%"><col style="width:17%"><col style="width:36%"><col style="width:20%"><col style="width:20%"></colgroup>':'')+
         '<thead><tr>'+head+'</tr></thead><tbody>'+rows()+foot+'</tbody></table>'+
@@ -1839,6 +1901,7 @@ function docHTML(D,copies){
   '.sign td{width:50%;vertical-align:top;line-height:1.85}.sign td.rt{padding-left:70px}'+
   '.ln{margin-top:8px}.ln span{display:inline-block;border-bottom:1px dotted #000;min-width:180px}'+
   '.ln .dt{text-align:center}.cn{margin-left:60px}.blankname{display:inline-block;min-width:150px}'+
+  '.sigln span{position:relative}.sig{position:absolute;left:6px;bottom:-6px;width:172px;height:auto}'+
   '@media print{body{background:#fff}.bar{display:none}.sheet{width:auto;min-height:auto;margin:0;border:0;padding:8mm;page-break-after:always}'+
   '.sheet:last-child{page-break-after:auto}@page{size:A4;margin:6mm}}'+
   '</style></head><body><div class="bar"><button onclick="window.print()">พิมพ์ / บันทึกเป็น PDF</button>'+
