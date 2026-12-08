@@ -1,5 +1,5 @@
 /* เปลี่ยนเลขนี้ทุกครั้งที่แก้ index.html เพื่อบังคับให้เครื่องที่ติดตั้งไว้โหลดของใหม่ */
-const CACHE = 'mtt-v28';   // 2026.12.08 ลายเซ็นในใบมัดจำและใบเสร็จ
+const CACHE = 'mtt-v30';   // 2026.12.08 ฟอนต์เอกสาร Noto Sans Thai Looped
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
