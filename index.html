@@ -206,6 +206,10 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
 .pcard{display:flex;align-items:center;gap:12px;cursor:pointer}
 .jar{width:30px;height:36px;flex:0 0 auto}
 .art{flex:0 0 auto;display:block}
+.idprev img{display:block;width:100%;border-radius:8px;border:1px solid var(--line);background:#fff;margin-top:10px}
+.idtools{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.chkrow{display:flex;gap:9px;align-items:flex-start;margin-top:14px;cursor:pointer;color:var(--ink)}
+.chkrow input{width:18px;height:18px;padding:0;margin:2px 0 0;flex:0 0 auto;appearance:auto;-webkit-appearance:checkbox;accent-color:var(--s6d)}
 .bxr{display:grid;grid-template-columns:34px 1fr auto 26px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
 .bxr:last-child{border-bottom:0}
 .bxr select{padding:9px 28px 9px 10px;font-size:13.5px}
@@ -633,6 +637,30 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
   <div class="top"><button class="back" onclick="go(RCPBACK)">‹</button><h2 style="flex:1" id="rcpTitle">ออกใบเสร็จ</h2>
     <button class="link" onclick="openReceiptList()">ใบเสร็จทั้งหมด</button></div>
   <div class="wrap">
+    <div class="card idcard" id="rIdCard">
+      <h3><span class="ttl"><svg class="ic"><use href="#i-photo"/></svg>แนบสำเนาบัตรประชาชน</span><span class="pill">ไม่บังคับ</span></h3>
+      <div class="hint">แนบเป็นหน้าสุดท้ายของเอกสารใบนี้ ทั้งตอนพิมพ์และไฟล์ที่เก็บใน Drive · เลือกรูปใหม่ทุกครั้ง ระบบไม่เก็บรูปบัตรไว้ในแอปหรือในชีต</div>
+      <div id="rIdEmpty"><button class="btn ghost" onclick="$('rIdFile').click()"><svg class="ic sm"><use href="#i-photo"/></svg>เลือกรูปบัตรประชาชน</button></div>
+      <div id="rIdBody" style="display:none">
+        <div class="idprev"><img id="rIdPrev" alt="ตัวอย่างสำเนาบัตรประชาชน"></div>
+        <div class="idtools">
+          <button class="btn ghost sm" onclick="idRotate('r')">หมุน 90°</button>
+          <button class="btn ghost sm" onclick="$('rIdFile').click()">เปลี่ยนรูป</button>
+          <button class="btn ghost sm" style="color:var(--bad)" onclick="idClear('r')">เอาออก</button>
+        </div>
+        <label for="rIdPurpose">ข้อความกำกับบนภาพ</label>
+        <input id="rIdPurpose" oninput="idSet('r')" placeholder="เช่น ใช้ประกอบใบเสนอราคาเท่านั้น">
+        <label class="chkrow"><input type="checkbox" id="rIdCert" checked onchange="idSet('r')"><span>เขียน "สำเนาถูกต้อง" พร้อมลายเซ็น ชื่อ และวันที่รับรอง</span></label>
+        <div id="rIdCertBox">
+          <div class="g2">
+            <div><label for="rIdName">ชื่อผู้รับรอง</label><input id="rIdName" oninput="idSet('r')" placeholder="ใช้ชื่อผู้ลงนามในเอกสาร"></div>
+            <div><label for="rIdDate">วันที่รับรอง</label><input id="rIdDate" type="date" onchange="idSet('r')"></div>
+          </div>
+          <div class="hint" id="rIdSignHint"></div>
+        </div>
+      </div>
+      <input type="file" id="rIdFile" accept="image/*" style="display:none" onchange="idPicked(this,'r')">
+    </div>
     <div class="card">
       <div class="g2">
         <div><label for="rNo">เลขที่ใบเสร็จ</label><input id="rNo"></div>
@@ -663,7 +691,7 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
       </div>
       <label for="rRecvPick">ผู้รับเงิน</label>
       <select id="rRecvPick" onchange="pickRecv()"></select>
-      <input id="rRecv" placeholder="พิมพ์ชื่อผู้รับเงิน" style="margin-top:6px" oninput="rPrev()">
+      <input id="rRecv" placeholder="พิมพ์ชื่อผู้รับเงิน" style="margin-top:6px" oninput="rPrev();if(IDC.r)idSet('r')">
       <div id="rSignBox">
         <label>ลายมือชื่อผู้รับเงิน <span style="color:var(--muted)">· ไม่บังคับ เลือกใหม่ทุกครั้งที่ออกใบ ระบบไม่เก็บรูปไว้</span></label>
         <div style="display:flex;align-items:center;gap:10px">
@@ -735,10 +763,34 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
       <div id="qLines"></div>
       <button class="btn ghost" onclick="qAddLine()"><svg class="ic sm"><use href="#i-plus"/></svg>เพิ่มรายการ</button>
     </div>
+    <div class="card idcard" id="qIdCard">
+      <h3><span class="ttl"><svg class="ic"><use href="#i-photo"/></svg>แนบสำเนาบัตรประชาชน</span><span class="pill">ไม่บังคับ</span></h3>
+      <div class="hint">แนบเป็นหน้าสุดท้ายของเอกสารใบนี้ ทั้งตอนพิมพ์และไฟล์ที่เก็บใน Drive · เลือกรูปใหม่ทุกครั้ง ระบบไม่เก็บรูปบัตรไว้ในแอปหรือในชีต</div>
+      <div id="qIdEmpty"><button class="btn ghost" onclick="$('qIdFile').click()"><svg class="ic sm"><use href="#i-photo"/></svg>เลือกรูปบัตรประชาชน</button></div>
+      <div id="qIdBody" style="display:none">
+        <div class="idprev"><img id="qIdPrev" alt="ตัวอย่างสำเนาบัตรประชาชน"></div>
+        <div class="idtools">
+          <button class="btn ghost sm" onclick="idRotate('q')">หมุน 90°</button>
+          <button class="btn ghost sm" onclick="$('qIdFile').click()">เปลี่ยนรูป</button>
+          <button class="btn ghost sm" style="color:var(--bad)" onclick="idClear('q')">เอาออก</button>
+        </div>
+        <label for="qIdPurpose">ข้อความกำกับบนภาพ</label>
+        <input id="qIdPurpose" oninput="idSet('q')" placeholder="เช่น ใช้ประกอบใบเสนอราคาเท่านั้น">
+        <label class="chkrow"><input type="checkbox" id="qIdCert" checked onchange="idSet('q')"><span>เขียน "สำเนาถูกต้อง" พร้อมลายเซ็น ชื่อ และวันที่รับรอง</span></label>
+        <div id="qIdCertBox">
+          <div class="g2">
+            <div><label for="qIdName">ชื่อผู้รับรอง</label><input id="qIdName" oninput="idSet('q')" placeholder="ใช้ชื่อผู้ลงนามในเอกสาร"></div>
+            <div><label for="qIdDate">วันที่รับรอง</label><input id="qIdDate" type="date" onchange="idSet('q')"></div>
+          </div>
+          <div class="hint" id="qIdSignHint"></div>
+        </div>
+      </div>
+      <input type="file" id="qIdFile" accept="image/*" style="display:none" onchange="idPicked(this,'q')">
+    </div>
     <div class="card">
       <label for="qNote">หมายเหตุ</label><textarea id="qNote" rows="2" oninput="qPrev()"></textarea>
       <label for="qSignPick" id="qSignLb">ผู้เสนอราคา</label><select id="qSignPick" onchange="qPickSigner()"></select>
-      <input id="qSigner" placeholder="พิมพ์ชื่อ" style="margin-top:6px" oninput="qPrev()">
+      <input id="qSigner" placeholder="พิมพ์ชื่อ" style="margin-top:6px" oninput="qPrev();if(IDC.q)idSet('q')">
       <div id="qSignBox">
         <label>ลายมือชื่อ <span style="color:var(--muted)">· ไม่บังคับ เลือกใหม่ทุกครั้งที่ออกใบ ระบบไม่เก็บรูปไว้</span></label>
         <div style="display:flex;align-items:center;gap:10px">
@@ -1245,7 +1297,7 @@ function openReceipt(docNo){
     $('btnMakeRcp').textContent = noProof ? 'ต้องแนบหลักฐานก่อน'
       : (d.issued ? 'บันทึกการแก้ไขและสร้างใหม่' : 'สร้างใบเสร็จ');
     if(noProof) $('rIssued').innerHTML='<span style="color:var(--bad)">ยังไม่ได้แนบหลักฐานการรับเงินของบิลนี้ — กลับไปกดปุ่มคลิปหนีบกระดาษในรายการที่บันทึกเพื่อแนบก่อน</span>';
-    setSign('','r');                         /* ลายเซ็นเลือกใหม่ทุกใบ ไม่เก็บไว้ */
+    setSign('','r'); idReset('r');           /* ลายเซ็นและสำเนาบัตรเลือกใหม่ทุกใบ ไม่เก็บไว้ */
     rPrev(); go('rcp');
   }).catch(function(e){ toast(e.message,'err'); });
 }
@@ -1343,6 +1395,7 @@ function makeReceipt(){
   var dt=$('rDate').value||iso();
   var dep=+$('rDep').value||0;
   var recv=$('rRecv').value.trim();
+  if(idNotReady('r')) return toast('กำลังเตรียมภาพสำเนาบัตร รอสักครู่แล้วกดอีกครั้ง','warn');
   var html=receiptHTML(no,dt,cust,dep,$('rDepRef').value.trim(),$('rCopies').value,recv);
 
   var w=window.open('','_blank');
@@ -1447,7 +1500,7 @@ function receiptHTML(no,dateIso,cust,dep,depRef,copies,recvName){
           '<div class="ln">วันที่ <span class="dt">'+esc(thDate(dateIso))+'</span></div></td>'+
       '</tr></table>'+
     '</div>';
-  }).join('');
+  }).join('')+idPageHTML('r','ใบเสร็จรับเงิน',no);
 
   return '<!DOCTYPE html><html lang="th"><head><meta charset="utf-8">'+
   '<meta name="viewport" content="width=device-width,initial-scale=1">'+
@@ -1561,7 +1614,7 @@ function openQd(type,doc,copyFrom){
     $('qRefBox').style.display=dep?'block':'none';
     $('qSignLb').textContent=dep?'ผู้รับเงิน':'ผู้เสนอราคา';
     $('qContactRow').style.display=dep?'grid':'none';   /* ใบเสนอราคาไม่มีผู้ติดต่อ */
-    setSign('','q');                                          /* ลายเซ็นเลือกใหม่ทุกใบ */
+    setSign('','q'); idReset('q');                                          /* ลายเซ็นเลือกใหม่ทุกใบ */
     $('qNo').value=doc?doc.no:(type==='quote'?fm.nextNo+'V1':fm.nextNo);
     $('qNo').disabled=!!doc;
     $('qDate').value=doc?doc.date:iso();
@@ -1600,6 +1653,7 @@ function setSign(url,k){
   $(k+'SignPrev').innerHTML=SIGN[k]?'<img src="'+SIGN[k]+'" alt="ลายมือชื่อ" style="max-height:46px;max-width:100%">':'ไม่มีลายเซ็น';
   $(k+'SignClear').style.display=SIGN[k]?'inline-block':'none';
   $(k+'SignFile').value='';
+  if(IDC[k]) idSet(k);
 }
 function onSignPicked(input,k){
   var file=input.files&&input.files[0]; if(!file) return;
@@ -1767,6 +1821,7 @@ function makeQd(newVersion){
   var data={type:QD.type,no:no,date:dt,validUntil:QD.type==='quote'?$('qValid').value:'',customer:cust,lines:lines,
             signer:$('qSigner').value.trim(),note:$('qNote').value.trim(),ref:QD.type==='deposit'?$('qRef').value:'',
             sign:SIGN.q};
+  if(idNotReady('q')) return toast('กำลังเตรียมภาพสำเนาบัตร รอสักครู่แล้วกดอีกครั้ง','warn');
   var html=docHTML(data,$('qCopies').value);
   var w=window.open('','_blank');
   if(!w){ toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ ให้อนุญาต popup ก่อน','err'); return; }
@@ -1899,7 +1954,7 @@ function docHTML(D,copies){
       (noteTxt?'<div class="note">หมายเหตุ : '+esc(noteTxt)+'</div>':'')+
       sign+
     '</div>';
-  }).join('');
+  }).join('')+idPageHTML('q',title,D.no);
   return '<!DOCTYPE html><html lang="th"><head><meta charset="utf-8">'+
   '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+' '+esc(D.no)+'</title><style>'+
   '*{box-sizing:border-box}'+
@@ -1961,6 +2016,132 @@ function pickDeposit(){
   $('rDep').value=d.total; $('rDepRef').value=d.no+'   '+d.dateTh; rPrev();
   if(d.total>RCP.order.total) toast('ยอดมัดจำ '+f(d.total)+' มากกว่ายอดบิลนี้ '+f(RCP.order.total)+' — ตรวจสอบหรือแก้ยอดหักเองได้','warn');
 }
+
+
+/* ══════════ แนบสำเนาบัตรประชาชน (ใบเสนอราคา/มัดจำ = 'q', ใบเสร็จ = 'r') ══════════
+   รูปอยู่ในหน่วยความจำของหน้านี้เท่านั้น ไม่เก็บลงเครื่อง ไม่ส่งเข้าชีต
+   ภาพที่ประกอบเสร็จ (ข้อความกำกับ + สำเนาถูกต้อง + ลายเซ็น + ชื่อ + วันที่) จะถูกใส่เป็นหน้าสุดท้ายของเอกสาร */
+var IDC={q:null,r:null}, _docFontReady=null;
+function idSignerName(k){ return ((k==='r'?$('rRecv'):$('qSigner')).value||'').trim(); }
+function idDocLabel(k){ return k==='r'?'ใบเสร็จรับเงิน':(QDNAME[QD.type]||'เอกสาร'); }
+function idDocNo(k){ return ((k==='r'?$('rNo'):$('qNo')).value||'').trim(); }
+function idDocDate(k){ return (k==='r'?$('rDate'):$('qDate')).value||iso(); }
+function idReset(k){
+  IDC[k]=null;
+  if(!$(k+'IdCard')) return;
+  $(k+'IdEmpty').style.display='block'; $(k+'IdBody').style.display='none';
+  $(k+'IdPrev').removeAttribute('src'); $(k+'IdFile').value='';
+  $(k+'IdPurpose').value=''; $(k+'IdName').value=''; $(k+'IdDate').value=''; $(k+'IdCert').checked=true;
+}
+/* ใช้ฟอนต์เดียวกับเอกสารวาดตัวอักษรลงภาพ */
+function ensureDocFont(){
+  if(_docFontReady) return _docFontReady;
+  if(!window.FontFace||!document.fonts){ _docFontReady=Promise.resolve(); return _docFontReady; }
+  var re=/font-weight:(\d+);[^}]*?src:url\((data:[^)]+)\)[^}]*?unicode-range:([^}]+)\}/g, m, all=[];
+  while((m=re.exec(DOCFONT_CSS))){
+    try{ var ff=new FontFace('DocFontID','url('+m[2]+')',{weight:m[1],unicodeRange:m[3]}); document.fonts.add(ff); all.push(ff.load()); }catch(e){}
+  }
+  _docFontReady=Promise.all(all).catch(function(){});
+  return _docFontReady;
+}
+function idPicked(input,k){
+  var file=input.files&&input.files[0]; if(!file) return;
+  if(!/^image\//.test(file.type)) return toast('เลือกไฟล์รูปภาพ','err');
+  if(file.size>20*1024*1024) return toast('รูปใหญ่เกิน 20MB','err');
+  var rd=new FileReader();
+  rd.onload=function(){
+    var im=new Image();
+    im.onload=function(){
+      var prev=IDC[k];
+      IDC[k]={img:im,rot:0,out:'',busy:false};
+      $(k+'IdEmpty').style.display='none'; $(k+'IdBody').style.display='block';
+      if(!prev||!$(k+'IdPurpose').value.trim()) $(k+'IdPurpose').value='ใช้ประกอบ'+idDocLabel(k)+(idDocNo(k)?' เลขที่ '+idDocNo(k):'')+' เท่านั้น';
+      if(!$(k+'IdDate').value) $(k+'IdDate').value=idDocDate(k);
+      idSet(k);
+    };
+    im.onerror=function(){ toast('เปิดรูปนี้ไม่ได้','err'); };
+    im.src=rd.result;
+  };
+  rd.readAsDataURL(file);
+  input.value='';
+}
+function idRotate(k){ if(!IDC[k]) return; IDC[k].rot=(IDC[k].rot+90)%360; idSet(k); }
+function idClear(k){ idReset(k); }
+function idSet(k){
+  var st=IDC[k]; if(!st) return;
+  var cert=$(k+'IdCert').checked;
+  $(k+'IdCertBox').style.display=cert?'block':'none';
+  $(k+'IdSignHint').textContent=cert
+    ? (SIGN[k]?'ใช้ลายเซ็นที่เลือกไว้ในช่อง "ลายมือชื่อ" ของเอกสารนี้':'ยังไม่ได้เลือกรูปลายเซ็นในช่อง "ลายมือชื่อ" · บนภาพจะเว้นเส้นไว้ให้เซ็นมือ')+
+      ' · ช่องชื่อว่างไว้ = ใช้ชื่อ '+(idSignerName(k)||'ผู้ลงนาม')
+    : '';
+  st.busy=true; clearTimeout(st.timer);
+  st.timer=setTimeout(function(){ idCompose(k); },160);   /* รอพิมพ์เสร็จค่อยวาดใหม่ */
+}
+/* วาดภาพสำเนาบัตร + ข้อความกำกับ + การรับรองสำเนา */
+function idCompose(k){
+  var st=IDC[k]; if(!st) return Promise.resolve('');
+  st.busy=true; var token={}; st.token=token;
+  return ensureDocFont().then(function(){
+    return new Promise(function(done){
+      if(!SIGN[k]) return done(null);
+      var s=new Image(); s.onload=function(){done(s);}; s.onerror=function(){done(null);}; s.src=SIGN[k];
+    });
+  }).then(function(sig){
+    if(IDC[k]!==st||st.token!==token) return '';
+    var im=st.img, rot=st.rot, sw=im.naturalWidth, sh=im.naturalHeight;
+    var rw=(rot%180)?sh:sw, rh=(rot%180)?sw:sh;
+    var W=Math.min(1400,rw), sc=W/rw, H=Math.round(rh*sc);
+    var c=document.createElement('canvas'); c.width=W; c.height=H;
+    var g=c.getContext('2d');
+    g.fillStyle='#fff'; g.fillRect(0,0,W,H);
+    g.save(); g.translate(W/2,H/2); g.rotate(rot*Math.PI/180);
+    g.drawImage(im,-sw*sc/2,-sh*sc/2,sw*sc,sh*sc); g.restore();
+    var F="'DocFontID','Noto Sans Thai Looped',Tahoma,sans-serif", ink='#1a3fa0', U=Math.min(W,H*1.58);
+    function txt(t,x,y,size,bold,align){
+      g.font=(bold?'700 ':'400 ')+Math.round(size)+'px '+F; g.textAlign=align||'center'; g.textBaseline='middle';
+      g.lineJoin='round'; g.strokeStyle='rgba(255,255,255,.92)'; g.lineWidth=Math.max(3,size*0.22); g.strokeText(t,x,y);
+      g.fillStyle=ink; g.fillText(t,x,y);
+    }
+    /* ข้อความกำกับ: เขียนเฉียงพาดกลางบัตร มีเส้นขนานบน-ล่าง แบบเขียนคร่อมสำเนา */
+    var pur=$(k+'IdPurpose').value.trim();
+    if(pur){
+      var fs=U/19; g.font='700 '+Math.round(fs)+'px '+F;
+      while(g.measureText(pur).width>W*0.9&&fs>12){ fs*=0.93; g.font='700 '+Math.round(fs)+'px '+F; }
+      var tw=g.measureText(pur).width;
+      g.save(); g.translate(W/2,H*0.47); g.rotate(-0.17);
+      g.strokeStyle=ink; g.globalAlpha=.9; g.lineWidth=Math.max(2,fs*0.08);
+      [-1,1].forEach(function(d){ g.beginPath(); g.moveTo(-tw/2-fs*0.4,d*fs*0.85); g.lineTo(tw/2+fs*0.4,d*fs*0.85); g.stroke(); });
+      g.globalAlpha=1; txt(pur,0,0,fs,true); g.restore();
+    }
+    /* สำเนาถูกต้อง + ลายเซ็น + (ชื่อ) + วันที่ มุมขวาล่าง */
+    if($(k+'IdCert').checked){
+      var name=$(k+'IdName').value.trim()||idSignerName(k), dt=$(k+'IdDate').value||idDocDate(k);
+      var bs=U/24, cx=W*0.74, y=H-bs*(name?6.2:4.9);   /* วางให้บรรทัดวันที่อยู่ในขอบภาพเสมอ */
+      txt('สำเนาถูกต้อง',cx,y,bs*1.25,true);
+      var sy=y+bs*1.1, sH=bs*2.4;
+      if(sig){ var sW=Math.min(W*0.38,sig.naturalWidth*sH/sig.naturalHeight); var hh=sig.naturalHeight*sW/sig.naturalWidth; g.drawImage(sig,cx-sW/2,sy+(sH-hh)/2,sW,hh); }
+      else { g.strokeStyle=ink; g.lineWidth=2; g.setLineDash([4,4]); g.beginPath(); g.moveTo(cx-W*0.16,sy+sH*0.8); g.lineTo(cx+W*0.16,sy+sH*0.8); g.stroke(); g.setLineDash([]); }
+      y=sy+sH+bs*0.55;
+      if(name){ txt('('+name+')',cx,y,bs,false); y+=bs*1.3; }
+      txt('วันที่ '+thDate(dt),cx,y,bs*0.92,false);
+    }
+    st.out=c.toDataURL('image/jpeg',0.86); st.busy=false;
+    $(k+'IdPrev').src=st.out;
+    return st.out;
+  }).catch(function(e){ st.busy=false; toast('สร้างภาพสำเนาบัตรไม่สำเร็จ: '+e.message,'err'); return ''; });
+}
+/* หน้าแนบท้ายเอกสาร */
+function idPageHTML(k,title,no){
+  var st=IDC[k]; if(!st||!st.out) return '';
+  return '<div class="sheet" style="min-height:auto">'+
+    '<div style="text-align:center;font-size:15px;font-weight:bold">สำเนาบัตรประจำตัวประชาชน</div>'+
+    '<div style="text-align:center;font-size:10.5px;margin-top:2px">แนบ'+esc(title)+(no?' เลขที่ '+esc(no):'')+'</div>'+
+    '<img src="'+st.out+'" alt="สำเนาบัตรประชาชน" style="display:block;width:130mm;max-width:100%;margin:14mm auto 6mm;border:1px solid #bbb">'+
+  '</div>';
+}
+/* กดสร้างเอกสารตอนภาพยังประกอบไม่เสร็จ */
+function idNotReady(k){ var st=IDC[k]; return !!(st&&st.busy); }
 
 /* ══════════ รายการที่บันทึก · แก้ไข · ลบ ══════════ */
 var DOCKIND='buyParchment', EDIT=null;
