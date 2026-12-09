@@ -204,6 +204,14 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
 .doc .op.c-orange{color:#D9711F;border-color:#F2CDAE;background:#FDF1E7}
 .doc .op.c-brown{color:#5B3A26;border-color:#D6C6B8;background:#F5EEE8}
 .doc .op.c-pink{color:#C94F7F;border-color:#F0C4D5;background:#FCEEF3}
+.dlg{position:fixed;inset:0;background:rgba(59,51,44,.38);display:flex;align-items:flex-end;justify-content:center;z-index:80}
+.dlg[hidden]{display:none}
+.dsheet{background:var(--card);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 16px calc(14px + env(safe-area-inset-bottom));animation:fade .2s ease}
+.dsheet h3{font-size:16px;font-weight:500}
+.paybtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;cursor:pointer;font-family:var(--f);color:var(--ink)}
+.paybtn b{display:block;font-weight:500;font-size:14.5px}.paybtn small{display:block;font-size:11.5px;color:var(--muted)}
+.paybtn[hidden]{display:none}
+.paybtn.on{border-color:var(--rcd);box-shadow:0 0 0 1px var(--rcd) inset}
 .doc .op.blink{animation:opblink 1.3s ease-in-out infinite}
 @keyframes opblink{0%,100%{box-shadow:0 0 0 0 rgba(63,138,79,.55);background:#EEF7F0}50%{box-shadow:0 0 0 6px rgba(63,138,79,0);background:#C9E8D1}}
 .doc .op.on{color:var(--ok);border-color:#CFDCC4}
@@ -872,10 +880,23 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
 </nav>
 
 <input type="file" id="proofFile" accept="image/*,application/pdf" style="display:none" onchange="onProofPicked(this)">
+<div class="dlg" id="payDlg" hidden onclick="if(event.target===this)closePayDlg()">
+  <div class="dsheet" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+    <h3 id="payTitle">วิธีรับเงิน</h3>
+    <div class="hint" id="payNow"></div>
+    <button class="paybtn" id="payCash" onclick="chooseCash()"><span class="ib" style="background:var(--rc);color:var(--rcd)"><svg class="ic"><use href="#i-coin"/></svg></span>
+      <span><b>เงินสด</b><small>ไม่ต้องแนบรูป · บันทึกว่ารับเป็นเงินสด</small></span></button>
+    <button class="paybtn" id="payXfer" onclick="chooseTransfer()"><span class="ib" style="background:var(--qb);color:var(--qbd)"><svg class="ic"><use href="#i-photo"/></svg></span>
+      <span><b>เงินโอน</b><small id="payXferSub">อัปโหลดรูปสลิปเป็นหลักฐาน</small></span></button>
+    <button class="paybtn" id="payView" onclick="viewProof()" hidden><span class="ib" style="background:#F5EEE8;color:#5B3A26"><svg class="ic"><use href="#i-file"/></svg></span>
+      <span><b>ดูรูปสลิปที่แนบไว้</b><small>เปิดไฟล์ใน Google Drive</small></span></button>
+    <button class="btn ghost" onclick="closePayDlg()">ปิด</button>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
-var APPVER='2026.12.08-ใบเสนอราคา-มัดจำ';   /* แก้เลขนี้ทุกครั้งที่แก้ไฟล์ จะได้รู้ว่าเครื่องโหลดตัวใหม่แล้วหรือยัง */
+var APPVER='2026.12.09-เงินสด-เงินโอน';   /* แก้เลขนี้ทุกครั้งที่แก้ไฟล์ จะได้รู้ว่าเครื่องโหลดตัวใหม่แล้วหรือยัง */
 var CFG=JSON.parse(localStorage.getItem('mttCfg')||'{}');
 var DATA=JSON.parse(localStorage.getItem('mttData')||'null');
 var BOX=JSON.parse(localStorage.getItem('mttBox')||'[]');
@@ -1310,9 +1331,9 @@ function openReceipt(docNo){
     else $('rRecv').value=(d.seller&&d.seller.receiver)||'';
     var noProof = d.requireProof && !d.proofUrl;
     $('btnMakeRcp').disabled = noProof;
-    $('btnMakeRcp').textContent = noProof ? 'ต้องแนบหลักฐานก่อน'
+    $('btnMakeRcp').textContent = noProof ? 'ต้องบันทึกการรับเงินก่อน'
       : (d.issued ? 'บันทึกการแก้ไขและสร้างใหม่' : 'สร้างใบเสร็จ');
-    if(noProof) $('rIssued').innerHTML='<span style="color:var(--bad)">ยังไม่ได้แนบหลักฐานการรับเงินของบิลนี้ — กลับไปกดปุ่มคลิปหนีบกระดาษในรายการที่บันทึกเพื่อแนบก่อน</span>';
+    if(noProof) $('rIssued').innerHTML='<span style="color:var(--bad)">ยังไม่ได้บันทึกการรับเงินของบิลนี้ — กลับไปกดปุ่มคลิปหนีบกระดาษในรายการขาย แล้วเลือกเงินสด หรือเงินโอน (แนบสลิป)</span>';
     setSign('','r'); idReset('r');           /* ลายเซ็นและสำเนาบัตรเลือกใหม่ทุกใบ ไม่เก็บไว้ */
     rPrev(); go('rcp');
   }).catch(function(e){ toast(e.message,'err'); });
@@ -1320,15 +1341,33 @@ function openReceipt(docNo){
 
 /* ══════════ หลักฐานการรับเงิน ══════════ */
 var PROOFDOC='';
+/* หลักฐานการรับเงิน: เลือกก่อนว่าเงินสดหรือเงินโอน · เงินโอนค่อยอัปโหลดรูปสลิป
+   เงินสดเก็บคำว่า "เงินสด" ในช่องหลักฐาน (ไม่มีไฟล์) */
+var CASH_MARK='เงินสด', PROOFURL='';
+function isCash(v){ return String(v||'').trim()===CASH_MARK; }
 function proofMenu(docNo,url){
-  PROOFDOC=docNo;
-  if(url){
-    if(confirm('บิลนี้แนบหลักฐานแล้ว\n\nกด ตกลง เพื่อเปิดดู\nกด ยกเลิก เพื่อเลือกไฟล์ใหม่แทนที่ของเดิม')){
-      window.open(url,'_blank'); return;
-    }
-  }
+  PROOFDOC=docNo; PROOFURL=url||'';
+  var cash=isCash(url), xfer=!!url&&!cash;
+  $('payTitle').textContent='วิธีรับเงิน · '+docNo;
+  $('payNow').textContent=cash?'ตอนนี้บันทึกไว้ว่า: รับเงินสด':(xfer?'ตอนนี้บันทึกไว้ว่า: เงินโอน (แนบสลิปแล้ว)':'บิลนี้ยังไม่ได้บันทึกการรับเงิน');
+  $('payCash').classList.toggle('on',cash); $('payXfer').classList.toggle('on',xfer);
+  $('payXferSub').textContent=xfer?'อัปโหลดรูปสลิปใหม่แทนรูปเดิม':'อัปโหลดรูปสลิปเป็นหลักฐาน';
+  $('payView').hidden=!xfer;
+  $('payDlg').hidden=false;
+}
+function closePayDlg(){ $('payDlg').hidden=true; }
+function viewProof(){ if(PROOFURL&&!isCash(PROOFURL)) window.open(PROOFURL,'_blank'); closePayDlg(); }
+function chooseTransfer(){
+  closePayDlg();
   $('proofFile').value='';
   $('proofFile').click();
+}
+function chooseCash(){
+  if(isCash(PROOFURL)){ closePayDlg(); return; }
+  if(PROOFURL&&!confirm('บิลนี้แนบสลิปเงินโอนไว้แล้ว\nเปลี่ยนเป็นรับเงินสด รูปสลิปเดิมจะถูกย้ายลงถังขยะใน Drive\n\nยืนยันหรือไม่?')) return;
+  closePayDlg(); toast('กำลังบันทึกว่ารับเงินสด…');
+  api('markCash',{docNo:PROOFDOC}).then(function(){ toast('บันทึกแล้ว: รับเงินสด'); loadDocs(); })
+    .catch(function(e){ toast(e.message,'err'); });
 }
 function onProofPicked(input){
   var f=input.files&&input.files[0];
@@ -1437,6 +1476,7 @@ function absUrl(u){
   return location.origin+(u.charAt(0)==='/'?u:'/'+u);
 }
 function receiptHTML(no,dateIso,cust,dep,depRef,copies,recvName){
+  var paidCash=!!(RCP&&isCash(RCP.proofUrl));
   var S=shopInfo(), O=RCP.order, L=RCP.lines;
   var tot=O.total, net=tot-dep;
   var pages=[];
@@ -1492,9 +1532,10 @@ function receiptHTML(no,dateIso,cust,dep,depRef,copies,recvName){
         '<tr>'+
           '<td class="pay" colspan="4" rowspan="5">'+
             '<div class="paytitle">ชำระโดย</div>'+
-            (S.bank?'<div class="chk"><span class="tick">☑</span> โอนเงินเข้า &nbsp; บัญชีธนาคาร'+esc(S.bank)+'</div>':'')+
+            (S.bank?'<div class="chk"><span class="tick">'+(paidCash?'☐':'☑')+'</span> โอนเงินเข้า &nbsp; บัญชีธนาคาร'+esc(S.bank)+'</div>':'')+
             (S.acctName?'<div class="ind">ชื่อบัญชี '+esc(S.acctName)+'</div>':'')+
             (S.acctNo?'<div class="ind">เลขที่บัญชี '+esc(S.acctNo)+'</div>':'')+
+            '<div class="chk"><span class="tick">'+(paidCash?'☑':'☐')+'</span> เงินสด</div>'+
   
           '</td>'+
           '<td class="sl" colspan="2">รวมเงิน</td><td class="r">'+money2(tot)+'</td></tr>'+
@@ -2181,11 +2222,12 @@ function loadDocs(){
         '<div class="dx"><b>'+esc(d.title)+(d.cancelled?' <span class="pill b">ยกเลิกแล้ว</span>':'')+'</b>'+
         '<small>'+d.date+' · '+esc(d.doc)+(d.sub?' · '+esc(d.sub):'')+
         (d.receiptNo?' · <span style="color:var(--s5d)">ใบเสร็จ '+esc(d.receiptNo)+'</span>':'')+
-        (DOCKIND==='sell'&&!d.proofUrl?' · <span style="color:var(--warn)">ยังไม่แนบหลักฐาน</span>':'')+'</small></div>'+
+        (DOCKIND==='sell'&&!d.proofUrl?' · <span style="color:var(--warn)">ยังไม่บันทึกการรับเงิน</span>':'')+
+        (DOCKIND==='sell'&&d.proofUrl?' · '+(isCash(d.proofUrl)?'รับเงินสด':'เงินโอน'):'')+'</small></div>'+
         '<div class="da">'+f(d.amt)+'</div>'+
         (d.cancelled?'':'<div class="ops">'+
           (DOCKIND==='sell'?
-            '<button class="op'+(d.proofUrl?' c-pink':'')+'" title="'+(d.proofUrl?'ดู/เปลี่ยนหลักฐานการรับเงิน':'แนบหลักฐานการรับเงิน')+'" onclick="proofMenu(\''+esc(d.doc)+'\',\''+esc(d.proofUrl||'')+'\')">'+(d.proofUrl?ic('photo'):ic('clip'))+'</button>'+
+            '<button class="op'+(d.proofUrl?' c-pink':'')+'" title="'+(d.proofUrl?(isCash(d.proofUrl)?'รับเงินสด · กดเพื่อเปลี่ยน':'ดู/เปลี่ยนหลักฐานการรับเงิน'):'บันทึกการรับเงิน (เงินสด / เงินโอน)')+'" onclick="proofMenu(\''+esc(d.doc)+'\',\''+esc(d.proofUrl||'')+'\')">'+(d.proofUrl?(isCash(d.proofUrl)?ic('coin'):ic('photo')):ic('clip'))+'</button>'+
             (d.receiptUrl?'<button class="op c-brown" title="เปิดไฟล์ใบเสร็จ" onclick="window.open(\''+esc(d.receiptUrl)+'\',\'_blank\')">'+ic('file')+'</button>':'')+
             (d.proofUrl?'<button class="op '+(d.receiptNo?'c-orange':'c-green blink')+'" title="'+(d.receiptNo?'แก้ไขใบเสร็จ '+esc(d.receiptNo):'ออกใบเสร็จ')+'" onclick="openReceipt(\''+esc(d.doc)+'\')">'+ic('receipt')+'</button>':'')
           :'')+
