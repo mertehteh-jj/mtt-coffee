@@ -1581,8 +1581,8 @@ function receiptHTML(no,dateIso,cust,dep,depRef,copies,recvName){
   '.me{line-height:1.55;font-size:11.5px;padding-left:1mm}'+
   '.noBox td{padding:1px 4px;font-size:11.5px;white-space:nowrap}.noBox .u{border-bottom:1px dotted #000;min-width:124px}'+
   '.cust{width:100%;margin:9px 0 7px;border-collapse:collapse;font-size:11.5px;table-layout:fixed}'+
-  '.cust td{padding:2px 4px;vertical-align:bottom}.cust .lb{white-space:nowrap}'+'.cust td.taxc{padding:2px 4px}'+'.cust .taxw{display:flex;gap:6px;align-items:flex-end}'+'.cust .u3{flex:1;border-bottom:1px dotted #000;color:#1a3fa0;min-width:0}'+
-  '.cust .u2{border-bottom:1px dotted #000;color:#1a3fa0}'+
+  '.cust td{padding:2px 4px;vertical-align:bottom}.cust .lb{white-space:nowrap}'+'.cust td.taxc{padding:2px 4px}'+'.cust .taxw{display:flex;gap:6px;align-items:flex-end}'+'.cust .u3{flex:1;border-bottom:1px dotted #000;color:#2563EB;min-width:0}'+
+  '.cust .u2{border-bottom:1px dotted #000;color:#2563EB}'+
   '.items{width:100%;border-collapse:collapse;font-size:11.5px;table-layout:fixed}'+
   '.items th,.items td{border:1px solid #000;padding:3px 5px;height:20px;word-wrap:break-word}'+
   '.items th{background:#f6ecd8;font-weight:bold;text-align:center;font-size:11px}'+
@@ -1732,6 +1732,15 @@ function onSignPicked(input,k){
         if(x1>x0&&y1>y0&&(x1-x0<w-4||y1-y0<h-4)){
           var t=document.createElement('canvas'); t.width=x1-x0+1; t.height=y1-y0+1;
           t.getContext('2d').drawImage(c,x0,y0,t.width,t.height,0,0,t.width,t.height); c=t;
+        }
+      }catch(e){}
+      /* ลายเซ็นหมึกน้ำเงิน → ปรับเป็นน้ำเงินเดียวกับตัวอักษรในเอกสาร (#2563EB) · ลายเซ็นสีอื่นคงสีเดิม */
+      try{
+        var cg=c.getContext('2d'), id=cg.getImageData(0,0,c.width,c.height), p=id.data, n=0, R=0, G=0, B=0;
+        for(var q=0;q<p.length;q+=4) if(p[q+3]>60){ R+=p[q]; G+=p[q+1]; B+=p[q+2]; n++; }
+        if(n&&B/n>R/n+30&&B/n>G/n+10){
+          for(q=0;q<p.length;q+=4) if(p[q+3]>0){ p[q]=0x25; p[q+1]=0x63; p[q+2]=0xEB; }
+          cg.putImageData(id,0,0);
         }
       }catch(e){}
       setSign(c.toDataURL('image/png'),k);
@@ -2032,8 +2041,8 @@ function docHTML(D,copies){
   '.noBox td{padding:1px 4px;font-size:11.5px;white-space:nowrap}.noBox .u{border-bottom:1px dotted #000;min-width:124px}'+
   '.cust{width:100%;margin:9px 0 7px;border-collapse:collapse;font-size:11.5px;table-layout:fixed}'+
   '.cust td{padding:2px 4px;vertical-align:bottom}.cust .lb{white-space:nowrap}.cust td.taxc{padding:2px 4px}'+
-  '.cust .taxw{display:flex;gap:6px;align-items:flex-end}.cust .u3{flex:1;border-bottom:1px dotted #000;color:#1a3fa0;min-width:0}'+
-  '.cust .u2{border-bottom:1px dotted #000;color:#1a3fa0}'+
+  '.cust .taxw{display:flex;gap:6px;align-items:flex-end}.cust .u3{flex:1;border-bottom:1px dotted #000;color:#2563EB;min-width:0}'+
+  '.cust .u2{border-bottom:1px dotted #000;color:#2563EB}'+
   '.items{width:100%;border-collapse:collapse;font-size:11.5px;table-layout:fixed}'+
   '.items th,.items td{border:1px solid #000;padding:3px 5px;height:20px;word-wrap:break-word}'+
   '.items th{background:#f6ecd8;font-weight:bold;text-align:center;font-size:11px}'+
@@ -2156,7 +2165,7 @@ function idCompose(k){
     g.fillStyle='#fff'; g.fillRect(0,0,W,H);
     g.save(); g.translate(W/2,H/2); g.rotate(rot*Math.PI/180);
     g.drawImage(im,-sw*sc/2,-sh*sc/2,sw*sc,sh*sc); g.restore();
-    var F="'DocFontID','Noto Sans Thai Looped',Tahoma,sans-serif", ink='#1a3fa0', U=Math.min(W,H*1.58);
+    var F="'DocFontID','Noto Sans Thai Looped',Tahoma,sans-serif", ink='#2563EB', U=Math.min(W,H*1.58);
     function txt(t,x,y,size,bold,align){   /* หมึกน้ำเงินล้วน ไม่มีขอบขาว */
       g.font=(bold?'700 ':'400 ')+Math.round(size)+'px '+F; g.textAlign=align||'center'; g.textBaseline='middle';
       g.fillStyle=ink; g.fillText(t,x,y);
