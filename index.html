@@ -315,15 +315,29 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
     </div>
     <button class="btn ghost" onclick="openDocs('buyParchment')">ดู แก้ไข หรือลบรายการที่บันทึกไว้</button>
     <button class="btn ghost" onclick="go('other')">ตัดจ่ายอื่นๆ และตรวจนับ</button>
-    <div class="steps" style="margin-top:18px">
-      <div class="fork">เอกสารสำหรับลูกค้า</div>
+  </div>
+</section>
+
+<!-- ══ เมนูเอกสาร ══ -->
+<section id="s-doc" class="screen">
+  <div class="top"><h2><svg class="ic"><use href="#i-file"/></svg>เอกสารสำหรับลูกค้า</h2></div>
+  <div class="wrap">
+    <div class="hint" style="margin:0 2px 12px">ออกเอกสารได้แยกกันอิสระ · ใบเสนอราคาและใบมัดจำไม่ตัดสต๊อก · พิมพ์ต้นฉบับ + สำเนา และเก็บ PDF ลง Google Drive ให้</div>
+    <div class="steps">
+      <div class="fork">ออกเอกสารใหม่</div>
       <button class="step" onclick="openQd('quote')"><span class="no" style="background:var(--s6);color:var(--s6d)"><svg class="ic"><use href="#i-file"/></svg></span>
-        <span class="tx"><b>ใบเสนอราคา</b><small>ออกฉบับแก้ไข V2, V3 ได้ · ไม่ตัดสต๊อก</small></span><span class="ar">›</span></button>
+        <span class="tx"><b>ใบเสนอราคา</b><small>ออกฉบับแก้ไข V2, V3 ได้ · ใส่ลายเซ็นได้</small></span><span class="ar">›</span></button>
       <button class="step" onclick="openQd('deposit')"><span class="no" style="background:var(--s5);color:var(--s5d)"><svg class="ic"><use href="#i-coin"/></svg></span>
         <span class="tx"><b>ใบรับเงินมัดจำ</b><small>ใส่ยอดเต็ม + % มัดจำ · ดึงจากใบเสนอราคาได้</small></span><span class="ar">›</span></button>
-      <button class="step" onclick="openReceiptList()"><span class="no" style="background:var(--s1);color:var(--s1d)"><svg class="ic"><use href="#i-receipt"/></svg></span>
-        <span class="tx"><b>ใบเสร็จรับเงิน</b><small>ออกจากรายการขาย · เลือกใบมัดจำมาหักได้</small></span><span class="ar">›</span></button>
-      <button class="btn ghost" style="margin-top:2px" onclick="openQdList('quote')">ดูใบเสนอราคา / ใบมัดจำที่ออกแล้ว</button>
+      <button class="step" onclick="openDocs('sell')"><span class="no" style="background:var(--s1);color:var(--s1d)"><svg class="ic"><use href="#i-receipt"/></svg></span>
+        <span class="tx"><b>ใบเสร็จรับเงิน</b><small>เลือกบิลขาย แล้วกดไอคอนใบเสร็จ · หักใบมัดจำได้</small></span><span class="ar">›</span></button>
+      <div class="fork" style="margin-top:10px">ที่ออกแล้ว</div>
+      <button class="step" onclick="openQdList('quote')"><span class="no" style="background:var(--soft);color:var(--ink2)"><svg class="ic"><use href="#i-file"/></svg></span>
+        <span class="tx"><b>ใบเสนอราคาที่ออกแล้ว</b><small>เปิดไฟล์ · แก้ไข/ออกฉบับใหม่ · ออกใบมัดจำต่อ</small></span><span class="ar">›</span></button>
+      <button class="step" onclick="openQdList('deposit')"><span class="no" style="background:var(--soft);color:var(--ink2)"><svg class="ic"><use href="#i-coin"/></svg></span>
+        <span class="tx"><b>ใบรับเงินมัดจำที่ออกแล้ว</b><small>ดูว่าใบไหนถูกหักในใบเสร็จแล้ว</small></span><span class="ar">›</span></button>
+      <button class="step" onclick="openReceiptList()"><span class="no" style="background:var(--soft);color:var(--ink2)"><svg class="ic"><use href="#i-receipt"/></svg></span>
+        <span class="tx"><b>ใบเสร็จที่ออกแล้ว</b><small>เปิดไฟล์ใน Drive · แก้ไขและออกใหม่</small></span><span class="ar">›</span></button>
     </div>
   </div>
 </section>
@@ -616,7 +630,7 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
 
 <!-- ══ ออกใบเสร็จ ══ -->
 <section id="s-rcp" class="screen">
-  <div class="top"><button class="back" onclick="go('docs')">‹</button><h2 style="flex:1" id="rcpTitle">ออกใบเสร็จ</h2>
+  <div class="top"><button class="back" onclick="go(RCPBACK)">‹</button><h2 style="flex:1" id="rcpTitle">ออกใบเสร็จ</h2>
     <button class="link" onclick="openReceiptList()">ใบเสร็จทั้งหมด</button></div>
   <div class="wrap">
     <div class="card">
@@ -676,7 +690,7 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
 
 <!-- ══ ใบเสร็จทั้งหมด ══ -->
 <section id="s-rcplist" class="screen">
-  <div class="top"><button class="back" onclick="go('docs')">‹</button><h2 style="flex:1">ใบเสร็จที่ออกแล้ว</h2></div>
+  <div class="top"><button class="back" onclick="go('doc')">‹</button><h2 style="flex:1">ใบเสร็จที่ออกแล้ว</h2></div>
   <div class="wrap">
     <input id="rcpSearch" placeholder="ค้นหาเลขที่ใบเสร็จหรือชื่อลูกค้า" oninput="renderRcpList()" style="margin-bottom:11px">
     <div class="card"><div id="rcpList"><div class="empty">กำลังโหลด…</div></div></div>
@@ -686,7 +700,7 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
 
 <!-- ══ ใบเสนอราคา / ใบรับเงินมัดจำ ══ -->
 <section id="s-qd" class="screen">
-  <div class="top"><button class="back" onclick="go('rec')">‹</button><h2 style="flex:1" id="qdTitle">ใบเสนอราคา</h2>
+  <div class="top"><button class="back" onclick="go('doc')">‹</button><h2 style="flex:1" id="qdTitle">ใบเสนอราคา</h2>
     <button class="link" onclick="openQdList(QD.type)">ที่ออกแล้ว</button></div>
   <div class="wrap">
     <div class="card">
@@ -750,7 +764,7 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
 </section>
 
 <section id="s-qdlist" class="screen">
-  <div class="top"><button class="back" onclick="go('rec')">‹</button><h2 style="flex:1" id="qlTitle">ใบเสนอราคาที่ออกแล้ว</h2>
+  <div class="top"><button class="back" onclick="go('doc')">‹</button><h2 style="flex:1" id="qlTitle">ใบเสนอราคาที่ออกแล้ว</h2>
     <button class="link" onclick="openQd(QL)">+ ออกใบใหม่</button></div>
   <div class="wrap">
     <div class="seg" style="margin-bottom:11px">
@@ -784,6 +798,7 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
 <nav>
   <button class="on" data-t="home" onclick="go('home')"><svg><use href="#i-home"/></svg>หน้าหลัก</button>
   <button data-t="rec" onclick="go('rec')"><svg><use href="#i-note"/></svg>บันทึก</button>
+  <button data-t="doc" onclick="go('doc')"><svg><use href="#i-file"/></svg>เอกสาร</button>
   <button data-t="stock" onclick="go('stock')"><svg><use href="#i-jar"/></svg>สต๊อก</button>
   <button data-t="sum" onclick="go('sum')"><svg><use href="#i-chart"/></svg>สรุป</button>
 </nav>
@@ -1048,12 +1063,18 @@ function send(a,p,ok,after){
 }
 
 /* ── nav ── */
+var CURSCREEN='home', CURTAB='home', RCPBACK='docs';
 function go(t){
+  CURSCREEN=t;
   document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on');});
   $('s-'+t).classList.add('on');
-  var mainTab={home:'home',rec:'rec',stock:'stock',sum:'sum'}[t] ||
-    (t.indexOf('f')===0||t==='other'||t==='spec'||t==='docs'||t==='rcp'||t==='rcplist'||t==='qd'||t==='qdlist'?'rec':
-    (t==='det'||t==='new'?'stock':''));
+  /* หน้าย่อยจะไฮไลต์แท็บหลักที่มันอยู่ · รายการขายและหน้าออกใบเสร็จอยู่ได้ทั้งแท็บบันทึกและแท็บเอกสาร */
+  var mainTab={home:'home',rec:'rec',doc:'doc',stock:'stock',sum:'sum'}[t] ||
+    (t==='qd'||t==='qdlist'||t==='rcplist'?'doc':
+    (t==='docs'||t==='rcp'?(CURTAB==='doc'?'doc':'rec'):
+    (t.indexOf('f')===0||t==='other'||t==='spec'?'rec':
+    (t==='det'||t==='new'?'stock':''))));
+  CURTAB=mainTab||CURTAB;
   document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.t===mainTab);});
   window.scrollTo(0,0);
   if(t==='sum') loadSum();
@@ -1192,6 +1213,7 @@ var RCP=null, LASTSALE='';
 
 function openReceipt(docNo){
   if(!docNo) return toast('ไม่พบเลขที่ออร์เดอร์','err');
+  RCPBACK=CURSCREEN==='rcplist'?'rcplist':'docs';   /* ปุ่มย้อนกลับไปหน้าที่กดมา */
   toast('กำลังเตรียมใบเสร็จ…');
   api('receiptData',{docNo:docNo}).then(function(d){
     RCP=d;
@@ -1947,7 +1969,7 @@ var KINDLABEL={buyParchment:'1 ซื้อกะลา',buyGreen:'1B ซื้�
 var KINDFORM={buyParchment:'f1',buyGreen:'fg',mill:'f2',roast:'f3',buyMaterial:'f4',sell:'f5',issue:'other'};
 
 function openDocs(kind){ DOCKIND=kind||DOCKIND; go('docs'); loadDocs(); }
-function backFromDocs(){ go(EDIT?KINDFORM[EDIT.kind]:'rec'); }
+function backFromDocs(){ go(EDIT?KINDFORM[EDIT.kind]:(CURTAB==='doc'?'doc':'rec')); }
 
 function loadDocs(){
   $('docTitle').textContent='รายการ '+KINDLABEL[DOCKIND];
@@ -2953,7 +2975,7 @@ window.addEventListener('online',online);window.addEventListener('offline',onlin
   /* ทางลัดจากไอคอนแอป เช่น ?go=f5 ให้เปิดหน้านั้นเลย */
   var qs=(location.search||'').match(/[?&]go=([a-z0-9]+)/i);
   var want=qs?qs[1]:'';
-  var okScreens={home:1,rec:1,stock:1,sum:1,f1:1,fg:1,f2:1,f3:1,f4:1,f5:1,other:1,set:1};
+  var okScreens={home:1,rec:1,doc:1,stock:1,sum:1,f1:1,fg:1,f2:1,f3:1,f4:1,f5:1,other:1,set:1};
   if(CFG.url){ refresh(); if(want&&okScreens[want]) go(want); }
   else go('set');
   if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
