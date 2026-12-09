@@ -674,6 +674,7 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
         </div>
         <label for="rIdPurpose">ข้อความกำกับบนภาพ</label>
         <input id="rIdPurpose" oninput="idSet('r')" placeholder="เช่น ใช้ประกอบใบเสนอราคาเท่านั้น">
+        <div class="hint">ข้อความยาวจะแบ่งเป็น 2 บรรทัดให้เอง · อยากกำหนดจุดขึ้นบรรทัดใหม่เอง ให้พิมพ์ | ตรงนั้น</div>
         <label class="chkrow"><input type="checkbox" id="rIdCert" checked onchange="idSet('r')"><span>เขียน "สำเนาถูกต้อง" พร้อมลายเซ็น ชื่อ และวันที่รับรอง</span></label>
         <div id="rIdCertBox">
           <div class="g2">
@@ -800,6 +801,7 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
         </div>
         <label for="qIdPurpose">ข้อความกำกับบนภาพ</label>
         <input id="qIdPurpose" oninput="idSet('q')" placeholder="เช่น ใช้ประกอบใบเสนอราคาเท่านั้น">
+        <div class="hint">ข้อความยาวจะแบ่งเป็น 2 บรรทัดให้เอง · อยากกำหนดจุดขึ้นบรรทัดใหม่เอง ให้พิมพ์ | ตรงนั้น</div>
         <label class="chkrow"><input type="checkbox" id="qIdCert" checked onchange="idSet('q')"><span>เขียน "สำเนาถูกต้อง" พร้อมลายเซ็น ชื่อ และวันที่รับรอง</span></label>
         <div id="qIdCertBox">
           <div class="g2">
@@ -2155,33 +2157,60 @@ function idCompose(k){
     g.save(); g.translate(W/2,H/2); g.rotate(rot*Math.PI/180);
     g.drawImage(im,-sw*sc/2,-sh*sc/2,sw*sc,sh*sc); g.restore();
     var F="'DocFontID','Noto Sans Thai Looped',Tahoma,sans-serif", ink='#1a3fa0', U=Math.min(W,H*1.58);
-    function txt(t,x,y,size,bold,align){
+    function txt(t,x,y,size,bold,align){   /* หมึกน้ำเงินล้วน ไม่มีขอบขาว */
       g.font=(bold?'700 ':'400 ')+Math.round(size)+'px '+F; g.textAlign=align||'center'; g.textBaseline='middle';
-      g.lineJoin='round'; g.strokeStyle='rgba(255,255,255,.92)'; g.lineWidth=Math.max(3,size*0.22); g.strokeText(t,x,y);
       g.fillStyle=ink; g.fillText(t,x,y);
     }
-    /* ข้อความกำกับ: เขียนเฉียงพาดกลางบัตร มีเส้นขนานบน-ล่าง แบบเขียนคร่อมสำเนา */
+    function tw(t,size,bold){ g.font=(bold?'700 ':'400 ')+Math.round(size)+'px '+F; return g.measureText(t).width; }
+    /* แบ่งข้อความไทยเป็น 2 บรรทัด: ตัดที่ช่องว่างใกล้กลางที่สุด ถ้าไม่มีช่องว่าง ตัดที่ตัวอักษรที่ไม่ใช่สระ/วรรณยุกต์ลอย และไม่ตามหลังสระหน้า */
+    function split2(t){
+      var mid=t.length/2, best=-1, bd=1e9, i;
+      for(i=1;i<t.length;i++) if(t[i]===' '&&Math.abs(i-mid)<bd){ bd=Math.abs(i-mid); best=i; }
+      if(best>0&&bd<t.length*0.3) return [t.slice(0,best).trim(),t.slice(best+1).trim()];
+      var mark=/[ัำ-ฺๅ็-๎]/, lead=/[เ-ไ]/;
+      best=-1; bd=1e9;
+      for(i=1;i<t.length;i++){
+        if(mark.test(t[i])||lead.test(t[i-1])) continue;
+        if(Math.abs(i-mid)<bd){ bd=Math.abs(i-mid); best=i; }
+      }
+      return best>0?[t.slice(0,best),t.slice(best)]:[t];
+    }
+    /* ข้อความกำกับ: เขียนเฉียงพาดกลางบัตร มีเส้นขนานบน-ล่าง · ยาวเกินจะแบ่ง 2 บรรทัด */
     var pur=$(k+'IdPurpose').value.trim();
     if(pur){
-      var fs=U/19; g.font='700 '+Math.round(fs)+'px '+F;
-      while(g.measureText(pur).width>W*0.9&&fs>12){ fs*=0.93; g.font='700 '+Math.round(fs)+'px '+F; }
-      var tw=g.measureText(pur).width;
+      var maxW=W*0.86, fs=U/19, lines=[pur];
+      if(pur.indexOf('|')>=0){ lines=pur.split('|').map(function(x){return x.trim();}).filter(Boolean).slice(0,2); fs=U/22; }   /* พิมพ์ | เพื่อกำหนดจุดขึ้นบรรทัดใหม่เอง */
+      else if(tw(pur,fs,true)>maxW){
+        if(tw(pur,fs*0.8,true)<=maxW) fs*=0.8;
+        else lines=split2(pur);
+      }
+      var widest=function(){ return Math.max.apply(null,lines.map(function(l){return tw(l,fs,true);})); };
+      while(widest()>maxW&&fs>12) fs*=0.94;
+      var lw=widest(), lh=fs*1.25, half=(lines.length-1)*lh/2;
       g.save(); g.translate(W/2,H*0.47); g.rotate(-0.17);
       g.strokeStyle=ink; g.globalAlpha=.9; g.lineWidth=Math.max(2,fs*0.08);
-      [-1,1].forEach(function(d){ g.beginPath(); g.moveTo(-tw/2-fs*0.4,d*fs*0.85); g.lineTo(tw/2+fs*0.4,d*fs*0.85); g.stroke(); });
-      g.globalAlpha=1; txt(pur,0,0,fs,true); g.restore();
+      [-1,1].forEach(function(d){ var yy=d*(half+fs*0.85); g.beginPath(); g.moveTo(-lw/2-fs*0.4,yy); g.lineTo(lw/2+fs*0.4,yy); g.stroke(); });
+      g.globalAlpha=1;
+      lines.forEach(function(l,i){ txt(l,0,-half+i*lh,fs,true); });
+      g.restore();
     }
-    /* สำเนาถูกต้อง + ลายเซ็น + (ชื่อ) + วันที่ มุมขวาล่าง */
+    /* สำเนาถูกต้อง + ลายเซ็น + (ชื่อ) + วันที่ · ขนาดเล็กลง วางซ้ายของรูปถ่ายในบัตร (รูปถ่ายอยู่ราว 72–98% ของความกว้าง) */
     if($(k+'IdCert').checked){
       var name=$(k+'IdName').value.trim()||idSignerName(k), dt=$(k+'IdDate').value||idDocDate(k);
-      var bs=U/24, cx=W*0.74, y=H-bs*(name?6.2:4.9);   /* วางให้บรรทัดวันที่อยู่ในขอบภาพเสมอ */
-      txt('สำเนาถูกต้อง',cx,y,bs*1.25,true);
-      var sy=y+bs*1.1, sH=bs*2.4;
-      if(sig){ var sW=Math.min(W*0.38,sig.naturalWidth*sH/sig.naturalHeight); var hh=sig.naturalHeight*sW/sig.naturalWidth; g.drawImage(sig,cx-sW/2,sy+(sH-hh)/2,sW,hh); }
-      else { g.strokeStyle=ink; g.lineWidth=2; g.setLineDash([4,4]); g.beginPath(); g.moveTo(cx-W*0.16,sy+sH*0.8); g.lineTo(cx+W*0.16,sy+sH*0.8); g.stroke(); g.setLineDash([]); }
+      var bs=U/33, sH=bs*2.3, dTxt=thDate(dt);
+      var sW=0, hh=0;
+      if(sig){ sW=Math.min(W*0.26,sig.naturalWidth*sH/sig.naturalHeight); hh=sig.naturalHeight*sW/sig.naturalWidth; }
+      var hw=Math.max(tw('สำเนาถูกต้อง',bs*1.2,true), sig?sW:W*0.22, name?tw('('+name+')',bs,false):0, tw(dTxt,bs,false))/2;
+      var cx=Math.min(W*0.53, W*0.70-hw);
+      var total=bs*1.2+sH+(name?bs*1.25:0)+bs*1.25;
+      var y=H-bs*1.1-total+bs*0.6;
+      txt('สำเนาถูกต้อง',cx,y,bs*1.2,true);
+      var sy=y+bs*0.75;
+      if(sig) g.drawImage(sig,cx-sW/2,sy+(sH-hh)/2,sW,hh);
+      else { g.strokeStyle=ink; g.lineWidth=2; g.setLineDash([4,4]); g.beginPath(); g.moveTo(cx-W*0.11,sy+sH*0.8); g.lineTo(cx+W*0.11,sy+sH*0.8); g.stroke(); g.setLineDash([]); }
       y=sy+sH+bs*0.55;
-      if(name){ txt('('+name+')',cx,y,bs,false); y+=bs*1.3; }
-      txt('วันที่ '+thDate(dt),cx,y,bs*0.92,false);
+      if(name){ txt('('+name+')',cx,y,bs,false); y+=bs*1.25; }
+      txt(dTxt,cx,y,bs,false);
     }
     st.out=c.toDataURL('image/jpeg',0.86); st.busy=false;
     $(k+'IdPrev').src=st.out;

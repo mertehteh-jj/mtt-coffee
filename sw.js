@@ -1,5 +1,5 @@
 /* เปลี่ยนเลขนี้ทุกครั้งที่แก้ index.html เพื่อบังคับให้เครื่องที่ติดตั้งไว้โหลดของใหม่ */
-const CACHE = 'mtt-v38';   // 2026.12.09 เลือกรับเงินสด/เงินโอน
+const CACHE = 'mtt-v39';   // 2026.12.09 ปรับข้อความบนสำเนาบัตร
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
