@@ -27,6 +27,10 @@
   --s6:#E9E3D9;  --s6d:#4A3F35;   /* 6  สรุป — ชาร์โคลอุ่น */
   --coffee:#8A5A3C; --cream:#FFF8EE; --blush:#EBC0AE;
   --ok:#5E7A4E; --bad:#A8453A; --warn:#A67C2E;
+  /* สีประจำเอกสารและปุ่มไอคอน */
+  --qb:#E1ECF7;  --qbd:#3A78B5;   /* ใบเสนอราคา — ฟ้า */
+  --dp:#FAF0D2;  --dpd:#B08410;   /* ใบรับเงินมัดจำ — เหลือง */
+  --rc:#E1F0E5;  --rcd:#3F8A4F;   /* ใบเสร็จ — เขียว */
   --r:12px;
   --f:'IBM Plex Sans Thai',system-ui,sans-serif;
   --m:'IBM Plex Mono',ui-monospace,monospace;
@@ -190,6 +194,18 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
          cursor:pointer;line-height:1;color:var(--ink2);padding:0;display:inline-flex;align-items:center;justify-content:center}
 .doc .op .ic{width:16px;height:16px}
 .doc .op.del{color:var(--bad)}
+/* ปุ่มเยอะจนชื่อรายการบีบ → ให้ปุ่มขึ้นบรรทัดใหม่ชิดขวาแทน */
+.doc{flex-wrap:wrap}
+.doc .dx{min-width:150px}
+.doc .ops{margin-left:auto}
+.doc .op.c-green{color:#3F8A4F;border-color:#BFDCC6;background:#EEF7F0}
+.doc .op.c-blue{color:#3A78B5;border-color:#C3D7EC;background:#EEF4FB}
+.doc .op.c-yellow{color:#B08410;border-color:#EBD9A0;background:#FCF6E3}
+.doc .op.c-orange{color:#D9711F;border-color:#F2CDAE;background:#FDF1E7}
+.doc .op.c-brown{color:#5B3A26;border-color:#D6C6B8;background:#F5EEE8}
+.doc .op.c-pink{color:#C94F7F;border-color:#F0C4D5;background:#FCEEF3}
+.doc .op.blink{animation:opblink 1.3s ease-in-out infinite}
+@keyframes opblink{0%,100%{box-shadow:0 0 0 0 rgba(63,138,79,.55);background:#EEF7F0}50%{box-shadow:0 0 0 6px rgba(63,138,79,0);background:#C9E8D1}}
 .doc .op.on{color:var(--ok);border-color:#CFDCC4}
 .doc.off{opacity:.5}
 .doc.off .dx b{text-decoration:line-through}
@@ -329,18 +345,18 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
     <div class="hint" style="margin:0 2px 12px">ออกเอกสารได้แยกกันอิสระ · ใบเสนอราคาและใบมัดจำไม่ตัดสต๊อก · พิมพ์ต้นฉบับ + สำเนา และเก็บ PDF ลง Google Drive ให้</div>
     <div class="steps">
       <div class="fork">ออกเอกสารใหม่</div>
-      <button class="step" onclick="openQd('quote')"><span class="no" style="background:var(--s6);color:var(--s6d)"><svg class="ic"><use href="#i-file"/></svg></span>
+      <button class="step" onclick="openQd('quote')"><span class="no" style="background:var(--qb);color:var(--qbd)"><svg class="ic"><use href="#i-file"/></svg></span>
         <span class="tx"><b>ใบเสนอราคา</b><small>ออกฉบับแก้ไข V2, V3 ได้ · ใส่ลายเซ็นได้</small></span><span class="ar">›</span></button>
-      <button class="step" onclick="openQd('deposit')"><span class="no" style="background:var(--s5);color:var(--s5d)"><svg class="ic"><use href="#i-coin"/></svg></span>
+      <button class="step" onclick="openQd('deposit')"><span class="no" style="background:var(--dp);color:var(--dpd)"><svg class="ic"><use href="#i-coin"/></svg></span>
         <span class="tx"><b>ใบรับเงินมัดจำ</b><small>ใส่ยอดเต็ม + % มัดจำ · ดึงจากใบเสนอราคาได้</small></span><span class="ar">›</span></button>
-      <button class="step" onclick="openDocs('sell')"><span class="no" style="background:var(--s1);color:var(--s1d)"><svg class="ic"><use href="#i-receipt"/></svg></span>
+      <button class="step" onclick="openDocs('sell')"><span class="no" style="background:var(--rc);color:var(--rcd)"><svg class="ic"><use href="#i-receipt"/></svg></span>
         <span class="tx"><b>ใบเสร็จรับเงิน</b><small>เลือกบิลขาย แล้วกดไอคอนใบเสร็จ · หักใบมัดจำได้</small></span><span class="ar">›</span></button>
       <div class="fork" style="margin-top:10px">ที่ออกแล้ว</div>
-      <button class="step" onclick="openQdList('quote')"><span class="no" style="background:var(--soft);color:var(--ink2)"><svg class="ic"><use href="#i-file"/></svg></span>
+      <button class="step" onclick="openQdList('quote')"><span class="no" style="background:var(--qb);color:var(--qbd)"><svg class="ic"><use href="#i-file"/></svg></span>
         <span class="tx"><b>ใบเสนอราคาที่ออกแล้ว</b><small>เปิดไฟล์ · แก้ไข/ออกฉบับใหม่ · ออกใบมัดจำต่อ</small></span><span class="ar">›</span></button>
-      <button class="step" onclick="openQdList('deposit')"><span class="no" style="background:var(--soft);color:var(--ink2)"><svg class="ic"><use href="#i-coin"/></svg></span>
+      <button class="step" onclick="openQdList('deposit')"><span class="no" style="background:var(--dp);color:var(--dpd)"><svg class="ic"><use href="#i-coin"/></svg></span>
         <span class="tx"><b>ใบรับเงินมัดจำที่ออกแล้ว</b><small>ดูว่าใบไหนถูกหักในใบเสร็จแล้ว</small></span><span class="ar">›</span></button>
-      <button class="step" onclick="openReceiptList()"><span class="no" style="background:var(--soft);color:var(--ink2)"><svg class="ic"><use href="#i-receipt"/></svg></span>
+      <button class="step" onclick="openReceiptList()"><span class="no" style="background:var(--rc);color:var(--rcd)"><svg class="ic"><use href="#i-receipt"/></svg></span>
         <span class="tx"><b>ใบเสร็จที่ออกแล้ว</b><small>เปิดไฟล์ใน Drive · แก้ไขและออกใหม่</small></span><span class="ar">›</span></button>
     </div>
   </div>
@@ -1345,13 +1361,13 @@ function renderRcpList(){
     return ((r.receiptNo||'')+' '+(r.customer||'')).toLowerCase().indexOf(q)>=0;
   });
   $('rcpList').innerHTML=list.length?list.map(function(r){
-    return '<div class="doc"><div class="dx">'+
+    return '<div class="doc">'+badge('receipt','rc',32)+'<div class="dx">'+
       '<b>'+esc(r.receiptNo)+'</b>'+
       '<small>'+r.date+' · '+esc(r.customer||'')+(r.deposit>0?' · หักมัดจำ '+f(r.deposit):'')+'</small></div>'+
       '<div class="da">'+f(r.total)+'</div>'+
       '<div class="ops">'+
-       (r.url?'<button class="op" title="เปิดไฟล์" onclick="window.open(\''+esc(r.url)+'\',\'_blank\')">'+ic('file')+'</button>':'')+
-       (r.docNo?'<button class="op" title="แก้ไขใบเสร็จ" onclick="openReceipt(\''+esc(r.docNo)+'\')">'+ic('receipt')+'</button>':'')+
+       (r.url?'<button class="op c-brown" title="เปิดไฟล์" onclick="window.open(\''+esc(r.url)+'\',\'_blank\')">'+ic('file')+'</button>':'')+
+       (r.docNo?'<button class="op c-orange" title="แก้ไขใบเสร็จ" onclick="openReceipt(\''+esc(r.docNo)+'\')">'+ic('receipt')+'</button>':'')+
       '</div></div>';
   }).join(''):'<div class="empty">ยังไม่มีใบเสร็จที่ออก</div>';
 }
@@ -1858,7 +1874,7 @@ function renderQdList(){
   var list=QLIST.filter(function(r){ return !q||((r.no||'')+' '+(r.customer||'')).toLowerCase().indexOf(q)>=0; });
   $('qlList').innerHTML=list.length?list.map(function(r){
     var off=r.cancelled||r.superseded;
-    return '<div class="doc'+(off?' off':'')+'">'+badge(QL==='quote'?'file':'coin',QL==='quote'?'s6':'s5',32)+
+    return '<div class="doc'+(off?' off':'')+'">'+badge(QL==='quote'?'file':'coin',QL==='quote'?'qb':'dp',32)+
       '<div class="dx"><b>'+esc(r.no)+'</b><small>'+esc(r.date)+' · '+esc(r.customer||'')+
         (r.cancelled?' · ยกเลิกแล้ว':(r.superseded?' · มีฉบับใหม่กว่า':''))+
         (r.validUntil&&!off?' · ยืนราคาถึง '+esc(r.validUntil):'')+
@@ -1866,9 +1882,9 @@ function renderQdList(){
         (r.usedIn?' · <span style="color:var(--ok)">หักแล้วใน '+esc(r.usedIn)+'</span>':'')+'</small></div>'+
       '<div class="da">'+f(r.total)+'</div>'+
       (r.cancelled?'':'<div class="ops">'+
-        (r.url?'<button class="op" title="เปิดไฟล์" onclick="window.open(\''+esc(r.url)+'\',\'_blank\')">'+ic('file')+'</button>':'')+
-        (QL==='quote'&&!r.superseded?'<button class="op" title="ออกใบรับเงินมัดจำจากใบนี้" onclick="openQd(\'deposit\',null,\''+esc(r.no)+'\')">'+ic('coin')+'</button>':'')+
-        '<button class="op" title="แก้ไข" onclick="editQd(\''+esc(r.no)+'\')">'+ic('edit')+'</button>'+
+        (r.url?'<button class="op c-brown" title="เปิดไฟล์" onclick="window.open(\''+esc(r.url)+'\',\'_blank\')">'+ic('file')+'</button>':'')+
+        (QL==='quote'&&!r.superseded?'<button class="op c-yellow" title="ออกใบรับเงินมัดจำจากใบนี้" onclick="openQd(\'deposit\',null,\''+esc(r.no)+'\')">'+ic('coin')+'</button>':'')+
+        '<button class="op c-orange" title="แก้ไข" onclick="editQd(\''+esc(r.no)+'\')">'+ic('edit')+'</button>'+
         '<button class="op del" title="ยกเลิก" onclick="voidQd(\''+esc(r.no)+'\')">'+ic('trash')+'</button>'+
       '</div>')+
     '</div>';
@@ -2169,11 +2185,11 @@ function loadDocs(){
         '<div class="da">'+f(d.amt)+'</div>'+
         (d.cancelled?'':'<div class="ops">'+
           (DOCKIND==='sell'?
-            '<button class="op'+(d.proofUrl?' on':'')+'" title="'+(d.proofUrl?'ดู/เปลี่ยนหลักฐานการรับเงิน':'แนบหลักฐานการรับเงิน')+'" onclick="proofMenu(\''+esc(d.doc)+'\',\''+esc(d.proofUrl||'')+'\')">'+(d.proofUrl?ic('photo'):ic('clip'))+'</button>'+
-            (d.receiptUrl?'<button class="op" title="เปิดไฟล์ใบเสร็จ" onclick="window.open(\''+esc(d.receiptUrl)+'\',\'_blank\')">'+ic('file')+'</button>':'')+
-            (d.proofUrl?'<button class="op" title="'+(d.receiptNo?'แก้ไขใบเสร็จ '+esc(d.receiptNo):'ออกใบเสร็จ')+'" onclick="openReceipt(\''+esc(d.doc)+'\')">'+ic('receipt')+'</button>':'')
+            '<button class="op'+(d.proofUrl?' c-pink':'')+'" title="'+(d.proofUrl?'ดู/เปลี่ยนหลักฐานการรับเงิน':'แนบหลักฐานการรับเงิน')+'" onclick="proofMenu(\''+esc(d.doc)+'\',\''+esc(d.proofUrl||'')+'\')">'+(d.proofUrl?ic('photo'):ic('clip'))+'</button>'+
+            (d.receiptUrl?'<button class="op c-brown" title="เปิดไฟล์ใบเสร็จ" onclick="window.open(\''+esc(d.receiptUrl)+'\',\'_blank\')">'+ic('file')+'</button>':'')+
+            (d.proofUrl?'<button class="op '+(d.receiptNo?'c-orange':'c-green blink')+'" title="'+(d.receiptNo?'แก้ไขใบเสร็จ '+esc(d.receiptNo):'ออกใบเสร็จ')+'" onclick="openReceipt(\''+esc(d.doc)+'\')">'+ic('receipt')+'</button>':'')
           :'')+
-          '<button class="op" title="แก้ไข" onclick="startEdit(\''+esc(d.doc)+'\')">'+ic('edit')+'</button>'+
+          '<button class="op c-orange" title="แก้ไข" onclick="startEdit(\''+esc(d.doc)+'\')">'+ic('edit')+'</button>'+
           '<button class="op del" title="ลบ" onclick="askDelete(\''+esc(d.doc)+'\',\''+esc(d.title)+'\')">'+ic('trash')+'</button>'+
         '</div>')+'</div>';
     }).join(''):'<div class="empty">ยังไม่มีรายการ</div>';
