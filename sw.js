@@ -1,5 +1,5 @@
 /* เปลี่ยนเลขนี้ทุกครั้งที่แก้ index.html เพื่อบังคับให้เครื่องที่ติดตั้งไว้โหลดของใหม่ */
-const CACHE = 'mtt-v41';   // 2026.12.09 ป๊อปอัปแสดงงานที่กำลังทำ
+const CACHE = 'mtt-v42';   // 2026.12.09 หัวตารางเอกสารสีครีมเหลือง
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

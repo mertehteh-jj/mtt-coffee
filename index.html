@@ -1562,6 +1562,18 @@ function absUrl(u){
   if(/^https?:\/\//i.test(u)||/^data:/i.test(u)) return u;
   return location.origin+(u.charAt(0)==='/'?u:'/'+u);
 }
+/* หัวตารางรายการ: ใส่สีพื้นครีมเหลืองแบบ inline + bgcolor ด้วย
+   เพราะตัวแปลง HTML→PDF ของ Google Drive มักไม่อ่านสีพื้นจาก <style> */
+var TH_CREAM='#FCEFC4';
+function thCream(h){
+  return h.replace(/<th(\s[^>]*)?>/g,function(m,attrs){
+    attrs=attrs||'';
+    var st='background-color:'+TH_CREAM+';-webkit-print-color-adjust:exact;print-color-adjust:exact;';
+    if(/\sstyle="/.test(attrs)) attrs=attrs.replace(/\sstyle="/,' style="'+st);
+    else attrs+=' style="'+st+'"';
+    return '<th bgcolor="'+TH_CREAM+'"'+attrs+'>';
+  });
+}
 function receiptHTML(no,dateIso,cust,dep,depRef,copies,recvName){
   var paidCash=!!(RCP&&isCash(RCP.proofUrl));
   var S=shopInfo(), O=RCP.order, L=RCP.lines;
@@ -1646,7 +1658,7 @@ function receiptHTML(no,dateIso,cust,dep,depRef,copies,recvName){
     '</div>';
   }).join('')+idPageHTML('r','ใบเสร็จรับเงิน',no);
 
-  return '<!DOCTYPE html><html lang="th"><head><meta charset="utf-8">'+
+  return thCream('<!DOCTYPE html><html lang="th"><head><meta charset="utf-8">'+
   '<meta name="viewport" content="width=device-width,initial-scale=1">'+
   '<title>ใบเสร็จ '+esc(no)+'</title>'+
   
@@ -1670,7 +1682,7 @@ function receiptHTML(no,dateIso,cust,dep,depRef,copies,recvName){
   '.cust .u2{border-bottom:1px dotted #000;color:#2563EB}'+
   '.items{width:100%;border-collapse:collapse;font-size:11.5px;table-layout:fixed}'+
   '.items th,.items td{border:1px solid #000;padding:3px 5px;height:20px;word-wrap:break-word}'+
-  '.items th{background:#f6ecd8;font-weight:bold;text-align:center;font-size:11px}'+
+  '.items th{background:#FCEFC4;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-weight:bold;text-align:center;font-size:11px}'+
   '.items .c{text-align:center}.items .r{text-align:right}'+
   '.items .blank td{height:20px}'+
   '.items td.pay{vertical-align:top;text-align:left;padding:6px 8px 10px}.paytitle{margin-bottom:3px}'+
@@ -1694,7 +1706,7 @@ function receiptHTML(no,dateIso,cust,dep,depRef,copies,recvName){
   '</style></head><body>'+
   '<div class="bar"><button onclick="window.print()">พิมพ์ / บันทึกเป็น PDF</button>'+
   '<button class="g" onclick="window.close()">ปิด</button></div>'+
-  page+'</body></html>';
+  page+'</body></html>');
 }
 
 /* วันที่ไทยและตัวอักษรไทย ทำฝั่งแอปด้วย จะได้ไม่ต้องรอเซิร์ฟเวอร์ */
@@ -2108,7 +2120,7 @@ function docHTML(D,copies){
       sign+
     '</div>';
   }).join('')+idPageHTML('q',title,D.no);
-  return '<!DOCTYPE html><html lang="th"><head><meta charset="utf-8">'+
+  return thCream('<!DOCTYPE html><html lang="th"><head><meta charset="utf-8">'+
   '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+' '+esc(D.no)+'</title><style>'+
   '*{box-sizing:border-box}'+
   DOCFONT_CSS+'body{font-family:'+DOCFONT_FAMILY+';font-size:11.5px;margin:0;background:#F5F1EA;color:#000}'+
@@ -2130,7 +2142,7 @@ function docHTML(D,copies){
   '.cust .u2{border-bottom:1px dotted #000;color:#2563EB}'+
   '.items{width:100%;border-collapse:collapse;font-size:11.5px;table-layout:fixed}'+
   '.items th,.items td{border:1px solid #000;padding:3px 5px;height:20px;word-wrap:break-word}'+
-  '.items th{background:#f6ecd8;font-weight:bold;text-align:center;font-size:11px}'+
+  '.items th{background:#FCEFC4;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-weight:bold;text-align:center;font-size:11px}'+
   '.items .c{text-align:center}.items .r{text-align:right}'+
   '.items td.pay{vertical-align:top;text-align:left;padding:6px 8px 10px}.paytitle{margin-bottom:3px}'+
   '.items td.sl{text-align:right;font-size:10.5px;white-space:nowrap;padding:3px 6px;font-weight:bold}'+
@@ -2146,7 +2158,7 @@ function docHTML(D,copies){
   '@media print{body{background:#fff}.bar{display:none}.sheet{width:auto;min-height:auto;margin:0;border:0;padding:8mm;page-break-after:always}'+
   '.sheet:last-child{page-break-after:auto}@page{size:A4;margin:6mm}}'+
   '</style></head><body><div class="bar"><button onclick="window.print()">พิมพ์ / บันทึกเป็น PDF</button>'+
-  '<button class="g" onclick="window.close()">ปิด</button></div>'+page+'</body></html>';
+  '<button class="g" onclick="window.close()">ปิด</button></div>'+page+'</body></html>');
 }
 
 /* ── ใบเสร็จ: เลือกใบมัดจำมาหัก ── */
