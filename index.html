@@ -204,6 +204,25 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
 .doc .op.c-orange{color:#D9711F;border-color:#F2CDAE;background:#FDF1E7}
 .doc .op.c-brown{color:#5B3A26;border-color:#D6C6B8;background:#F5EEE8}
 .doc .op.c-pink{color:#C94F7F;border-color:#F0C4D5;background:#FCEEF3}
+.busy{position:fixed;inset:0;z-index:95;background:rgba(59,51,44,.42);display:flex;align-items:center;justify-content:center;padding:24px;
+      backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);animation:fade .15s ease}
+.busy[hidden]{display:none}
+.bbox{background:var(--card);border-radius:18px;padding:22px 22px 18px;width:100%;max-width:330px;text-align:center;box-shadow:0 10px 40px rgba(59,51,44,.18)}
+.bbox b{display:block;font-size:15.5px;font-weight:500;margin-top:6px}
+.bbox small{display:block;font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}
+.bbox #busySub.warn{color:var(--warn)}
+.bcup{width:74px;height:74px;display:block;margin:0 auto}
+.bcup .st1,.bcup .st2,.bcup .st3{animation:steam 1.8s ease-in-out infinite}
+.bcup .st2{animation-delay:.3s}.bcup .st3{animation-delay:.6s}
+.bcup .fill{transform-origin:30px 52px;animation:sip 2.4s ease-in-out infinite}
+@keyframes steam{0%{opacity:0;transform:translateY(3px)}50%{opacity:1}100%{opacity:0;transform:translateY(-4px)}}
+@keyframes sip{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.55)}}
+.bbar{height:4px;border-radius:4px;background:var(--soft);overflow:hidden;margin:14px 0 2px;position:relative}
+.bbar span{position:absolute;top:0;bottom:0;width:38%;border-radius:4px;background:var(--s3d);animation:slide 1.2s ease-in-out infinite}
+@keyframes slide{0%{left:-40%}100%{left:102%}}
+.topbar{position:fixed;top:0;left:0;right:0;height:3px;z-index:94;overflow:hidden;pointer-events:none}
+.topbar[hidden]{display:none}
+.topbar span{position:absolute;top:0;bottom:0;width:30%;background:var(--s3d);opacity:.7;animation:slide 1.1s ease-in-out infinite}
 .dlg{position:fixed;inset:0;background:rgba(59,51,44,.38);display:flex;align-items:flex-end;justify-content:center;z-index:80}
 .dlg[hidden]{display:none}
 .dsheet{background:var(--card);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 16px calc(14px + env(safe-area-inset-bottom));animation:fade .2s ease}
@@ -882,6 +901,24 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
 </nav>
 
 <input type="file" id="proofFile" accept="image/*,application/pdf" style="display:none" onchange="onProofPicked(this)">
+<div class="topbar" id="topbar" hidden aria-hidden="true"><span></span></div>
+<div class="busy" id="busy" hidden role="alertdialog" aria-modal="true" aria-live="polite" aria-labelledby="busyTitle">
+  <div class="bbox">
+    <svg class="bcup" viewBox="0 0 64 64" aria-hidden="true">
+      <g fill="none" stroke="#C9BBA9" stroke-width="2" stroke-linecap="round">
+        <path class="st1" d="M24 20c-3-3 3-5 0-9"/><path class="st2" d="M32 20c-3-3 3-5 0-9"/><path class="st3" d="M40 20c-3-3 3-5 0-9"/>
+      </g>
+      <path d="M47 30h3.5a6 6 0 0 1 0 12H46" fill="none" stroke="#8C7B6B" stroke-width="2.2"/>
+      <path d="M12 25h36v16a14 14 0 0 1-14 14h-8a14 14 0 0 1-14-14z" fill="#FFFDF9" stroke="#8C7B6B" stroke-width="2.2"/>
+      <path class="fill" d="M14.5 30h31v11a11.5 11.5 0 0 1-11.5 11.5h-8A11.5 11.5 0 0 1 14.5 41z" fill="#8A5A3C"/>
+      <ellipse cx="30" cy="58" rx="22" ry="3" fill="#EEE8DF"/>
+    </svg>
+    <b id="busyTitle">กำลังทำงาน…</b>
+    <small id="busySub"></small>
+    <div class="bbar"><span></span></div>
+    <small id="busyTime" class="num"></small>
+  </div>
+</div>
 <div class="dlg" id="payDlg" hidden onclick="if(event.target===this)closePayDlg()">
   <div class="dsheet" role="dialog" aria-modal="true" aria-labelledby="payTitle">
     <h3 id="payTitle">วิธีรับเงิน</h3>
@@ -1109,7 +1146,55 @@ function once(a,p,reqId,ms){
 
 /* ปัญหาเน็ตสะดุดเป็นเรื่องปกติบนมือถือ จึงลองใหม่ให้เองโดยใช้ reqId เดิม
    ฝั่งเซิร์ฟเวอร์จะไม่บันทึกซ้ำแม้คำขอแรกจะบันทึกสำเร็จไปแล้ว        */
+/* ══════════ ป๊อปอัปแสดงงานที่กำลังทำ ══════════
+   ทุกการเรียกเซิร์ฟเวอร์จะขึ้นป๊อปอัปบังหน้าจอ บอกว่ากำลังทำอะไร + เวลาที่ผ่านไป กันกดซ้ำ
+   ยกเว้นการโหลดข้อมูลเบื้องหลัง (bootstrap) ที่แสดงเป็นแถบบาง ๆ ด้านบนแทน ไม่ขวางการใช้งาน */
+var BUSYLABEL={
+  buyParchment:['บันทึกซื้อกะลา'], buyGreen:['บันทึกซื้อสารเขียว'], mill:['บันทึกผลิตสารเขียว'],
+  roast:['บันทึกผลิตเมล็ดคั่ว','ตัดสต๊อกสารเขียวและคำนวณต้นทุนแต่ละระดับคั่ว'],
+  buyMaterial:['บันทึกซื้อวัสดุ'], sell:['บันทึกการขาย','ตัดสต๊อกสินค้าและวัสดุ คำนวณกำไรของบิล'],
+  issue:['บันทึกตัดจ่าย'], count:['บันทึกผลตรวจนับ'], saveProduct:['บันทึกข้อมูลสินค้า'], savePackSpec:['บันทึกสเปกบรรจุ'],
+  updateDoc:['บันทึกการแก้ไข','ย้อนรายการเดิมแล้วบันทึกใหม่ อาจใช้เวลาสักครู่'], voidDoc:['ลบรายการ','คืนสต๊อกและทำเครื่องหมายยกเลิก'],
+  uploadProof:['อัปโหลดสลิปขึ้น Google Drive','ขึ้นกับความเร็วเน็ตและขนาดรูป'], markCash:['บันทึกว่ารับเงินสด'],
+  saveReceipt:['บันทึกใบเสร็จ','แปลงเป็น PDF และเก็บลง Google Drive · ปกติ 5–15 วินาที'],
+  docSave:['บันทึกเอกสาร','แปลงเป็น PDF และเก็บลง Google Drive · ปกติ 5–15 วินาที'], docVoid:['ยกเลิกเอกสาร'],
+  docForm:['เตรียมแบบฟอร์ม','ดึงรายชื่อลูกค้า สินค้า และเลขที่เอกสารถัดไป'], docList:['โหลดรายการเอกสาร'], docGet:['เปิดเอกสาร'],
+  receiptData:['เตรียมใบเสร็จ','ดึงข้อมูลบิล ลูกค้า และใบมัดจำ'], listReceipts:['โหลดรายการใบเสร็จ'],
+  listDocs:['โหลดรายการที่บันทึก'], getDoc:['เปิดรายการเพื่อแก้ไข'], productDetail:['โหลดประวัติสินค้า'],
+  summary:['คำนวณสรุปต้นทุน-กำไร','รวมยอดซื้อ ผลิต ขาย และต้นทุนต่อซอง']
+};
+var BUSY_BG={bootstrap:1}, BUSYQ=[], _busyTick=null, _bgCount=0;
+function busyStart(a){
+  if(BUSY_BG[a]){ _bgCount++; $('topbar').hidden=false; return {bg:true}; }
+  var L=BUSYLABEL[a]||['กำลังทำงาน'], job={a:a,title:L[0],sub:L[1]||'',t0:Date.now(),note:''};
+  BUSYQ.push(job); busyRender();
+  if(!_busyTick) _busyTick=setInterval(busyRender,500);
+  if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();   /* กันกด Enter ซ้ำ */
+  return job;
+}
+function busyEnd(job){
+  if(!job) return;
+  if(job.bg){ _bgCount=Math.max(0,_bgCount-1); if(!_bgCount) $('topbar').hidden=true; return; }
+  BUSYQ=BUSYQ.filter(function(j){return j!==job;});
+  busyRender();
+}
+function busyNote(job,msg){ if(job&&!job.bg){ job.note=msg; busyRender(); } }
+function busyRender(){
+  var job=BUSYQ[BUSYQ.length-1];
+  if(!job){ $('busy').hidden=true; clearInterval(_busyTick); _busyTick=null; return; }
+  $('busy').hidden=false;
+  $('busyTitle').textContent='กำลัง'+job.title+'…'+(BUSYQ.length>1?' ('+BUSYQ.length+' งาน)':'');
+  var sec=(Date.now()-job.t0)/1000;
+  var sub=job.note||(sec>20?'ยังทำงานอยู่ · อย่าเพิ่งปิดแอปหรือกดซ้ำ':job.sub);
+  $('busySub').textContent=sub; $('busySub').className=job.note||sec>20?'warn':'';
+  $('busyTime').textContent=sec>=1?sec.toFixed(0)+' วินาที':'';
+}
+
 function api(a,p,reqId){
+  var job=busyStart(a);
+  return apiRun(a,p,reqId,job).then(function(r){ busyEnd(job); return r; },function(e){ busyEnd(job); throw e; });
+}
+function apiRun(a,p,reqId,job){
   if(!CFG.url) return Promise.reject(new Error('ยังไม่ได้ตั้งค่า URL ของ Apps Script'));
   var id = reqId || newId();
   var tries = 0, max = 3;
@@ -1120,6 +1205,7 @@ function api(a,p,reqId){
                 || /Failed to fetch|NetworkError|Load failed|network/i.test(e.message||'');
       if(net && tries<max){
         if(tries===1) toast('เน็ตสะดุด กำลังลองใหม่…','warn');
+        busyNote(job,'เน็ตสะดุด · กำลังลองใหม่ ครั้งที่ '+(tries+1)+' จาก '+max);
         return new Promise(function(r){setTimeout(r, tries*1800);}).then(attempt);
       }
       if(net) throw new Error('เชื่อมต่อไม่สำเร็จ — ตรวจรายการที่บันทึกก่อนบันทึกซ้ำ');
@@ -1144,7 +1230,6 @@ function send(a,p,ok,after){
     BOX.push({action:a,payload:p,reqId:newId()}); localStorage.setItem('mttBox',JSON.stringify(BOX));
     toast('ออฟไลน์ — เก็บไว้ส่งภายหลัง'); if(after) after(); return;
   }
-  toast('กำลังบันทึก…');
   var t0=Date.now();
   api(a,p).then(function(r){
     var sec=((Date.now()-t0)/1000).toFixed(1);
