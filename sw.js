@@ -1,6 +1,6 @@
 /* เปลี่ยนเลขนี้ทุกครั้งที่แก้ index.html เพื่อบังคับให้เครื่องที่ติดตั้งไว้โหลดของใหม่ */
-const CACHE = 'mtt-v43';   // 2026.12.09 หัวตารางเอกสารสีครีมเหลือง (รูปรองพื้น)
-const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE = 'mtt-v44';   // 2026.12.10 ไอคอนโลโก้ร้าน (เปลี่ยนชื่อไฟล์ไอคอน)
+const ASSETS = ['./', './index.html', './manifest.json', './mtt-logo-192.png', './mtt-logo-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
