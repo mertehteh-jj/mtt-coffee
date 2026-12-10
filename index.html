@@ -231,6 +231,7 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
 .paybtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;cursor:pointer;font-family:var(--f);color:var(--ink)}
 .paybtn b{display:block;font-weight:500;font-size:14.5px}.paybtn small{display:block;font-size:11.5px;color:var(--muted)}
 .paybtn[hidden]{display:none}
+#sumKey[hidden],#sumCrop[hidden]{display:none}
 .paybtn.on{border-color:var(--rcd);box-shadow:0 0 0 1px var(--rcd) inset}
 .doc .op.blink{animation:opblink 1.3s ease-in-out infinite}
 @keyframes opblink{0%,100%{box-shadow:0 0 0 0 rgba(63,138,79,.55);background:#EEF7F0}50%{box-shadow:0 0 0 6px rgba(63,138,79,0);background:#C9E8D1}}
@@ -558,10 +559,14 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
     <div class="seg">
       <button data-m="day" onclick="setMode('day')">รายวัน</button>
       <button class="on" data-m="month" onclick="setMode('month')">รายเดือน</button>
-      <button data-m="year" onclick="setMode('year')">รายปี</button>
+      <button data-m="year" onclick="setMode('year')">ปีการผลิต</button>
     </div>
-    <div style="margin:11px 0"><input id="sumKey" type="month" onchange="loadSum()"></div>
+    <div style="margin:11px 0"><input id="sumKey" type="month" onchange="loadSum()">
+      <select id="sumCrop" onchange="loadSum()" hidden></select>
+      <div id="sumCropNote" class="hint" hidden>รอบปีการผลิต 1 พ.ย. – 31 ต.ค. เช่น กาแฟปี 69 = พ.ย. 68 – ต.ค. 69</div></div>
     <div class="card" id="sumMain"><div class="empty">กำลังโหลด…</div></div>
+    <div class="card" id="sumCash" hidden></div>
+    <div class="card" id="sumStock" hidden></div>
 
     <div class="card"><h3>ต้นทุน 100 บาทไปไหนบ้าง</h3><div id="chSplit"></div></div>
     <div class="card"><h3>แนวโน้มรายได้กับกำไร</h3><div id="chTrend"></div></div>
@@ -936,7 +941,7 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
 <div class="toast" id="toast"></div>
 
 <script>
-var APPVER='2026.12.09-เงินสด-เงินโอน';   /* แก้เลขนี้ทุกครั้งที่แก้ไฟล์ จะได้รู้ว่าเครื่องโหลดตัวใหม่แล้วหรือยัง */
+var APPVER='2026.12.10-สรุป-3-ส่วน';   /* แก้เลขนี้ทุกครั้งที่แก้ไฟล์ จะได้รู้ว่าเครื่องโหลดตัวใหม่แล้วหรือยัง */
 var CFG=JSON.parse(localStorage.getItem('mttCfg')||'{}');
 var DATA=JSON.parse(localStorage.getItem('mttData')||'null');
 var BOX=JSON.parse(localStorage.getItem('mttBox')||'[]');
@@ -2988,7 +2993,7 @@ function drawTrend(tr,mode){
     return '<circle cx="'+(L+i*bw+bw/2).toFixed(1)+'" cy="'+y(p.profit).toFixed(1)+'" r="2.4" fill="'+CH.line+'"/>';
   }).join(''):'';
 
-  var unit={day:'14 วันล่าสุด',month:'รายวันในเดือนนี้',year:'รายเดือน'}[mode]||'';
+  var unit={day:'14 วันล่าสุด',month:'รายวันในเดือนนี้',year:'รายเดือน พ.ย. – ต.ค.'}[mode]||'';
   var tot=tr.reduce(function(a,b){return a+b.revenue;},0);
   var pf=tr.reduce(function(a,b){return a+b.profit;},0);
   el.innerHTML=svg_('0 0 '+W+' '+H, g+bars+line+dots+lbl)+
@@ -3123,18 +3128,38 @@ function drawCharts(r){
 function setMode(m){
   MODE=m;
   document.querySelectorAll('[data-m]').forEach(function(b){b.classList.toggle('on',b.dataset.m===m);});
-  var i=$('sumKey');
+  var i=$('sumKey'), y=m==='year';
+  i.hidden=y; $('sumCrop').hidden=!y; $('sumCropNote').hidden=!y;
   if(m==='day'){i.type='date';i.value=iso();}
   else if(m==='month'){i.type='month';i.value=iso().slice(0,7);}
-  else {i.type='number';i.value=iso().slice(0,4);}
+  else fillCrop();
   loadSum();
 }
+/* ── ปีการผลิตกาแฟ: รอบ 1 พ.ย. – 31 ต.ค. ──
+   รหัสปี = ปี ค.ศ. ของเดือน ต.ค. ที่ปิดรอบ เช่น 2026 = กาแฟปี 69 (พ.ย. 68 – ต.ค. 69) */
+var CROP_START=11;
+function cropYear(d){ d=d||iso(); var y=+d.slice(0,4), m=+d.slice(5,7); return m>=CROP_START?y+1:y; }
+function cropLabel(y){
+  var two=function(v){return ('0'+(v%100)).slice(-2);};
+  return 'กาแฟปี '+two(y+543)+' (พ.ย. '+two(y+542)+' – ต.ค. '+two(y+543)+')';
+}
+function fillCrop(){
+  var sel=$('sumCrop'), cur=cropYear(), keep=sel.value, h='';
+  for(var y=cur;y>=cur-5;y--) h+='<option value="'+y+'">'+cropLabel(y)+(y===cur?' · ปีนี้':'')+'</option>';
+  sel.innerHTML=h; sel.value=keep&&sel.querySelector('option[value="'+keep+'"]')?keep:String(cur);
+}
 function loadSum(){
-  var k=$('sumKey').value||iso().slice(0,MODE==='day'?10:(MODE==='month'?7:4));
+  var k=MODE==='year'?($('sumCrop').value||cropYear()):($('sumKey').value||iso().slice(0,MODE==='day'?10:7));
   $('sumMain').innerHTML='<div class="empty">กำลังโหลด…</div>';
   api('summary',{mode:MODE,key:String(k)}).then(function(r){
-    var s=r.summary, lab={day:'วันที่',month:'เดือน',year:'ปี'}[MODE];
-    var h='<h3>สรุป'+lab+' '+r.key+'</h3>'+
+    var s=r.summary, lab={day:'วันที่ ',month:'เดือน ',year:''}[MODE];
+    var title=(MODE==='year'?cropLabel(+r.key):r.key);
+    var col=function(v){return '<b style="color:'+(v>=0?'var(--ok)':'var(--bad)')+'">'+f(v)+'</b>';};
+    var sub=function(t){return '<div class="hint" style="margin:-4px 0 8px">'+t+'</div>';};
+
+    /* ① กำไร–ขาดทุน: นับต้นทุนเฉพาะของที่ใช้กับออร์เดอร์ในช่วงนี้ */
+    var h='<h3>① กำไร–ขาดทุน · '+lab+title+'</h3>'+
+      sub('นับต้นทุนเฉพาะของที่ใช้กับออร์เดอร์ในช่วงนี้')+
       pr('มูลค่าสินค้า',f(s.goods))+pr('ค่าส่งที่เก็บลูกค้า',f(s.shipCharged))+
       pr('รายได้รวม',f(s.revenue),'hi')+
       pr('ต้นทุนเมล็ด',f(s.beanCost))+pr('ซอง + สติ๊กเกอร์',f(s.pouchCost))+
@@ -3142,19 +3167,44 @@ function loadSum(){
       pr('ต้นทุนรวม',f(s.cogs))+
       pr('<b style="font-weight:600">กำไรขั้นต้น</b>','<b style="color:'+(s.profit>=0?'var(--ok)':'var(--bad)')+'">'+f(s.profit)+' ('+f(s.margin)+'%)</b>','hi');
     if(s.fixed>0) h+=pr('ค่าใช้จ่ายคงที่',f(s.fixed))+
-      pr('<b style="font-weight:600">กำไรสุทธิ</b>','<b style="color:'+(s.netProfit>=0?'var(--ok)':'var(--bad)')+'">'+f(s.netProfit)+'</b>');
+      pr('<b style="font-weight:600">กำไรสุทธิ</b>',col(s.netProfit));
     h+=pr('ส่วนต่างค่าส่ง','<span style="color:'+(s.shipGap<0?'var(--bad)':'var(--ok)')+'">'+(s.shipGap>=0?'+':'')+f(s.shipGap)+'</span>')+
-      pr('ออร์เดอร์ / เฉลี่ยต่อบิล',s.orders+' / '+f(s.avgOrder))+
-      pr('ซื้อกะลา',f4(s.buyParchmentKg)+' kg · '+f(s.buyParchment))+
-      (s.buyGreen>0?pr('ซื้อสารเขียว',f4(s.buyGreenKg)+' kg · '+f(s.buyGreen))+
-        pr('สารเขียว/kg ซื้อ vs สีเอง',f(s.buyGreenPerKg)+' / '+(s.millCostPerKg>0?f(s.millCostPerKg):'—')):'')+
-      pr('ซื้อวัสดุ',f(s.buyMaterial))+
+      pr('ออร์เดอร์ / เฉลี่ยต่อบิล',s.orders+' / '+f(s.avgOrder));
+    $('sumMain').innerHTML=h;
+
+    /* ② เงินที่จ่ายซื้อของเข้า: ไม่หักในกำไร */
+    var cash=s.buyParchment+s.buyGreen+s.buyMaterial+s.millFee+s.roastFee;
+    var c2='<h3>② เงินจ่ายซื้อของเข้าและค่าแปรรูป</h3>'+
+      sub('ไม่หักในกำไร · ของที่ยังไม่ได้ใช้จะอยู่ในสต๊อกและยกไปช่วงถัดไป')+
+      pr('ซื้อกะลา',(s.buyParchmentKg?f4(s.buyParchmentKg)+' kg · ':'')+f(s.buyParchment))+
+      pr('ซื้อสารเขียว',(s.buyGreenKg?f4(s.buyGreenKg)+' kg · ':'')+f(s.buyGreen))+
+      (s.buyGreen>0?pr('สารเขียว/kg ซื้อ vs สีเอง',f(s.buyGreenPerKg)+' / '+(s.millCostPerKg>0?f(s.millCostPerKg):'—')):'')+
+      pr('ซื้อวัสดุอุปกรณ์',f(s.buyMaterial))+
       pr('ค่าสี + ค่าส่งสารเขียว',f(s.millFee))+
       pr('ค่าแรง + ค่าเช่าเครื่องคั่ว',f(s.roastFee))+
-      pr('มูลค่าตัดจ่าย/ของเสีย','<span class="neg">'+f(s.lossValue)+'</span>');
-    if(s.millIn>0) h+=pr('สี '+f4(s.millIn)+' → '+f4(s.millOut)+' kg','หาย '+f4(s.millLost)+' · '+f(s.millYield)+'%','hi');
-    if(s.roastIn>0) h+=pr('คั่ว '+f4(s.roastIn)+' → '+f4(s.roastOut)+' kg','หาย '+f4(s.roastLost)+' · '+f(s.roastYield)+'%');
-    $('sumMain').innerHTML=h;
+      pr('<span style="font-weight:600">รวมเงินที่จ่าย</span>','<b>'+f(cash)+'</b>','hi');
+    if(s.millIn>0) c2+=pr('สี '+f4(s.millIn)+' → '+f4(s.millOut)+' kg','หาย '+f4(s.millLost)+' · '+f(s.millYield)+'%','hi');
+    if(s.roastIn>0) c2+=pr('คั่ว '+f4(s.roastIn)+' → '+f4(s.roastOut)+' kg','หาย '+f4(s.roastLost)+' · '+f(s.roastYield)+'%',s.millIn>0?'':'hi');
+    $('sumCash').innerHTML=c2; $('sumCash').hidden=false;
+
+    /* ③ สต๊อกยกมา → ยกไป */
+    var k=r.stock, el3=$('sumStock');
+    if(k&&!k.future){
+      var sg=function(v){return (v>=0?'+':'−')+' '+f(Math.abs(v));};
+      var c3='<h3>③ มูลค่าสต๊อก ยกมา → '+(k.current?'คงเหลือตอนนี้':'ยกไป')+'</h3>'+
+        sub('กะลา สารเขียว เมล็ดคั่ว และวัสดุ ตามต้นทุน')+
+        pr('ยกมา ณ '+thDate(k.start),f(Math.abs(k.open)<1?0:k.open))+
+        pr('ซื้อเข้า',sg(k.buy))+
+        (Math.abs(k.opening)>=0.01?pr('ยอดยกมาตั้งต้น (สินค้าใหม่)',sg(k.opening)):'')+
+        pr('ค่าสี · ค่าคั่ว (เพิ่มมูลค่าให้ของ)',sg(k.fees))+
+        pr('ใช้ไปกับออร์เดอร์',sg(-k.used))+
+        pr('ตัดจ่าย / ของเสีย','<span class="neg">'+sg(-k.loss)+'</span>')+
+        (Math.abs(k.adjust)>=0.01?pr('ปรับยอดตรวจนับ',sg(k.adjust)):'')+
+        pr('<span style="font-weight:600">'+(k.current?'คงเหลือตอนนี้':'ยกไป ณ '+thDate(k.end))+'</span>','<b>'+f(k.close)+'</b>','hi')+
+        '<div class="hint">ระบบคิดต้นทุนเฉลี่ยแบบปัดทศนิยม ยอดย้อนหลังจึงอาจคลาดได้ไม่กี่บาท</div>';
+      el3.innerHTML=c3; el3.hidden=false;
+    } else { el3.hidden=true; }
+
 
     $('sumRows').innerHTML=r.rows.length?
       '<table><tr><th>รายการ</th><th style="text-align:right">จำนวน</th><th style="text-align:right">ขาย</th><th style="text-align:right">กำไร</th><th style="text-align:right">%</th></tr>'+
@@ -3170,7 +3220,7 @@ function loadSum(){
 
     renderPerBag(r.perBag);
     drawCharts(r);
-  }).catch(function(e){$('sumMain').innerHTML='<div class="empty">'+esc(e.message)+'</div>';});
+  }).catch(function(e){$('sumMain').innerHTML='<div class="empty">'+esc(e.message)+'</div>';$('sumCash').hidden=true;$('sumStock').hidden=true;});
 }
 function renderPerBag(pb){
   if(!pb||!pb.rows.length){$('perBag').innerHTML='<div class="empty">ยังไม่มีข้อมูลต้นทุน</div>';return;}
