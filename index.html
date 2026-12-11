@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F5F1EA">
+<meta name="theme-color" content="#2A1E17">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="เม่อะ เต เต">
@@ -275,6 +275,84 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
 .gtxt{font-family:var(--f);font-size:9.5px;fill:var(--muted)}
 .gval{font-family:var(--m);font-size:10px;fill:var(--ink2)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ══════════ ธีม B · เอสเปรสโซ (2026.12.11) ══════════
+   แถบหัวสีน้ำตาลเข้ม · การ์ดขาวมีเงาบาง · สีเน้นทองแดง · ตัวเลขฟอนต์เดียวกับตัวหนังสือ */
+:root{
+  --paper:#F4F1EC; --card:#FFFFFF; --ink:#221A15; --ink2:#5F544B; --muted:#857A70; --line:#E9E2DA; --soft:#F2ECE5;
+  --esp:#2A1E17; --esp2:#3A2A20; --espT:#F4EDE4; --espM:#C9B9A8;
+  --acc:#A8622F; --accD:#7E4820; --accS:#FBEBD9;
+  --ok:#2F6B45; --bad:#B23A2E; --warn:#A06A12;
+  --m:'IBM Plex Sans Thai',system-ui,sans-serif;
+  --shadow:0 1px 2px rgba(34,26,21,.05),0 4px 14px rgba(34,26,21,.06);
+}
+.num{letter-spacing:0}
+h2,h3{font-weight:600}
+.card{border:1px solid #EEE7DF;border-radius:16px;box-shadow:var(--shadow)}
+.card h3{font-size:15px}
+.step{border-color:#EEE7DF;border-radius:14px;box-shadow:0 1px 2px rgba(34,26,21,.04)}
+.step .tx b{font-weight:600}
+input,select,textarea{background:#FFFFFF;border-color:#E3DBD1}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:0;border-color:transparent}
+.pill{font-weight:600}
+.pill.b{background:var(--acc);color:#fff}
+
+/* แถบหัวทุกหน้า */
+.top{background:var(--esp);color:var(--espT);padding:calc(14px + env(safe-area-inset-top)) 16px 14px;margin-bottom:6px}
+.top h2{font-size:17px;color:var(--espT)}
+.top h2 .ic{color:var(--espM)}
+.top .back{background:transparent;border-color:#4A382C;color:var(--espT)}
+.top .link{color:var(--espM);text-decoration-color:#5A4636}
+.top .brand small{color:var(--espM)}
+
+/* แถบเมนูล่าง */
+nav{background:rgba(255,255,255,.97);border-top-color:#E6DDD3}
+nav button{color:#857A70}
+nav button.on{color:var(--acc);font-weight:600}
+nav button.on::before{background:var(--acc);left:30%;right:30%;height:3px}
+nav button.on svg{stroke-width:1.9}
+
+/* ── หน้าหลัก ── */
+.hhead{background:var(--esp);color:var(--espT);padding:calc(16px + env(safe-area-inset-top)) 20px 62px}
+.hbar{display:flex;align-items:center;gap:12px}
+.hlogo{width:42px;height:42px;border-radius:50%;background:var(--espT);object-fit:contain;flex:0 0 auto}
+.hname{flex:1;min-width:0;line-height:1.35}
+.hname b{display:block;font-size:17px;font-weight:600}
+.hname small{display:block;font-size:12px;color:var(--espM)}
+.hbar .back{width:44px;height:44px;border-radius:12px;background:transparent;border:1px solid #4A382C;color:var(--espT)}
+.hk{margin-top:20px;font-size:12px;color:var(--espM)}
+.hbig{font-size:36px;font-weight:600;line-height:1.15;letter-spacing:-.01em}
+.hbig small{font-size:14px;font-weight:400;color:var(--espM);margin-left:6px}
+.hsub{font-size:12px;color:var(--espM);margin-top:2px}
+.hwrap{margin-top:-46px;padding-top:0}
+.kpi{background:#fff;border-radius:16px;box-shadow:0 1px 2px rgba(34,26,21,.06),0 8px 22px rgba(34,26,21,.10);
+     padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.kpi .k{font-size:12px;color:var(--ink2)}
+.kpi .v{font-size:22px;font-weight:600;line-height:1.3}
+.kpi .s{font-size:11.5px;color:var(--muted)}
+.kpi .kb{grid-column:1 / span 2;border-top:1px solid #EEE8E1;padding-top:12px}
+.kpi .kl{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--ink2)}
+.kpi .kl b{color:var(--ink);font-weight:600}
+.kpi .bar{height:8px;border-radius:4px;background:#F0E9E1;margin-top:8px;position:relative}
+.kpi .bar span{display:block;height:8px;border-radius:4px;background:var(--acc);transition:width .4s}
+.kpi .bar i{position:absolute;right:0;top:-3px;width:2px;height:14px;background:var(--ink)}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.quick button{border:0;background:none;padding:0;cursor:pointer;font-family:var(--f);font-size:12.5px;color:var(--ink);
+              display:flex;flex-direction:column;align-items:center;gap:6px}
+.quick button span{width:54px;height:54px;border-radius:16px;background:#fff;border:1px solid #E6DDD3;display:flex;align-items:center;justify-content:center;color:var(--esp)}
+.quick button span .ic{width:23px;height:23px;stroke-width:1.6}
+.quick button.main span{background:var(--acc);border-color:var(--acc);color:#fff}
+.quick button:active span{filter:brightness(.95)}
+.chain3{display:flex;align-items:stretch;gap:5px;margin-top:12px}
+.chain3 .cb{flex:1;min-width:0;border-radius:12px;padding:10px}
+.chain3 .cb .l{font-size:11.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chain3 .cb .v{font-size:18px;font-weight:600;line-height:1.35}
+.chain3 .cb .q{font-size:11px;color:var(--muted);white-space:nowrap}
+.chain3 .cb.c1{background:#F7F1E8}.chain3 .cb.c2{background:#EEF2E8}
+.chain3 .cb.c3{background:var(--esp);color:var(--espT)}.chain3 .cb.c3 .l,.chain3 .cb.c3 .q{color:var(--espM)}
+.chain3 .ar{display:flex;align-items:center;color:#B9AC9F}
+.yl{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;margin-top:12px;font-size:12px;color:var(--ink2)}
+.yl b{color:var(--ink);font-weight:600}
 </style>
 </head>
 <body>
@@ -314,23 +392,35 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
 
 <!-- ══ หน้าหลัก ══ -->
 <section id="s-home" class="screen on">
-  <div class="top"><div class="brand">เม่อะ เต เต<small>coffee farm · udon thani</small></div><button class="back" title="ตั้งค่า" onclick="go('set')"><svg class="ic sm"><use href="#i-gear"/></svg></button></div>
-  <div class="hero">
-    <div class="mascot" id="hMascot"></div>
-    <div style="padding-right:88px">
-      <div class="eyebrow">มูลค่าสต๊อกทั้งหมด</div>
-      <div class="big num"><span id="hVal">—</span><small>บาท</small></div>
-      <div class="sub" id="hSub">กำลังโหลด…</div>
+  <div class="hhead">
+    <div class="hbar">
+      <img class="hlogo" src="logo.png" alt="โลโก้ เม่อะ เต เต">
+      <div class="hname"><b>เม่อะ เต เต</b><small id="hCrop">ฟาร์มกาแฟ · อุดรธานี</small></div>
+      <button class="back" aria-label="ตั้งค่า" title="ตั้งค่า" onclick="go('set')"><svg class="ic"><use href="#i-gear"/></svg></button>
     </div>
-    <div class="hrow">
-      <div class="hcell"><div class="k"><svg class="ic sm"><use href="#i-coin"/></svg>รายได้เดือนนี้</div><div class="v num" id="hRev">—</div></div>
-      <div class="hcell"><div class="k"><svg class="ic sm"><use href="#i-cup"/></svg>กำไรสุทธิ</div><div class="v num" id="hPro">—</div></div>
-    </div>
+    <div class="hk">มูลค่าสต๊อกทั้งหมด</div>
+    <div class="hbig num"><span id="hVal">—</span><small>บาท</small></div>
+    <div class="hsub" id="hSub">กำลังโหลด…</div>
   </div>
-  <div class="wrap">
+  <div class="wrap hwrap">
+    <div class="kpi">
+      <div><div class="k">รายได้เดือนนี้</div><div class="v num" id="hRev">—</div><div class="s" id="hOrd">&nbsp;</div></div>
+      <div><div class="k">กำไรสุทธิเดือนนี้</div><div class="v num" id="hPro">—</div><div class="s" id="hMar">&nbsp;</div></div>
+      <div class="kb">
+        <div class="kl"><span>อัตรากำไรเทียบเป้า</span><span class="num" id="hMarT">—</span></div>
+        <div class="bar"><span id="hBar" style="width:0"></span><i></i></div>
+      </div>
+    </div>
+    <div class="quick" aria-label="ทางลัด">
+      <button class="main" onclick="go('f5')"><span><svg class="ic"><use href="#i-togo"/></svg></span>ขาย</button>
+      <button onclick="go('f3')"><span><svg class="ic"><use href="#i-roast"/></svg></span>คั่ว</button>
+      <button onclick="go('rec')"><span><svg class="ic"><use href="#i-sack"/></svg></span>ซื้อเข้า</button>
+      <button onclick="go('doc')"><span><svg class="ic"><use href="#i-file"/></svg></span>เอกสาร</button>
+    </div>
     <div class="card">
-      <h3><span class="ttl"><svg class="ic"><use href="#i-scale"/></svg>เส้นทางน้ำหนักและต้นทุน</span> <span class="pill" id="chTag">—</span></h3>
+      <h3><span class="ttl">ต้นทุนตามขั้นการผลิต</span> <span class="pill" id="chTag">—</span></h3>
       <div id="chain"></div>
+      <div class="yl" id="chYield"></div>
       <div class="hint" id="chHint"></div>
     </div>
     <div class="card"><h3><span class="ttl"><svg class="ic"><use href="#i-clock"/></svg>ล็อตใกล้หมดอายุ</span> <span class="pill w" id="cExp">0</span></h3><div id="expList"></div></div>
@@ -941,7 +1031,7 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
 <div class="toast" id="toast"></div>
 
 <script>
-var APPVER='2026.12.10-สรุป-3-ส่วน';   /* แก้เลขนี้ทุกครั้งที่แก้ไฟล์ จะได้รู้ว่าเครื่องโหลดตัวใหม่แล้วหรือยัง */
+var APPVER='2026.12.10-สรุป-3-ส่วน';  /* หน้าตาเปลี่ยนอย่างเดียว ไม่ต้องอัปเดต Code.gs */   /* แก้เลขนี้ทุกครั้งที่แก้ไฟล์ จะได้รู้ว่าเครื่องโหลดตัวใหม่แล้วหรือยัง */
 var CFG=JSON.parse(localStorage.getItem('mttCfg')||'{}');
 var DATA=JSON.parse(localStorage.getItem('mttData')||'null');
 var BOX=JSON.parse(localStorage.getItem('mttBox')||'[]');
@@ -1269,10 +1359,17 @@ function renderHome(){
   if(!DATA) return;
   var t=DATA.totals;
   $('hVal').textContent=f(t.stockValue);
-  $('hSub').textContent=t.skuCount+' รายการ · '+t.monthOrders+' ออร์เดอร์เดือนนี้ · '+DATA.today;
+  $('hSub').textContent=t.skuCount+' รายการ · อัปเดต '+thDate(DATA.today);
+  $('hCrop').textContent=cropLabel(cropYear(DATA.today)).replace(/ \(.*$/,'')+' · '+THM[+String(DATA.today).slice(5,7)-1]+' '+(+String(DATA.today).slice(0,4)+543);
   $('hRev').textContent=f(t.monthRevenue);
   $('hPro').textContent=f(t.monthProfit);
-  $('hMascot').innerHTML=mascot(t.monthRevenue,t.monthProfit,DATA.settings.targetMargin);
+  $('hPro').style.color=t.monthProfit<0?'var(--bad)':(t.monthProfit>0?'var(--ok)':'');
+  $('hOrd').textContent=t.monthOrders+' ออร์เดอร์';
+  var tgt=+DATA.settings.targetMargin||40, mg=t.monthRevenue>0?t.monthProfit/t.monthRevenue*100:null;
+  $('hMar').textContent=mg===null?'ยังไม่มียอดขาย':'อัตรากำไร '+f(mg)+'%';
+  $('hMarT').innerHTML=(mg===null?'—':'<b>'+f(mg)+'%</b>')+' / '+f(tgt)+'%';
+  $('hBar').style.width=(mg===null?0:Math.max(0,Math.min(100,mg/tgt*100)))+'%';
+  $('hBar').style.background=mg!==null&&mg>=tgt?'var(--ok)':'';
   renderChain();
 
   var days=DATA.settings.expiryDays;
@@ -1315,22 +1412,21 @@ function renderChain(){
     {n:'สารเขียว',s:'หลังสี เหลือ '+f(y.mill)+'%',w:y.mill/100,c:gb?gb.avgCost:0,q:gb?gb.qty:0,col:'var(--s2)',i:'bean',k:'s2',p:gb},
     {n:bean?bean.name:'เมล็ดคั่ว',s:'หลังคั่ว เหลือ '+f(y.roast)+'%',w:y.mill*y.roast/10000,c:bean?bean.avgCost:0,q:bean?bean.qty:0,col:'var(--s3)',i:'roast',k:'s3',p:bean}
   ];
-  $('chain').innerHTML=st.map(function(x){
-    return '<div style="display:flex;align-items:center;gap:11px;padding:8px 0">'+(x.p?itemArt(x.p,38):badge(x.i,x.k,34))+
-      '<div style="flex:0 0 64px;height:6px;background:var(--soft);border-radius:6px;overflow:hidden">'+
-      '<div style="width:'+Math.max(9,Math.round(x.w*100))+'%;height:100%;background:var(--'+x.k+'d);opacity:.55;border-radius:6px"></div></div>'+
-      '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500">'+esc(x.n)+'</div>'+
-      '<div style="font-size:10.5px;color:var(--muted)">'+x.s+'</div></div>'+
-      '<div style="text-align:right;white-space:nowrap"><div class="num" style="font-size:13.5px;font-weight:600">'+(x.c>0?f(x.c):'—')+'</div>'+
-      '<div style="font-size:10px;color:var(--muted)">บาท/kg · เหลือ '+f4(x.q)+'</div></div></div>';
-  }).join('');
-  $('chTag').textContent=y.hasActual?'จาก '+y.batches+' รอบจริง':'ค่ามาตรฐาน';
+  var lab=['กะลา','สารเขียว','เมล็ดคั่ว'];
+  $('chain').innerHTML='<div class="chain3">'+st.map(function(x,i){
+    return (i?'<div class="ar"><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></div>':'')+
+      '<div class="cb c'+(i+1)+'" title="'+esc(x.n)+'"><div class="l">'+(i===2&&x.p?esc(x.n):lab[i])+'</div>'+
+      '<div class="v num">'+(x.c>0?f(x.c):'—')+'</div><div class="q">เหลือ '+f4(x.q)+' kg</div></div>';
+  }).join('')+'</div>';
+  $('chYield').innerHTML='<span>Yield สี <b class="num">'+f(y.mill)+'%</b></span><span>Yield คั่ว <b class="num">'+f(y.roast)+'%</b></span>'+
+    (y.parchmentPerRoastedKg>0?'<span>กะลา <b class="num">'+f(y.parchmentPerRoastedKg)+'</b> kg ต่อคั่ว 1 kg</span>':'');
+  $('chTag').textContent=(y.hasActual?y.batches+' รอบจริง':'ค่ามาตรฐาน')+' · บาท/kg';
   var gc=DATA.greenCompare, extra='';
   if(gc&&gc.boughtKg>0){
     extra=' · สารเขียวซื้อสำเร็จสะสม '+f4(gc.boughtKg)+' kg เฉลี่ย '+f(gc.boughtAvg)+' บ./kg'+
       (gc.hasMill?' (สีเอง '+f(gc.millCostPerKg)+' บ./kg)':'');
   }
-  $('chHint').textContent=(y.parchmentPerRoastedKg>0?'ต้องใช้กาแฟกะลาราว '+f(y.parchmentPerRoastedKg)+' kg เพื่อให้ได้เมล็ดคั่ว 1 kg':'')+extra;
+  $('chHint').textContent=extra.replace(/^ · /,'');
 }
 
 /* ── selects ── */
