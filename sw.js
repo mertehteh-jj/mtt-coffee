@@ -1,5 +1,5 @@
 /* เปลี่ยนเลขนี้ทุกครั้งที่แก้ index.html เพื่อบังคับให้เครื่องที่ติดตั้งไว้โหลดของใหม่ */
-const CACHE = 'mtt-v52';   // 2026.12.14 โลโก้ในเอกสาร 2.5×2.5 ซม.
+const CACHE = 'mtt-v55';   // 2026.12.14 เลือกชำระทั้งหมด / แบ่งชำระเป็นงวด
 const ASSETS = ['./', './index.html', './manifest.json', './mtt-logo-192.png', './mtt-logo-512.png', './logo.png'];
 
 self.addEventListener('install', e => {

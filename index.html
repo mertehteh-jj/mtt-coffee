@@ -819,6 +819,10 @@ nav button.on svg{stroke-width:1.9}
       <input type="file" id="rIdFile" accept="image/*" style="display:none" onchange="idPicked(this,'r')">
     </div>
     <div class="card">
+      <div id="rWhichBox" style="display:none">
+        <label for="rWhich">ใบเสร็จของบิลนี้</label>
+        <select id="rWhich" onchange="pickWhich()"></select>
+      </div>
       <div class="g2">
         <div><label for="rNo">เลขที่ใบเสร็จ</label><input id="rNo"></div>
         <div><label for="rDate">วันที่</label><input id="rDate" type="date"></div>
@@ -843,9 +847,19 @@ nav button.on svg{stroke-width:1.9}
       <label for="rDepPick">เลือกใบรับเงินมัดจำที่จะหัก</label>
       <select id="rDepPick" onchange="pickDeposit()"></select>
       <div class="g2">
-        <div><label for="rDep">หักมัดจำ (บาท)</label><input id="rDep" type="number" inputmode="decimal" step="any" value="0" oninput="rPrev()"></div>
+        <div><label for="rDep">หักมัดจำ (บาท)</label><input id="rDep" type="number" inputmode="decimal" step="any" value="0" oninput="rAutoPay();rPrev()"></div>
         <div><label for="rDepRef">เลขที่ใบมัดจำ</label><input id="rDepRef" placeholder="-"></div>
       </div>
+      <label>รูปแบบการชำระ</label>
+      <div class="seg" role="group" aria-label="รูปแบบการชำระ">
+        <button id="rPlanFull" onclick="rSetPlan('full')">ชำระทั้งหมด</button>
+        <button id="rPlanInst" onclick="rSetPlan('inst')">แบ่งชำระเป็นงวด</button>
+      </div>
+      <div id="rPayBox" style="display:none">
+        <label for="rPay">รับเงินงวดนี้ (บาท)</label>
+        <input id="rPay" type="number" inputmode="decimal" step="any" placeholder="ใส่ยอดที่รับงวดนี้" oninput="RPAYMAN=true;rPrev()">
+      </div>
+      <div class="hint" id="rPayHint"></div>
       <label for="rRecvPick">ผู้รับเงิน</label>
       <select id="rRecvPick" onchange="pickRecv()"></select>
       <input id="rRecv" placeholder="พิมพ์ชื่อผู้รับเงิน" style="margin-top:6px" oninput="rPrev();if(IDC.r)idSet('r')">
@@ -1050,7 +1064,7 @@ nav button.on svg{stroke-width:1.9}
 <div class="toast" id="toast"></div>
 
 <script>
-var APPVER='2026.12.14-โอนแนบสลิปทีหลัง';   /* แก้เลขนี้ทุกครั้งที่แก้ไฟล์ จะได้รู้ว่าเครื่องโหลดตัวใหม่แล้วหรือยัง */
+var APPVER='2026.12.14-เลือกแบบชำระ';   /* แก้เลขนี้ทุกครั้งที่แก้ไฟล์ จะได้รู้ว่าเครื่องโหลดตัวใหม่แล้วหรือยัง */
 var CFG=JSON.parse(localStorage.getItem('mttCfg')||'{}');
 var DATA=JSON.parse(localStorage.getItem('mttData')||'null');
 var BOX=JSON.parse(localStorage.getItem('mttBox')||'[]');
@@ -1508,7 +1522,75 @@ function shopInfo(sel){
 }
 var RCP=null, LASTSALE='';
 
-function openReceipt(docNo){
+/* ══════════ ชำระหลายงวด ══════════
+   แต่ละบิลออกใบเสร็จได้หลายใบ (งวด) · ใบใหม่ = รับเงินเพิ่ม · แก้ไข = ทับใบเดิมตามเลขที่ */
+var RMODE='new', REDIT=null, RPAYMAN=false;
+/* วิธีรับเงินตั้งต้น: แก้ใบเดิม = ตามที่ใบนั้นบันทึกไว้ · งวดใหม่ของบิลที่เคยรับแล้ว = ให้เลือกใหม่ */
+function rInitPay(){
+  var L=(RCP&&RCP.receipts)||[];
+  if(REDIT&&REDIT.method) RPAY=REDIT.method==='เงินสด'?'cash':'transfer';
+  else if(!REDIT&&L.length) RPAY='';
+  else RPAY=isCash(RCP.proofUrl)?'cash':(RCP.proofUrl?'transfer':'');
+  RCP.slipNow=false;
+  renderRPay();
+}
+function rOthers(){                       /* งวดก่อนหน้าของใบนี้ (แก้ใบงวด 1 จะไม่นับงวด 2 ที่ออกทีหลัง) */
+  var L=(RCP&&RCP.receipts)||[], cur=REDIT?REDIT.inst:L.length+1;
+  return L.filter(function(x){ return !(REDIT&&x.receiptNo===REDIT.receiptNo)&&x.inst<cur; });
+}
+function rBefore(){ return rOthers().reduce(function(a,x){return a+x.dep+x.pay;},0); }
+function rRemain(){ return Math.max(0, RCP.order.total-rBefore()-(+$('rDep').value||0)); }
+function rAutoPay(){
+  if(RPLAN==='full') $('rPay').value=+rRemain().toFixed(2);     /* ชำระทั้งหมด = ยอดที่เหลือเสมอ */
+}
+/* ── รูปแบบการชำระ: ทั้งหมด / แบ่งเป็นงวด ── */
+var RPLAN='full';
+function rSetPlan(m){
+  RPLAN=m;
+  if(m==='inst'&&!RPAYMAN) $('rPay').value='';
+  renderPlan(); rAutoPay(); rPrev();
+  if(m==='inst') setTimeout(function(){ $('rPay').focus(); },50);
+}
+function renderPlan(){
+  var L=(RCP&&RCP.receipts)||[];
+  $('rPlanFull').classList.toggle('on',RPLAN==='full');
+  $('rPlanInst').classList.toggle('on',RPLAN==='inst');
+  $('rPlanFull').textContent=rOthers().length?'ชำระส่วนที่เหลือทั้งหมด':'ชำระทั้งหมด';
+  $('rPayBox').style.display=RPLAN==='inst'?'block':'none';
+}
+function fillWhich(){
+  var L=RCP.receipts||[], paid=L.reduce(function(a,x){return a+x.dep+x.pay;},0);
+  var left=RCP.order.total-paid;
+  $('rWhichBox').style.display=L.length?'block':'none';
+  $('rWhich').innerHTML=(left>0.004||!L.length?'<option value="">+ ออกใบเสร็จงวดใหม่ (งวดที่ '+(L.length+1)+' · '+esc(RCP.nextNo)+')</option>':'')+
+    L.map(function(x){ return '<option value="'+esc(x.receiptNo)+'">แก้ไข '+esc(x.receiptNo)+' · งวดที่ '+x.inst+' · รับ '+f(x.pay)+(x.dep>0?' + มัดจำ '+f(x.dep):'')+'</option>'; }).join('');
+  return left;
+}
+function pickWhich(){
+  var no=$('rWhich').value, L=RCP.receipts||[];
+  REDIT=no?L.filter(function(x){return x.receiptNo===no;})[0]||null:null;
+  RMODE=REDIT?'edit':'new'; RPAYMAN=!!REDIT;
+  if(REDIT){
+    $('rNo').value=REDIT.receiptNo; $('rDate').value=REDIT.date||iso();
+    $('rDep').value=REDIT.dep||0; $('rDepRef').value=REDIT.depRef||''; $('rPay').value=REDIT.pay;
+    /* ใบที่ปิดยอดครบ = ชำระทั้งหมด · ใบที่ยังเหลือค้าง = แบ่งงวด */
+    RPLAN=(rBefore()+REDIT.dep+REDIT.pay>=RCP.order.total-0.004)?'full':'inst';
+  } else {
+    $('rNo').value=RCP.nextNo||RCP.receiptNo; $('rDate').value=iso();
+    $('rDep').value=0; $('rDepRef').value=''; RPLAN='full'; rAutoPay();
+  }
+  renderPlan();
+  var inst=REDIT?REDIT.inst:(L.length+1);
+  $('rcpTitle').textContent=REDIT?'แก้ไขใบเสร็จ':(L.length?'ออกใบเสร็จงวดที่ '+inst:'ออกใบเสร็จ');
+  $('rIssued').innerHTML=REDIT
+    ? '<span style="color:var(--warn)">แก้ไขใบเสร็จ '+esc(REDIT.receiptNo)+' (งวดที่ '+REDIT.inst+') · สร้างใหม่จะใช้เลขเดิมและแทนที่ไฟล์เดิมใน Drive</span>'
+    : 'ออร์เดอร์ '+esc(RCP.order.docNo)+' · '+esc(RCP.order.dateTh)+' · '+f(RCP.order.total)+' บาท'+(L.length?' · งวดที่ '+inst:'');
+  if(typeof renderDepPick==='function') renderDepPick();
+  if(RCP.receivers!==undefined&&$('rPayCash')) rInitPay();
+  rPrev();
+}
+
+function openReceipt(docNo,which){
   if(!docNo) return toast('ไม่พบเลขที่ออร์เดอร์','err');
   RCPBACK=CURSCREEN==='rcplist'?'rcplist':'docs';   /* ปุ่มย้อนกลับไปหน้าที่กดมา */
   toast('กำลังเตรียมใบเสร็จ…');
@@ -1530,15 +1612,17 @@ function openReceipt(docNo){
       (d.customers||[]).map(function(x,i){return '<option value="'+i+'">'+esc(x.name)+'</option>';}).join('');
     var sel=(d.customers||[]).findIndex(function(x){return x.name===(c.name||'');});
     if(sel>=0) $('rPick').value=String(sel);
-    renderDepPick();
+    /* เลือกงวด: ยังค้างชำระ = ออกงวดใหม่ · ครบแล้ว = แก้ใบล่าสุด · ส่งเลขมา = แก้ใบนั้น */
+    var left=fillWhich(), L=d.receipts||[];
+    var pick=which&&L.some(function(x){return x.receiptNo===which;})?which:(left>0.004||!L.length?'':L[L.length-1].receiptNo);
+    $('rWhich').value=pick; pickWhich();
 
     var rc=d.receivers||[];
     $('rRecvPick').innerHTML='<option value="">— พิมพ์ใหม่เอง —</option>'+
       rc.map(function(x,i){return '<option value="'+i+'">'+esc(x.name)+'</option>';}).join('');
     if(rc.length){ $('rRecvPick').value='0'; $('rRecv').value=rc[0].name; }
     else $('rRecv').value=(d.seller&&d.seller.receiver)||'';
-    RPAY = isCash(d.proofUrl) ? 'cash' : (d.proofUrl ? 'transfer' : '');
-    renderRPay();
+    rInitPay();
     /* วิธีรับเงินเลือกในการ์ด "วิธีรับเงิน" ด้านบน */
     setSign('','r'); idReset('r');           /* ลายเซ็นและสำเนาบัตรเลือกใหม่ทุกใบ ไม่เก็บไว้ */
     rPrev(); go('rcp');
@@ -1554,6 +1638,7 @@ function isProofFile(v){ return /^https?:\/\//i.test(String(v||'').trim()); }
 function payLabel(v){
   if(!v) return '<span style="color:var(--warn)">ยังไม่บันทึกการรับเงิน</span>';
   if(isCash(v)) return 'รับเงินสด';
+  if(String(v).trim()==='เงินโอน') return 'เงินโอน';          /* ใบงวดก่อนของบิลหลายงวด */
   if(isXferPending(v)) return 'เงินโอน · <span style="color:var(--warn);font-weight:600">ยังไม่มีหลักฐานการโอน</span>';
   return 'เงินโอน · แนบสลิปแล้ว';
 }
@@ -1566,7 +1651,7 @@ function renderRPay(){
   $('rPayCash').classList.toggle('on',RPAY==='cash');
   $('rPayXfer').classList.toggle('on',RPAY==='transfer');
   $('rXferBox').style.display=RPAY==='transfer'?'block':'none';
-  var has=isProofFile(pu);
+  var has=isProofFile(pu)&&!(RMODE==='new'&&RCP&&(RCP.receipts||[]).length&&!RCP.slipNow);
   $('rXferState').className='verdict '+(has?'good':'meh');
   $('rXferState').textContent=has?'แนบสลิปการโอนไว้แล้ว':'ยังไม่มีหลักฐานการโอน · ออกใบเสร็จได้เลย แนบสลิปภายหลังได้';
   $('rXferUp').innerHTML=ic('photo')+(has?'เปลี่ยนสลิป':'แนบสลิปตอนนี้');
@@ -1575,13 +1660,13 @@ function renderRPay(){
   $('rPayTag').className='pill'+(RPAY?(RPAY==='transfer'&&!has?' w':' g'):' b');
   var d=RCP||{};
   $('btnMakeRcp').disabled=!RPAY;
-  $('btnMakeRcp').textContent=!RPAY?'เลือกวิธีรับเงินก่อน':(d.issued?'บันทึกการแก้ไขและสร้างใหม่':'สร้างใบเสร็จ');
+  $('btnMakeRcp').textContent=!RPAY?'เลือกวิธีรับเงินก่อน':(RMODE==='edit'?'บันทึกการแก้ไขและสร้างใหม่':'สร้างใบเสร็จ');
 }
 function rUploadProof(){ if(!RCP) return; PROOFDOC=RCP.order.docNo; $('proofFile').value=''; $('proofFile').click(); }
 function rViewProof(){ if(RCP&&isProofFile(RCP.proofUrl)) window.open(RCP.proofUrl,'_blank'); }
 /* แนบสลิปเสร็จแล้ว: อัปเดตหน้าที่เปิดอยู่ */
 function afterProof(url){
-  if(CURSCREEN==='rcp'&&RCP&&RCP.order.docNo===PROOFDOC){ RCP.proofUrl=url; RPAY='transfer'; renderRPay(); rPrev(); }
+  if(CURSCREEN==='rcp'&&RCP&&RCP.order.docNo===PROOFDOC){ RCP.proofUrl=url; RCP.slipNow=true; RPAY='transfer'; renderRPay(); rPrev(); }
   else if(CURSCREEN==='rcplist') openReceiptList();
   else loadDocs();
 }
@@ -1655,13 +1740,14 @@ function renderRcpList(){
   $('rcpList').innerHTML=list.length?list.map(function(r){
     return '<div class="doc">'+badge('receipt','rc',32)+'<div class="dx">'+
       '<b>'+esc(r.receiptNo)+'</b>'+
-      '<small>'+r.date+' · '+esc(r.customer||'')+(r.deposit>0?' · หักมัดจำ '+f(r.deposit):'')+
+      '<small>'+r.date+' · '+esc(r.customer||'')+(r.inst>1||r.owe>0.004?' · งวดที่ '+(r.inst||1):'')+(r.deposit>0?' · หักมัดจำ '+f(r.deposit):'')+
+      (r.owe>0.004&&r.latest!==false?' · <span style="color:var(--warn);font-weight:600">ค้างชำระ '+f(r.owe)+'</span>':'')+
       (r.docNo?' · '+payLabel(r.proofUrl):'')+'</small></div>'+
       '<div class="da">'+f(r.total)+'</div>'+
       '<div class="ops">'+
-       (r.docNo?'<button class="op'+(isXferPending(r.proofUrl)?' c-yellow blink':' c-pink')+'" title="'+(isXferPending(r.proofUrl)?'แนบหลักฐานการโอนที่ค้างไว้':'ดู/เปลี่ยนวิธีรับเงิน')+'" onclick="proofMenu(\''+esc(r.docNo)+'\',\''+esc(r.proofUrl||'')+'\')">'+ic('clip')+'</button>':'')+
+       (r.docNo&&r.latest!==false?'<button class="op'+(isXferPending(r.proofUrl)?' c-yellow blink':' c-pink')+'" title="'+(isXferPending(r.proofUrl)?'แนบหลักฐานการโอนที่ค้างไว้':'ดู/เปลี่ยนวิธีรับเงิน')+'" onclick="proofMenu(\''+esc(r.docNo)+'\',\''+esc(r.proofUrl||'')+'\')">'+ic('clip')+'</button>':'')+
        (r.url?'<button class="op c-brown" title="เปิดไฟล์" onclick="window.open(\''+esc(r.url)+'\',\'_blank\')">'+ic('file')+'</button>':'')+
-       (r.docNo?'<button class="op c-orange" title="แก้ไขใบเสร็จ" onclick="openReceipt(\''+esc(r.docNo)+'\')">'+ic('receipt')+'</button>':'')+
+       (r.docNo?'<button class="op c-orange" title="แก้ไขใบเสร็จ" onclick="openReceipt(\''+esc(r.docNo)+'\',\''+esc(r.receiptNo)+'\')">'+ic('receipt')+'</button>':'')+
       '</div></div>';
   }).join(''):'<div class="empty">ยังไม่มีใบเสร็จที่ออก</div>';
 }
@@ -1684,15 +1770,28 @@ function pickCust(){
 
 function rPrev(){
   if(!RCP) return;
-  var tot=RCP.order.total, dep=+$('rDep').value||0;
-  $('rPrev').innerHTML=pr('รวมเงิน',f(tot))+
+  var tot=RCP.order.total, dep=+$('rDep').value||0, bf=rBefore(), pay=+$('rPay').value||0;
+  var owe=tot-bf-dep-pay;
+  $('rPayHint').innerHTML=(RPLAN==='full'
+      ? 'รับเต็มยอด<b> '+f(pay)+' บาท</b>'+(bf>0||dep>0?' (ยอดบิล '+f(tot)+(bf>0?' − ชำระแล้วงวดก่อน '+f(bf):'')+(dep>0?' − หักมัดจำ '+f(dep):'')+')':'')+' · ใบเสร็จจะขึ้นว่าชำระเงินครบถ้วน'
+      : 'ยอดบิล '+f(tot)+(bf>0?' · ชำระแล้วงวดก่อน '+f(bf):'')+(dep>0?' · หักมัดจำ '+f(dep):'')+
+        ' · <b>คงค้างก่อนรับงวดนี้ '+f(Math.max(0,tot-bf-dep))+'</b>'+(pay>0&&owe>0.004?' · หลังรับงวดนี้เหลือค้าง '+f(owe):'')+
+        (pay>0&&Math.abs(owe)<=0.004?' · งวดนี้ปิดยอดครบ':''))+
+    (owe<-0.004?' · <span style="color:var(--bad)">รับเกินยอดค้าง '+f(-owe)+'</span>':'');
+  $('rPrev').innerHTML=pr('รวมมูลค่าสินค้า',f(tot))+
+    (bf>0?pr('ชำระแล้วงวดก่อน','-'+f(bf)):'')+
     (dep>0?pr('หักมัดจำ','-'+f(dep)):'')+
-    pr('<b style="font-weight:600">รวมทั้งสิ้น</b>','<b>'+f(tot-dep)+'</b>','hi')+
+    pr('<b style="font-weight:600">รับเงินครั้งนี้</b>','<b>'+f(pay)+'</b>','hi')+
+    pr('ยอดค้างชำระ',owe>0.004?'<span style="color:var(--warn)">'+f(owe)+'</span>':'0 · ชำระครบ')+
     pr('ลูกค้า',esc($('rName').value||'— ยังไม่ได้กรอก —'))+
     pr('ผู้รับเงิน',esc($('rRecv').value||'— ยังไม่ได้กรอก —'));
 }
 
 
+function nextNoAfter(no){
+  var m=String(no).match(/^(.*?)(\d+)$/); if(!m) return no;
+  var n=String(+m[2]+1); while(n.length<m[2].length) n='0'+n; return m[1]+n;
+}
 /* ── สร้างหน้าใบเสร็จแล้วเปิดในแท็บใหม่ ── */
 function makeReceipt(){
   if(!RCP) return;
@@ -1706,6 +1805,12 @@ function makeReceipt(){
   var dep=+$('rDep').value||0;
   var recv=$('rRecv').value.trim();
   if(!RPAY) return toast('เลือกวิธีรับเงิน (เงินสด หรือ เงินโอน) ก่อน','err');
+  var payNow=+$('rPay').value||0, oweNow=RCP.order.total-rBefore()-dep-payNow;
+  if(payNow<0) return toast('ยอดรับครั้งนี้ติดลบไม่ได้','err');
+  if(payNow<=0&&dep<=0) return toast(RPLAN==='inst'?'ใส่ยอดที่รับงวดนี้ก่อน':'ใส่ยอดรับเงินครั้งนี้ก่อน','err');
+  if(oweNow<-0.01) return toast('ยอดรับเกินยอดค้างชำระ '+f(RCP.order.total-rBefore()-dep)+' บาท','err');
+  var allOth=(RCP.receipts||[]).filter(function(x){return !(REDIT&&x.receiptNo===REDIT.receiptNo);}).reduce(function(a,x){return a+x.dep+x.pay;},0);
+  if(allOth+dep+payNow>RCP.order.total+0.01) return toast('ยอดรวมทุกงวดจะเกินยอดบิล '+f(allOth+dep+payNow-RCP.order.total)+' บาท (งวดอื่นรับไว้แล้ว '+f(allOth)+')','err');
   if(idNotReady('r')) return toast('กำลังเตรียมภาพสำเนาบัตร รอสักครู่แล้วกดอีกครั้ง','warn');
   var html=receiptHTML(no,dt,cust,dep,$('rDepRef').value.trim(),$('rCopies').value,recv);
 
@@ -1716,11 +1821,17 @@ function makeReceipt(){
   toast('กำลังบันทึกและอัปโหลดขึ้น Drive…');
   api('saveReceipt',{receiptNo:no,date:dt,docNo:RCP.order.docNo,customer:cust,receiver:recv,
     total:RCP.order.total,deposit:dep,depositRef:$('rDepRef').value.trim(),payMethod:RPAY,
+    mode:RMODE,pay:payNow,slipNow:!!RCP.slipNow,
     html:html, user:CFG.user||''})
     .then(function(r){
       if(RPAY==='cash') RCP.proofUrl='เงินสด';
-      else if(!isProofFile(RCP.proofUrl)) RCP.proofUrl=XFER_MARK;
+      else if(!isProofFile(RCP.proofUrl)||(RMODE==='new'&&!RCP.slipNow&&(RCP.receipts||[]).length)) RCP.proofUrl=XFER_MARK;
       RCP.issued=true; renderRPay();
+      /* อัปเดตรายการงวดในหน้านี้ เผื่อออกงวดถัดไปต่อเลย */
+      var rec={receiptNo:no,date:dt,dateTh:thDate(dt),dep:dep,depRef:$('rDepRef').value.trim(),pay:payNow,inst:(r&&r.inst)||1,url:'',method:RPAY==='cash'?'เงินสด':'เงินโอน'};
+      if(RMODE==='edit'&&REDIT){ RCP.receipts=RCP.receipts.map(function(x){return x.receiptNo===REDIT.receiptNo?rec:x;}); }
+      else { RCP.receipts=(RCP.receipts||[]).concat([rec]); RCP.nextNo=nextNoAfter(no); }
+      fillWhich(); $('rWhich').value=no; pickWhich();
       if(r&&r.uploadError) toast('บันทึกแล้ว แต่อัปขึ้น Drive ไม่สำเร็จ: '+r.uploadError,'warn');
       else if(r&&r.drive&&(r.drive.pdfUrl||r.drive.htmlUrl)) toast('บันทึกและอัปขึ้น Drive แล้ว · '+no);
       else toast('บันทึกใบเสร็จ '+no+' แล้ว');
@@ -1752,7 +1863,26 @@ function thCream(h){
 function receiptHTML(no,dateIso,cust,dep,depRef,copies,recvName){
   var paidCash=RPAY==='cash';
   var S=shopInfo(), O=RCP.order, L=RCP.lines;
-  var tot=O.total, net=tot-dep;
+  var tot=O.total, bf=rBefore(), prevs=rOthers();
+  var net=Math.max(0,+$('rPay').value||0), inst=REDIT?REDIT.inst:((RCP.receipts||[]).length+1);
+  var simple=dep<=0&&bf<=0.004&&Math.abs(tot-net)<0.005;      /* รับครั้งเดียวจบ ไม่มีมัดจำ = แบบเดิม */
+  /* ข้อมูลใบมัดจำที่หัก: เลขที่ วันที่ และใบเสนอราคาที่อ้างอิง (ถ้ามี) */
+  var dRefNo=String(depRef||'').trim().split(/\s+/)[0]||'';
+  var dRow=(RCP.deposits||[]).filter(function(x){return x.no===dRefNo;})[0]||null;
+  var dRefDate=dRow?dRow.dateTh:String(depRef||'').trim().split(/\s+/).slice(1).join(' ');
+  var paidSum=bf+dep+net, owe=Math.max(0,tot-paidSum), full=owe<=0.004;
+  var parts=[];
+  if(dep>0) parts.push('ได้รับเงินมัดจำจำนวน '+money2(dep)+' บาท'+
+    (dRefNo?' ตามใบรับเงินมัดจำเลขที่ '+dRefNo+(dRefDate?' ลงวันที่ '+dRefDate:''):'')+
+    (dRow&&dRow.ref?' (อ้างอิงใบเสนอราคาเลขที่ '+dRow.ref+')':'')+' แล้ว');
+  if(prevs.length) parts.push('ชำระแล้วตามใบเสร็จ '+prevs.map(function(x){
+    return 'เลขที่ '+x.receiptNo+' (งวดที่ '+x.inst+(x.dateTh?' ลงวันที่ '+x.dateTh:'')+') จำนวน '+money2(x.pay+x.dep)+' บาท'+(x.dep>0?' (รวมหักมัดจำ '+money2(x.dep)+' บาท)':'');
+  }).join(', '));
+  parts.push(full
+    ? (parts.length?'และได้รับชำระเงินส่วนที่เหลือ':'ได้รับชำระเงิน')+'จำนวน '+money2(net)+' บาท ครบถ้วนตามใบเสร็จรับเงินฉบับนี้'
+    : 'ได้รับชำระงวดที่ '+inst+' จำนวน '+money2(net)+' บาท ตามใบเสร็จรับเงินฉบับนี้ คงค้างชำระ '+money2(owe)+' บาท');
+  var depNote=parts.join(' ')+(dep>tot?' · ยอดมัดจำมากกว่ายอดสินค้า '+money2(dep-tot)+' บาท':'');
+  var nRows=4+(bf>0.004?1:0)+(dep>0?1:0);
   var pages=[];
   if(copies==='both'){ pages=['ต้นฉบับ','สำเนา']; }
   else if(copies==='copy'){ pages=['สำเนา']; } else { pages=['ต้นฉบับ']; }
@@ -1804,7 +1934,7 @@ function receiptHTML(no,dateIso,cust,dep,depRef,copies,recvName){
         '<tbody>'+rowsHTML()+
         /* ยอดเงินอยู่ในตารางเดียวกัน เส้นจึงต่อเนื่องกับตารางสินค้าพอดี */
         '<tr>'+
-          '<td class="pay" colspan="3" rowspan="5">'+
+          '<td class="pay" colspan="3" rowspan="'+(simple?5:nRows+1)+'">'+
             '<div class="paytitle">ชำระโดย</div>'+
             /* แสดงเฉพาะวิธีที่เลือกตอนออกใบเสร็จ */
             (paidCash
@@ -1814,13 +1944,25 @@ function receiptHTML(no,dateIso,cust,dep,depRef,copies,recvName){
                 (S.acctNo?'<div class="ind">เลขที่บัญชี '+esc(S.acctNo)+'</div>':''))+
   
           '</td>'+
-          '<td class="sl" colspan="3">รวมเงิน</td><td class="r">'+money2(tot)+'</td></tr>'+
-        '<tr><td class="sl" colspan="3">หักมัดจำ</td><td class="r">'+(dep>0?money2(dep):'-')+'</td></tr>'+
-        '<tr><td class="sl" colspan="3">มูลค่าสินค้าหลักหักมัดจำ</td><td class="r">'+money2(net)+'</td></tr>'+
-        '<tr class="grand"><td class="sl" colspan="3">รวมเงินทั้งสิ้น</td><td class="r">'+money2(net)+'</td></tr>'+
-        '<tr><td class="wrow" colspan="4"><span>ตัวอักษร</span><b>('+esc(bahtTH(net))+')</b></td></tr>'+
+          (!simple
+            /* มีมัดจำหรือแบ่งงวด: แยกยอดรับครั้งนี้ ยอดสะสม และยอดค้าง ให้ตามรอยได้ครบ */
+            ? '<td class="sl" colspan="3">รวมมูลค่าสินค้า</td><td class="r">'+money2(tot)+'</td></tr>'+
+              (bf>0.004?'<tr><td class="sl" colspan="3">ชำระแล้วงวดก่อน</td><td class="r">'+money2(bf)+'</td></tr>':'')+
+              (dep>0?'<tr><td class="sl" colspan="3">หักเงินมัดจำ</td><td class="r">'+money2(dep)+'</td></tr>':'')+
+              '<tr class="grand"><td class="sl" colspan="3">รับเงินครั้งนี้'+(full&&inst<2?'':' (งวดที่ '+inst+')')+'</td><td class="r">'+money2(net)+'</td></tr>'+
+              '<tr><td class="sl" colspan="3">ยอดชำระสะสม</td><td class="r">'+money2(paidSum)+'</td></tr>'+
+              '<tr><td class="sl" colspan="3">ยอดค้างชำระ</td><td class="r">'+money2(owe)+'</td></tr>'+
+              '<tr><td class="wrow" colspan="4"><span>รับครั้งนี้ (ตัวอักษร)</span><b>('+esc(bahtTH(net))+')</b></td></tr>'
+            : '<td class="sl" colspan="3">รวมเงิน</td><td class="r">'+money2(tot)+'</td></tr>'+
+              '<tr><td class="sl" colspan="3">หักมัดจำ</td><td class="r">-</td></tr>'+
+              '<tr><td class="sl" colspan="3">มูลค่าสินค้าหลักหักมัดจำ</td><td class="r">'+money2(net)+'</td></tr>'+
+              '<tr class="grand"><td class="sl" colspan="3">รวมเงินทั้งสิ้น</td><td class="r">'+money2(net)+'</td></tr>'+
+              '<tr><td class="wrow" colspan="4"><span>ตัวอักษร</span><b>('+esc(bahtTH(net))+')</b></td></tr>')+
         '</tbody></table>'+
-      '<div class="note">หมายเหตุ : หักมัดจำตามใบรับเงินมัดจำ &nbsp;&nbsp; เลขที่ &nbsp;'+esc(depRef||'-')+'</div>'+
+      (!simple
+        ? '<div class="paidst">สถานะ : '+(full?'ชำระเงินครบถ้วน':'ชำระบางส่วน (งวดที่ '+inst+') · คงค้างชำระ '+money2(owe)+' บาท')+'</div>'+
+          '<div class="note">หมายเหตุ : '+esc(depNote)+'</div>'
+        : '<div class="note">หมายเหตุ : หักมัดจำตามใบรับเงินมัดจำ &nbsp;&nbsp; เลขที่ &nbsp;-</div>')+
       (S.footer?'<div class="note ind2">'+esc(S.footer)+'</div>':'')+
       '<table class="sign"><tr>'+
         '<td><div>'+esc(cust.name)+'</div><div>ได้รับสินค้าตามรายการข้างบนไว้เรียบร้อยแล้ว</div>'+
@@ -1838,6 +1980,7 @@ function receiptHTML(no,dateIso,cust,dep,depRef,copies,recvName){
   return thCream('<!DOCTYPE html><html lang="th"><head><meta charset="utf-8">'+
   '<meta name="viewport" content="width=device-width,initial-scale=1">'+
   '<title>ใบเสร็จ '+esc(no)+'</title>'+
+  '<style>.paidst{margin-top:6px;font-weight:bold;font-size:12px}</style>'+
   
   '<style>'+
   '*{box-sizing:border-box}'+
@@ -2540,14 +2683,15 @@ function loadDocs(){
       return '<div class="doc'+(d.cancelled?' off':'')+'">'+(dp?itemArt(dp,32,true):badge(KINDIC[DOCKIND]||'bean',KINDCOL[DOCKIND]||'s6',32))+
         '<div class="dx"><b>'+esc(d.title)+(d.cancelled?' <span class="pill b">ยกเลิกแล้ว</span>':'')+'</b>'+
         '<small>'+d.date+' · '+esc(d.doc)+(d.sub?' · '+esc(d.sub):'')+
-        (d.receiptNo?' · <span style="color:var(--s5d)">ใบเสร็จ '+esc(d.receiptNo)+'</span>':'')+
+        (d.receiptNo?' · <span style="color:var(--s5d)">ใบเสร็จ '+esc(d.receiptNo)+(d.receiptCount>1?' ('+d.receiptCount+' งวด)':'')+'</span>':'')+
+        (d.receiptNo&&d.owe>0.004?' · <span style="color:var(--warn);font-weight:600">ค้างชำระ '+f(d.owe)+'</span>':'')+
         (DOCKIND==='sell'?' · '+payLabel(d.proofUrl):'')+'</small></div>'+
         '<div class="da">'+f(d.amt)+'</div>'+
         (d.cancelled?'':'<div class="ops">'+
           (DOCKIND==='sell'?
             '<button class="op'+(isXferPending(d.proofUrl)?' c-yellow blink':(d.proofUrl?' c-pink':''))+'" title="'+(isXferPending(d.proofUrl)?'แนบหลักฐานการโอนที่ค้างไว้':(d.proofUrl?(isCash(d.proofUrl)?'รับเงินสด · กดเพื่อเปลี่ยน':'ดู/เปลี่ยนหลักฐานการรับเงิน'):'บันทึกการรับเงิน (เงินสด / เงินโอน)'))+'" onclick="proofMenu(\''+esc(d.doc)+'\',\''+esc(d.proofUrl||'')+'\')">'+(isCash(d.proofUrl)?ic('coin'):(isProofFile(d.proofUrl)?ic('photo'):ic('clip')))+'</button>'+
             (d.receiptUrl?'<button class="op c-brown" title="เปิดไฟล์ใบเสร็จ" onclick="window.open(\''+esc(d.receiptUrl)+'\',\'_blank\')">'+ic('file')+'</button>':'')+
-            '<button class="op '+(d.receiptNo?'c-orange':'c-green blink')+'" title="'+(d.receiptNo?'แก้ไขใบเสร็จ '+esc(d.receiptNo):'ออกใบเสร็จ')+'" onclick="openReceipt(\''+esc(d.doc)+'\')">'+ic('receipt')+'</button>'
+            '<button class="op '+(d.receiptNo&&!(d.owe>0.004)?'c-orange':'c-green blink')+'" title="'+(!d.receiptNo?'ออกใบเสร็จ':(d.owe>0.004?'ออกใบเสร็จงวดถัดไป':'แก้ไขใบเสร็จ '+esc(d.receiptNo)))+'" onclick="openReceipt(\''+esc(d.doc)+'\')">'+ic('receipt')+'</button>'
           :'')+
           '<button class="op c-orange" title="แก้ไข" onclick="startEdit(\''+esc(d.doc)+'\')">'+ic('edit')+'</button>'+
           '<button class="op del" title="ลบ" onclick="askDelete(\''+esc(d.doc)+'\',\''+esc(d.title)+'\')">'+ic('trash')+'</button>'+
