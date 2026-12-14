@@ -1,5 +1,5 @@
 /* เปลี่ยนเลขนี้ทุกครั้งที่แก้ index.html เพื่อบังคับให้เครื่องที่ติดตั้งไว้โหลดของใหม่ */
-const CACHE = 'mtt-v56';   // 2026.12.14 สำเนาบัตรกว้าง 86 มม.
+const CACHE = 'mtt-v57';   // 2026.12.14 ตรวจและซ่อมรหัสสินค้าที่กลายเป็นวันที่
 const ASSETS = ['./', './index.html', './manifest.json', './mtt-logo-192.png', './mtt-logo-512.png', './logo.png'];
 
 self.addEventListener('install', e => {

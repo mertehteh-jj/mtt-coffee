@@ -1016,6 +1016,12 @@ nav button.on svg{stroke-width:1.9}
     <button class="btn ghost" onclick="forceUpdate()">บังคับโหลดแอปเวอร์ชันล่าสุด</button>
     <button class="btn ghost" onclick="clearCache()">ล้างข้อมูลที่จำไว้ในเครื่อง แล้วดึงใหม่</button>
     <div style="text-align:center;font-size:11.5px;color:var(--muted);margin-top:10px" id="verLine"></div>
+  </div>
+  <div class="card">
+    <h3><span class="ttl"><svg class="ic"><use href="#i-scale"/></svg>ตรวจข้อมูลในชีต</span></h3>
+    <div class="hint">หารหัสสินค้าที่ Google Sheets แปลงเป็นวันที่ (เช่น Sun Mar 01 3001) และเลขประจำตัวผู้เสียภาษีที่ถูกเก็บเป็นตัวเลข แล้วซ่อมให้ทุกชีต</div>
+    <button class="btn ghost" onclick="runDataCheck()">ตรวจข้อมูล</button>
+    <div id="dcOut"></div>
   </div></div>
 </section>
 
@@ -1064,7 +1070,7 @@ nav button.on svg{stroke-width:1.9}
 <div class="toast" id="toast"></div>
 
 <script>
-var APPVER='2026.12.14-เลือกแบบชำระ';   /* แก้เลขนี้ทุกครั้งที่แก้ไฟล์ จะได้รู้ว่าเครื่องโหลดตัวใหม่แล้วหรือยัง */
+var APPVER='2026.12.14-ซ่อมรหัสสินค้า';   /* แก้เลขนี้ทุกครั้งที่แก้ไฟล์ จะได้รู้ว่าเครื่องโหลดตัวใหม่แล้วหรือยัง */
 var CFG=JSON.parse(localStorage.getItem('mttCfg')||'{}');
 var DATA=JSON.parse(localStorage.getItem('mttData')||'null');
 var BOX=JSON.parse(localStorage.getItem('mttBox')||'[]');
@@ -1284,7 +1290,7 @@ var BUSYLABEL={
   buyMaterial:['บันทึกซื้อวัสดุ'], sell:['บันทึกการขาย','ตัดสต๊อกสินค้าและวัสดุ คำนวณกำไรของบิล'],
   issue:['บันทึกตัดจ่าย'], count:['บันทึกผลตรวจนับ'], saveProduct:['บันทึกข้อมูลสินค้า'], savePackSpec:['บันทึกสเปกบรรจุ'],
   updateDoc:['บันทึกการแก้ไข','ย้อนรายการเดิมแล้วบันทึกใหม่ อาจใช้เวลาสักครู่'], voidDoc:['ลบรายการ','คืนสต๊อกและทำเครื่องหมายยกเลิก'],
-  uploadProof:['อัปโหลดสลิปขึ้น Google Drive','ขึ้นกับความเร็วเน็ตและขนาดรูป'], markCash:['บันทึกว่ารับเงินสด'], markTransfer:['บันทึกว่าเป็นเงินโอน'],
+  uploadProof:['อัปโหลดสลิปขึ้น Google Drive','ขึ้นกับความเร็วเน็ตและขนาดรูป'], markCash:['บันทึกว่ารับเงินสด'], markTransfer:['บันทึกว่าเป็นเงินโอน'], dataCheck:['ตรวจข้อมูลทุกชีต','อ่านทุกแถวในทุกชีต · อาจใช้เวลา 10–30 วินาที'], dataRepair:['ซ่อมข้อมูลในชีต','แก้ทุกชีตที่พบปัญหา · อย่าเพิ่งปิดแอป'],
   saveReceipt:['บันทึกใบเสร็จ','แปลงเป็น PDF และเก็บลง Google Drive · ปกติ 5–15 วินาที'],
   docSave:['บันทึกเอกสาร','แปลงเป็น PDF และเก็บลง Google Drive · ปกติ 5–15 วินาที'], docVoid:['ยกเลิกเอกสาร'],
   docForm:['เตรียมแบบฟอร์ม','ดึงรายชื่อลูกค้า สินค้า และเลขที่เอกสารถัดไป'], docList:['โหลดรายการเอกสาร'], docGet:['เปิดเอกสาร'],
@@ -1626,6 +1632,47 @@ function openReceipt(docNo,which){
     /* วิธีรับเงินเลือกในการ์ด "วิธีรับเงิน" ด้านบน */
     setSign('','r'); idReset('r');           /* ลายเซ็นและสำเนาบัตรเลือกใหม่ทุกใบ ไม่เก็บไว้ */
     rPrev(); go('rcp');
+  }).catch(function(e){ toast(e.message,'err'); });
+}
+
+/* ══════════ ตรวจและซ่อมข้อมูลในชีต ══════════ */
+var DCHK=null;
+function runDataCheck(){
+  $('dcOut').innerHTML='<div class="empty">กำลังตรวจทุกชีต…</div>';
+  api('dataCheck',{}).then(function(r){ DCHK=r; renderDataCheck(); })
+    .catch(function(e){ $('dcOut').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
+}
+function renderDataCheck(){
+  var r=DCHK, h='';
+  if(r.ok){ $('dcOut').innerHTML='<div class="verdict good" style="margin-top:12px">ข้อมูลในชีตเรียบร้อย ไม่พบรหัสหรือเลขที่ที่ผิดรูปแบบ</div>'; return; }
+  if(r.codes.length){
+    h+='<div class="verdict meh" style="margin-top:12px">พบรหัสสินค้าที่กลายเป็นวันที่ '+r.codes.length+' รหัส · ตรวจรหัสที่ถูกต้องในช่องด้านล่าง (ระบบเดาจากวันที่ให้ก่อน) แล้วกดซ่อม</div>';
+    h+=r.codes.map(function(g,i){
+      var where=Object.keys(g.sheets).map(function(k){return esc(k)+' '+g.sheets[k];}).join(' · ');
+      return '<div class="lv"><div class="h"><span>'+esc(g.names.join(', ')||'ไม่ทราบชื่อสินค้า')+'</span><span class="y">'+g.hits+' จุด</span></div>'+
+        '<div class="hint" style="margin-top:2px">ในชีตตอนนี้เป็นวันที่ '+esc(g.key)+(g.inProduct?'':' · ไม่พบในชีตสินค้า')+'<br>พบใน: '+where+'</div>'+
+        '<label for="dc'+i+'">รหัสที่ถูกต้อง</label><input id="dc'+i+'" value="'+esc(g.guess)+'" autocomplete="off"></div>';
+    }).join('');
+  }
+  if(r.others&&r.others.length){
+    h+='<div class="hint" style="margin-top:12px"><b>เรื่องอื่นที่พบ</b></div>'+
+      r.others.slice(0,30).map(function(o){ return '<div class="hint">· '+esc(o.sheet)+' แถว '+o.row+' ('+esc(o.col)+'): '+esc(o.msg)+'</div>'; }).join('')+
+      (r.others.length>30?'<div class="hint">…และอีก '+(r.others.length-30)+' จุด</div>':'');
+  }
+  h+='<button class="btn b6" onclick="runDataRepair()">ซ่อมข้อมูลทั้งหมด</button>'+
+     '<div class="hint">แนะนำให้สำรองไฟล์ชีตก่อน (ไฟล์ → ทำสำเนา) · ซ่อมแล้วระบบจะตั้งคอลัมน์รหัสเป็นข้อความธรรมดา กันโดนแปลงซ้ำ</div>';
+  $('dcOut').innerHTML=h;
+}
+function runDataRepair(){
+  if(!DCHK) return;
+  var map={}, miss='';
+  DCHK.codes.forEach(function(g,i){ var v=$('dc'+i).value.trim(); if(!v) miss=g.names[0]||g.key; map[g.key]=v; });
+  if(miss) return toast('ใส่รหัสที่ถูกต้องของ '+miss+' ก่อน','err');
+  if(!confirm('ซ่อมรหัส '+DCHK.codes.length+' รหัสในทุกชีต?\nแนะนำให้สำรองไฟล์ชีตไว้ก่อน')) return;
+  api('dataRepair',{codes:map}).then(function(r){
+    toast('ซ่อมแล้ว · รหัส '+r.codesFixed+' รหัส ('+(r.cells+r.jsonCells)+' จุด)'+(r.taxFixed?' · เลขผู้เสียภาษี '+r.taxFixed+' จุด':''));
+    DCHK={ok:!r.remaining&&!(r.others||[]).length,codes:[],others:r.others||[]};
+    renderDataCheck(); refresh(true);
   }).catch(function(e){ toast(e.message,'err'); });
 }
 
