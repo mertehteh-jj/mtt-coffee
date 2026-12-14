@@ -1798,13 +1798,13 @@ function receiptHTML(no,dateIso,cust,dep,depRef,copies,recvName){
             '<td class="lb">โทร.</td><td class="u2">'+esc(cust.contactTel||'')+'</td></tr>'+
       '</table>'+
       '<table class="items"><thead><tr>'+
-        '<th style="width:6%">ลำดับ</th><th style="width:14%">ชื่อสินค้า</th><th style="width:31%">รายละเอียด</th>'+
-        '<th style="width:7%">จำนวน</th><th style="width:7%">หน่วย</th>'+
-        '<th style="width:16%">ราคา/หน่วย</th><th style="width:19%">จำนวนเงิน</th></tr></thead>'+
+        '<th style="width:5%">ลำดับ</th><th style="width:13%">ชื่อสินค้า</th><th style="width:43%">รายละเอียด</th>'+
+        '<th style="width:7%">จำนวน</th><th style="width:6%">หน่วย</th>'+
+        '<th style="width:12%">ราคา/หน่วย</th><th style="width:14%">จำนวนเงิน</th></tr></thead>'+
         '<tbody>'+rowsHTML()+
         /* ยอดเงินอยู่ในตารางเดียวกัน เส้นจึงต่อเนื่องกับตารางสินค้าพอดี */
         '<tr>'+
-          '<td class="pay" colspan="4" rowspan="5">'+
+          '<td class="pay" colspan="3" rowspan="5">'+
             '<div class="paytitle">ชำระโดย</div>'+
             /* แสดงเฉพาะวิธีที่เลือกตอนออกใบเสร็จ */
             (paidCash
@@ -1814,11 +1814,11 @@ function receiptHTML(no,dateIso,cust,dep,depRef,copies,recvName){
                 (S.acctNo?'<div class="ind">เลขที่บัญชี '+esc(S.acctNo)+'</div>':''))+
   
           '</td>'+
-          '<td class="sl" colspan="2">รวมเงิน</td><td class="r">'+money2(tot)+'</td></tr>'+
-        '<tr><td class="sl" colspan="2">หักมัดจำ</td><td class="r">'+(dep>0?money2(dep):'-')+'</td></tr>'+
-        '<tr><td class="sl" colspan="2">มูลค่าสินค้าหลักหักมัดจำ</td><td class="r">'+money2(net)+'</td></tr>'+
-        '<tr class="grand"><td class="sl" colspan="2">รวมเงินทั้งสิ้น</td><td class="r">'+money2(net)+'</td></tr>'+
-        '<tr><td class="wrow" colspan="3"><span>ตัวอักษร</span><b>('+esc(bahtTH(net))+')</b></td></tr>'+
+          '<td class="sl" colspan="3">รวมเงิน</td><td class="r">'+money2(tot)+'</td></tr>'+
+        '<tr><td class="sl" colspan="3">หักมัดจำ</td><td class="r">'+(dep>0?money2(dep):'-')+'</td></tr>'+
+        '<tr><td class="sl" colspan="3">มูลค่าสินค้าหลักหักมัดจำ</td><td class="r">'+money2(net)+'</td></tr>'+
+        '<tr class="grand"><td class="sl" colspan="3">รวมเงินทั้งสิ้น</td><td class="r">'+money2(net)+'</td></tr>'+
+        '<tr><td class="wrow" colspan="4"><span>ตัวอักษร</span><b>('+esc(bahtTH(net))+')</b></td></tr>'+
         '</tbody></table>'+
       '<div class="note">หมายเหตุ : หักมัดจำตามใบรับเงินมัดจำ &nbsp;&nbsp; เลขที่ &nbsp;'+esc(depRef||'-')+'</div>'+
       (S.footer?'<div class="note ind2">'+esc(S.footer)+'</div>':'')+
@@ -2512,7 +2512,8 @@ function idPageHTML(k,title,no){
   return '<div class="sheet" style="min-height:auto">'+
     '<div style="text-align:center;font-size:15px;font-weight:bold">สำเนาบัตรประจำตัวประชาชน</div>'+
     '<div style="text-align:center;font-size:10.5px;margin-top:2px">แนบ'+esc(title)+(no?' เลขที่ '+esc(no):'')+'</div>'+
-    '<img src="'+st.out+'" alt="สำเนาบัตรประชาชน" style="display:block;width:130mm;max-width:100%;margin:14mm auto 6mm;border:1px solid #bbb">'+
+    /* ขนาดจริงของบัตรประชาชน 85.6 × 54 มม. (ภาพไม่ถูกยืด ถ้าสัดส่วนไม่ตรงจะย่อให้อยู่ในกรอบนี้) */
+    '<img src="'+st.out+'" alt="สำเนาบัตรประชาชน" style="display:block;width:85.6mm;height:54mm;object-fit:contain;margin:14mm auto 6mm">'+
   '</div>';
 }
 /* กดสร้างเอกสารตอนภาพยังประกอบไม่เสร็จ */
