@@ -2655,8 +2655,8 @@ function idPageHTML(k,title,no){
   return '<div class="sheet" style="min-height:auto">'+
     '<div style="text-align:center;font-size:15px;font-weight:bold">สำเนาบัตรประจำตัวประชาชน</div>'+
     '<div style="text-align:center;font-size:10.5px;margin-top:2px">แนบ'+esc(title)+(no?' เลขที่ '+esc(no):'')+'</div>'+
-    /* ขนาดจริงของบัตรประชาชน 85.6 × 54 มม. (ภาพไม่ถูกยืด ถ้าสัดส่วนไม่ตรงจะย่อให้อยู่ในกรอบนี้) */
-    '<img src="'+st.out+'" alt="สำเนาบัตรประชาชน" style="display:block;width:85.6mm;height:54mm;object-fit:contain;margin:14mm auto 6mm">'+
+    /* กว้าง 86 มม. สูง 54.25 มม. (สัดส่วนเท่าบัตรจริง · ภาพไม่ถูกยืด ถ้าสัดส่วนไม่ตรงจะย่อให้อยู่ในกรอบนี้) */
+    '<img src="'+st.out+'" alt="สำเนาบัตรประชาชน" style="display:block;width:86mm;height:54.25mm;object-fit:contain;margin:14mm auto 6mm">'+
   '</div>';
 }
 /* กดสร้างเอกสารตอนภาพยังประกอบไม่เสร็จ */
