@@ -1806,10 +1806,12 @@ function receiptHTML(no,dateIso,cust,dep,depRef,copies,recvName){
         '<tr>'+
           '<td class="pay" colspan="4" rowspan="5">'+
             '<div class="paytitle">ชำระโดย</div>'+
-            (S.bank?'<div class="chk"><span class="tick">'+(paidCash?'☐':'☑')+'</span> โอนเงินเข้า &nbsp; บัญชีธนาคาร'+esc(S.bank)+'</div>':'')+
-            (S.acctName?'<div class="ind">ชื่อบัญชี '+esc(S.acctName)+'</div>':'')+
-            (S.acctNo?'<div class="ind">เลขที่บัญชี '+esc(S.acctNo)+'</div>':'')+
-            '<div class="chk"><span class="tick">'+(paidCash?'☑':'☐')+'</span> เงินสด</div>'+
+            /* แสดงเฉพาะวิธีที่เลือกตอนออกใบเสร็จ */
+            (paidCash
+              ? '<div class="chk"><span class="tick">☑</span> เงินสด</div>'
+              : '<div class="chk"><span class="tick">☑</span> โอนเงินเข้า'+(S.bank?' &nbsp; บัญชีธนาคาร'+esc(S.bank):'')+'</div>'+
+                (S.acctName?'<div class="ind">ชื่อบัญชี '+esc(S.acctName)+'</div>':'')+
+                (S.acctNo?'<div class="ind">เลขที่บัญชี '+esc(S.acctNo)+'</div>':''))+
   
           '</td>'+
           '<td class="sl" colspan="2">รวมเงิน</td><td class="r">'+money2(tot)+'</td></tr>'+
