@@ -1,5 +1,5 @@
 /* เปลี่ยนเลขนี้ทุกครั้งที่แก้ index.html เพื่อบังคับให้เครื่องที่ติดตั้งไว้โหลดของใหม่ */
-const CACHE = 'mtt-v58';   // 2026.12.14 แก้ตรวจข้อมูลค้าง
+const CACHE = 'mtt-v59';   // 2026.12.15 แยกออกใบเสร็จจากรายการขาย · ยกเลิกใบเสร็จ
 const ASSETS = ['./', './index.html', './manifest.json', './mtt-logo-192.png', './mtt-logo-512.png', './logo.png'];
 
 self.addEventListener('install', e => {

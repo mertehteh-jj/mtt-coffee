@@ -1,15 +1,14 @@
-<!DOCTYPE html>
+ด<!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2A1E17">
+<meta name="theme-color" content="#F5F1EA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="เม่อะ เต เต">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="mtt-logo-192.png">
-<link rel="icon" type="image/png" sizes="192x192" href="mtt-logo-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>ต้นทุนกาแฟ เม่อะ เต เต</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,10 +27,6 @@
   --s6:#E9E3D9;  --s6d:#4A3F35;   /* 6  สรุป — ชาร์โคลอุ่น */
   --coffee:#8A5A3C; --cream:#FFF8EE; --blush:#EBC0AE;
   --ok:#5E7A4E; --bad:#A8453A; --warn:#A67C2E;
-  /* สีประจำเอกสารและปุ่มไอคอน */
-  --qb:#E1ECF7;  --qbd:#3A78B5;   /* ใบเสนอราคา — ฟ้า */
-  --dp:#FAF0D2;  --dpd:#B08410;   /* ใบรับเงินมัดจำ — เหลือง */
-  --rc:#E1F0E5;  --rcd:#3F8A4F;   /* ใบเสร็จ — เขียว */
   --r:12px;
   --f:'IBM Plex Sans Thai',system-ui,sans-serif;
   --m:'IBM Plex Mono',ui-monospace,monospace;
@@ -150,11 +145,6 @@ input:disabled{background:var(--soft);color:var(--muted)}
 .lv .h>span:first-child{display:flex;align-items:center;gap:7px}
 .lv .y{font-family:var(--m);font-size:12px;font-weight:500}
 .lv label{margin:7px 0 3px}
-/* รายการในเอกสาร (ใบเสนอราคา/มัดจำ): สลับสีพื้นทีละบล็อก + แถบสีด้านซ้าย ให้แยกรายการได้ชัด */
-#qLines .lv{border-left:4px solid #D9CDBC;background:#FCFAF6;margin-top:12px}
-#qLines .lv:nth-child(even){background:#EFE7DA;border-color:#E2D6C4;border-left-color:#A8917A}
-#qLines .lv:nth-child(even) input,#qLines .lv:nth-child(even) select{background:#FFFDF9}
-#qLines .lv .h{padding-bottom:6px;border-bottom:1px dashed rgba(140,123,107,.35);margin-bottom:2px}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:0 0 auto}
 
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(255,253,249,.96);
@@ -195,48 +185,6 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
          cursor:pointer;line-height:1;color:var(--ink2);padding:0;display:inline-flex;align-items:center;justify-content:center}
 .doc .op .ic{width:16px;height:16px}
 .doc .op.del{color:var(--bad)}
-/* ปุ่มเยอะจนชื่อรายการบีบ → ให้ปุ่มขึ้นบรรทัดใหม่ชิดขวาแทน */
-.doc{flex-wrap:wrap}
-.doc .dx{min-width:150px}
-.doc .ops{margin-left:auto}
-.doc .op.c-green{color:#3F8A4F;border-color:#BFDCC6;background:#EEF7F0}
-.doc .op.c-blue{color:#3A78B5;border-color:#C3D7EC;background:#EEF4FB}
-.doc .op.c-yellow{color:#B08410;border-color:#EBD9A0;background:#FCF6E3}
-.doc .op.c-orange{color:#D9711F;border-color:#F2CDAE;background:#FDF1E7}
-.doc .op.c-brown{color:#5B3A26;border-color:#D6C6B8;background:#F5EEE8}
-.doc .op.c-pink{color:#C94F7F;border-color:#F0C4D5;background:#FCEEF3}
-.busy{position:fixed;inset:0;z-index:95;background:rgba(59,51,44,.42);display:flex;align-items:center;justify-content:center;padding:24px;
-      backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);animation:fade .15s ease}
-.busy[hidden]{display:none}
-.bbox{background:var(--card);border-radius:18px;padding:22px 22px 18px;width:100%;max-width:330px;text-align:center;box-shadow:0 10px 40px rgba(59,51,44,.18)}
-.bbox b{display:block;font-size:15.5px;font-weight:500;margin-top:6px}
-.bbox small{display:block;font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}
-.bbox #busySub.warn{color:var(--warn)}
-.bcup{width:74px;height:74px;display:block;margin:0 auto}
-.bcup .st1,.bcup .st2,.bcup .st3{animation:steam 1.8s ease-in-out infinite}
-.bcup .st2{animation-delay:.3s}.bcup .st3{animation-delay:.6s}
-.bcup .fill{transform-origin:30px 52px;animation:sip 2.4s ease-in-out infinite}
-@keyframes steam{0%{opacity:0;transform:translateY(3px)}50%{opacity:1}100%{opacity:0;transform:translateY(-4px)}}
-@keyframes sip{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.55)}}
-.bbar{height:4px;border-radius:4px;background:var(--soft);overflow:hidden;margin:14px 0 2px;position:relative}
-.bbar span{position:absolute;top:0;bottom:0;width:38%;border-radius:4px;background:var(--s3d);animation:slide 1.2s ease-in-out infinite}
-@keyframes slide{0%{left:-40%}100%{left:102%}}
-.topbar{position:fixed;top:0;left:0;right:0;height:3px;z-index:94;overflow:hidden;pointer-events:none}
-.topbar[hidden]{display:none}
-.topbar span{position:absolute;top:0;bottom:0;width:30%;background:var(--s3d);opacity:.7;animation:slide 1.1s ease-in-out infinite}
-.dlg{position:fixed;inset:0;background:rgba(59,51,44,.38);display:flex;align-items:flex-end;justify-content:center;z-index:80}
-.dlg[hidden]{display:none}
-.dsheet{background:var(--card);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 16px calc(14px + env(safe-area-inset-bottom));animation:fade .2s ease}
-.dsheet h3{font-size:16px;font-weight:500}
-.paybtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;cursor:pointer;font-family:var(--f);color:var(--ink)}
-.paybtn b{display:block;font-weight:500;font-size:14.5px}.paybtn small{display:block;font-size:11.5px;color:var(--muted)}
-.paybtn[hidden]{display:none}
-#sumKey[hidden],#sumCrop[hidden]{display:none}
-.paybtn.pend{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn) inset}
-.btn.sm[hidden]{display:none}
-.paybtn.on{border-color:var(--rcd);box-shadow:0 0 0 1px var(--rcd) inset}
-.doc .op.blink{animation:opblink 1.3s ease-in-out infinite}
-@keyframes opblink{0%,100%{box-shadow:0 0 0 0 rgba(63,138,79,.55);background:#EEF7F0}50%{box-shadow:0 0 0 6px rgba(63,138,79,0);background:#C9E8D1}}
 .doc .op.on{color:var(--ok);border-color:#CFDCC4}
 .doc.off{opacity:.5}
 .doc.off .dx b{text-decoration:line-through}
@@ -253,10 +201,6 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
 .pcard{display:flex;align-items:center;gap:12px;cursor:pointer}
 .jar{width:30px;height:36px;flex:0 0 auto}
 .art{flex:0 0 auto;display:block}
-.idprev img{display:block;width:100%;border-radius:8px;border:1px solid var(--line);background:#fff;margin-top:10px}
-.idtools{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-.chkrow{display:flex;gap:9px;align-items:flex-start;margin-top:14px;cursor:pointer;color:var(--ink)}
-.chkrow input{width:18px;height:18px;padding:0;margin:2px 0 0;flex:0 0 auto;appearance:auto;-webkit-appearance:checkbox;accent-color:var(--s6d)}
 .bxr{display:grid;grid-template-columns:34px 1fr auto 26px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
 .bxr:last-child{border-bottom:0}
 .bxr select{padding:9px 28px 9px 10px;font-size:13.5px}
@@ -277,84 +221,6 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
 .gtxt{font-family:var(--f);font-size:9.5px;fill:var(--muted)}
 .gval{font-family:var(--m);font-size:10px;fill:var(--ink2)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-
-/* ══════════ ธีม B · เอสเปรสโซ (2026.12.11) ══════════
-   แถบหัวสีน้ำตาลเข้ม · การ์ดขาวมีเงาบาง · สีเน้นทองแดง · ตัวเลขฟอนต์เดียวกับตัวหนังสือ */
-:root{
-  --paper:#F4F1EC; --card:#FFFFFF; --ink:#221A15; --ink2:#5F544B; --muted:#857A70; --line:#E9E2DA; --soft:#F2ECE5;
-  --esp:#2A1E17; --esp2:#3A2A20; --espT:#F4EDE4; --espM:#C9B9A8;
-  --acc:#A8622F; --accD:#7E4820; --accS:#FBEBD9;
-  --ok:#2F6B45; --bad:#B23A2E; --warn:#A06A12;
-  --m:'IBM Plex Sans Thai',system-ui,sans-serif;
-  --shadow:0 1px 2px rgba(34,26,21,.05),0 4px 14px rgba(34,26,21,.06);
-}
-.num{letter-spacing:0}
-h2,h3{font-weight:600}
-.card{border:1px solid #EEE7DF;border-radius:16px;box-shadow:var(--shadow)}
-.card h3{font-size:15px}
-.step{border-color:#EEE7DF;border-radius:14px;box-shadow:0 1px 2px rgba(34,26,21,.04)}
-.step .tx b{font-weight:600}
-input,select,textarea{background:#FFFFFF;border-color:#E3DBD1}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:0;border-color:transparent}
-.pill{font-weight:600}
-.pill.b{background:var(--acc);color:#fff}
-
-/* แถบหัวทุกหน้า */
-.top{background:var(--esp);color:var(--espT);padding:calc(14px + env(safe-area-inset-top)) 16px 14px;margin-bottom:6px}
-.top h2{font-size:17px;color:var(--espT)}
-.top h2 .ic{color:var(--espM)}
-.top .back{background:transparent;border-color:#4A382C;color:var(--espT)}
-.top .link{color:var(--espM);text-decoration-color:#5A4636}
-.top .brand small{color:var(--espM)}
-
-/* แถบเมนูล่าง */
-nav{background:rgba(255,255,255,.97);border-top-color:#E6DDD3}
-nav button{color:#857A70}
-nav button.on{color:var(--acc);font-weight:600}
-nav button.on::before{background:var(--acc);left:30%;right:30%;height:3px}
-nav button.on svg{stroke-width:1.9}
-
-/* ── หน้าหลัก ── */
-.hhead{background:var(--esp);color:var(--espT);padding:calc(16px + env(safe-area-inset-top)) 20px 62px}
-.hbar{display:flex;align-items:center;gap:12px}
-.hlogo{width:42px;height:42px;border-radius:50%;background:var(--espT);object-fit:contain;flex:0 0 auto}
-.hname{flex:1;min-width:0;line-height:1.35}
-.hname b{display:block;font-size:17px;font-weight:600}
-.hname small{display:block;font-size:12px;color:var(--espM)}
-.hbar .back{width:44px;height:44px;border-radius:12px;background:transparent;border:1px solid #4A382C;color:var(--espT)}
-.hk{margin-top:20px;font-size:12px;color:var(--espM)}
-.hbig{font-size:36px;font-weight:600;line-height:1.15;letter-spacing:-.01em}
-.hbig small{font-size:14px;font-weight:400;color:var(--espM);margin-left:6px}
-.hsub{font-size:12px;color:var(--espM);margin-top:2px}
-.hwrap{margin-top:-46px;padding-top:0}
-.kpi{background:#fff;border-radius:16px;box-shadow:0 1px 2px rgba(34,26,21,.06),0 8px 22px rgba(34,26,21,.10);
-     padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
-.kpi .k{font-size:12px;color:var(--ink2)}
-.kpi .v{font-size:22px;font-weight:600;line-height:1.3}
-.kpi .s{font-size:11.5px;color:var(--muted)}
-.kpi .kb{grid-column:1 / span 2;border-top:1px solid #EEE8E1;padding-top:12px}
-.kpi .kl{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--ink2)}
-.kpi .kl b{color:var(--ink);font-weight:600}
-.kpi .bar{height:8px;border-radius:4px;background:#F0E9E1;margin-top:8px;position:relative}
-.kpi .bar span{display:block;height:8px;border-radius:4px;background:var(--acc);transition:width .4s}
-.kpi .bar i{position:absolute;right:0;top:-3px;width:2px;height:14px;background:var(--ink)}
-.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
-.quick button{border:0;background:none;padding:0;cursor:pointer;font-family:var(--f);font-size:12.5px;color:var(--ink);
-              display:flex;flex-direction:column;align-items:center;gap:6px}
-.quick button span{width:54px;height:54px;border-radius:16px;background:#fff;border:1px solid #E6DDD3;display:flex;align-items:center;justify-content:center;color:var(--esp)}
-.quick button span .ic{width:23px;height:23px;stroke-width:1.6}
-.quick button.main span{background:var(--acc);border-color:var(--acc);color:#fff}
-.quick button:active span{filter:brightness(.95)}
-.chain3{display:flex;align-items:stretch;gap:5px;margin-top:12px}
-.chain3 .cb{flex:1;min-width:0;border-radius:12px;padding:10px}
-.chain3 .cb .l{font-size:11.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chain3 .cb .v{font-size:18px;font-weight:600;line-height:1.35}
-.chain3 .cb .q{font-size:11px;color:var(--muted);white-space:nowrap}
-.chain3 .cb.c1{background:#F7F1E8}.chain3 .cb.c2{background:#EEF2E8}
-.chain3 .cb.c3{background:var(--esp);color:var(--espT)}.chain3 .cb.c3 .l,.chain3 .cb.c3 .q{color:var(--espM)}
-.chain3 .ar{display:flex;align-items:center;color:#B9AC9F}
-.yl{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;margin-top:12px;font-size:12px;color:var(--ink2)}
-.yl b{color:var(--ink);font-weight:600}
 </style>
 </head>
 <body>
@@ -394,35 +260,23 @@ nav button.on svg{stroke-width:1.9}
 
 <!-- ══ หน้าหลัก ══ -->
 <section id="s-home" class="screen on">
-  <div class="hhead">
-    <div class="hbar">
-      <img class="hlogo" src="logo.png" alt="โลโก้ เม่อะ เต เต">
-      <div class="hname"><b>เม่อะ เต เต</b><small id="hCrop">ฟาร์มกาแฟ · อุดรธานี</small></div>
-      <button class="back" aria-label="ตั้งค่า" title="ตั้งค่า" onclick="go('set')"><svg class="ic"><use href="#i-gear"/></svg></button>
+  <div class="top"><div class="brand">เม่อะ เต เต<small>coffee farm · udon thani</small></div><button class="back" title="ตั้งค่า" onclick="go('set')"><svg class="ic sm"><use href="#i-gear"/></svg></button></div>
+  <div class="hero">
+    <div class="mascot" id="hMascot"></div>
+    <div style="padding-right:88px">
+      <div class="eyebrow">มูลค่าสต๊อกทั้งหมด</div>
+      <div class="big num"><span id="hVal">—</span><small>บาท</small></div>
+      <div class="sub" id="hSub">กำลังโหลด…</div>
     </div>
-    <div class="hk">มูลค่าสต๊อกทั้งหมด</div>
-    <div class="hbig num"><span id="hVal">—</span><small>บาท</small></div>
-    <div class="hsub" id="hSub">กำลังโหลด…</div>
+    <div class="hrow">
+      <div class="hcell"><div class="k"><svg class="ic sm"><use href="#i-coin"/></svg>รายได้เดือนนี้</div><div class="v num" id="hRev">—</div></div>
+      <div class="hcell"><div class="k"><svg class="ic sm"><use href="#i-cup"/></svg>กำไรสุทธิ</div><div class="v num" id="hPro">—</div></div>
+    </div>
   </div>
-  <div class="wrap hwrap">
-    <div class="kpi">
-      <div><div class="k">รายได้เดือนนี้</div><div class="v num" id="hRev">—</div><div class="s" id="hOrd">&nbsp;</div></div>
-      <div><div class="k">กำไรสุทธิเดือนนี้</div><div class="v num" id="hPro">—</div><div class="s" id="hMar">&nbsp;</div></div>
-      <div class="kb">
-        <div class="kl"><span>อัตรากำไรเทียบเป้า</span><span class="num" id="hMarT">—</span></div>
-        <div class="bar"><span id="hBar" style="width:0"></span><i></i></div>
-      </div>
-    </div>
-    <div class="quick" aria-label="ทางลัด">
-      <button class="main" onclick="go('f5')"><span><svg class="ic"><use href="#i-togo"/></svg></span>ขาย</button>
-      <button onclick="go('f3')"><span><svg class="ic"><use href="#i-roast"/></svg></span>คั่ว</button>
-      <button onclick="go('rec')"><span><svg class="ic"><use href="#i-sack"/></svg></span>ซื้อเข้า</button>
-      <button onclick="go('doc')"><span><svg class="ic"><use href="#i-file"/></svg></span>เอกสาร</button>
-    </div>
+  <div class="wrap">
     <div class="card">
-      <h3><span class="ttl">ต้นทุนตามขั้นการผลิต</span> <span class="pill" id="chTag">—</span></h3>
+      <h3><span class="ttl"><svg class="ic"><use href="#i-scale"/></svg>เส้นทางน้ำหนักและต้นทุน</span> <span class="pill" id="chTag">—</span></h3>
       <div id="chain"></div>
-      <div class="yl" id="chYield"></div>
       <div class="hint" id="chHint"></div>
     </div>
     <div class="card"><h3><span class="ttl"><svg class="ic"><use href="#i-clock"/></svg>ล็อตใกล้หมดอายุ</span> <span class="pill w" id="cExp">0</span></h3><div id="expList"></div></div>
@@ -456,30 +310,6 @@ nav button.on svg{stroke-width:1.9}
     </div>
     <button class="btn ghost" onclick="openDocs('buyParchment')">ดู แก้ไข หรือลบรายการที่บันทึกไว้</button>
     <button class="btn ghost" onclick="go('other')">ตัดจ่ายอื่นๆ และตรวจนับ</button>
-  </div>
-</section>
-
-<!-- ══ เมนูเอกสาร ══ -->
-<section id="s-doc" class="screen">
-  <div class="top"><h2><svg class="ic"><use href="#i-file"/></svg>เอกสารสำหรับลูกค้า</h2></div>
-  <div class="wrap">
-    <div class="hint" style="margin:0 2px 12px">ออกเอกสารได้แยกกันอิสระ · ใบเสนอราคาและใบมัดจำไม่ตัดสต๊อก · พิมพ์ต้นฉบับ + สำเนา และเก็บ PDF ลง Google Drive ให้</div>
-    <div class="steps">
-      <div class="fork">ออกเอกสารใหม่</div>
-      <button class="step" onclick="openQd('quote')"><span class="no" style="background:var(--qb);color:var(--qbd)"><svg class="ic"><use href="#i-file"/></svg></span>
-        <span class="tx"><b>ใบเสนอราคา</b><small>ออกฉบับแก้ไข V2, V3 ได้ · ใส่ลายเซ็นได้</small></span><span class="ar">›</span></button>
-      <button class="step" onclick="openQd('deposit')"><span class="no" style="background:var(--dp);color:var(--dpd)"><svg class="ic"><use href="#i-coin"/></svg></span>
-        <span class="tx"><b>ใบรับเงินมัดจำ</b><small>ใส่ยอดเต็ม + % มัดจำ · ดึงจากใบเสนอราคาได้</small></span><span class="ar">›</span></button>
-      <button class="step" onclick="openDocs('sell')"><span class="no" style="background:var(--rc);color:var(--rcd)"><svg class="ic"><use href="#i-receipt"/></svg></span>
-        <span class="tx"><b>ใบเสร็จรับเงิน</b><small>เลือกบิลขาย แล้วกดไอคอนใบเสร็จ · หักใบมัดจำได้</small></span><span class="ar">›</span></button>
-      <div class="fork" style="margin-top:10px">ที่ออกแล้ว</div>
-      <button class="step" onclick="openQdList('quote')"><span class="no" style="background:var(--qb);color:var(--qbd)"><svg class="ic"><use href="#i-file"/></svg></span>
-        <span class="tx"><b>ใบเสนอราคาที่ออกแล้ว</b><small>เปิดไฟล์ · แก้ไข/ออกฉบับใหม่ · ออกใบมัดจำต่อ</small></span><span class="ar">›</span></button>
-      <button class="step" onclick="openQdList('deposit')"><span class="no" style="background:var(--dp);color:var(--dpd)"><svg class="ic"><use href="#i-coin"/></svg></span>
-        <span class="tx"><b>ใบรับเงินมัดจำที่ออกแล้ว</b><small>ดูว่าใบไหนถูกหักในใบเสร็จแล้ว</small></span><span class="ar">›</span></button>
-      <button class="step" onclick="openReceiptList()"><span class="no" style="background:var(--rc);color:var(--rcd)"><svg class="ic"><use href="#i-receipt"/></svg></span>
-        <span class="tx"><b>ใบเสร็จที่ออกแล้ว</b><small>เปิดไฟล์ใน Drive · แก้ไขและออกใหม่</small></span><span class="ar">›</span></button>
-    </div>
   </div>
 </section>
 
@@ -598,14 +428,13 @@ nav button.on svg{stroke-width:1.9}
     <div class="card">
       <h3>เพิ่มรายการ</h3>
       <div class="seg" style="margin-top:10px">
-        <button class="on" data-k="ซอง" onclick="kindTab('ซอง')">คั่ว (ซอง)</button>
-        <button data-k="kgR" onclick="kindTab('kgR')">คั่ว (kg)</button>
+        <button class="on" data-k="ซอง" onclick="kindTab('ซอง')">เมล็ดคั่ว (ซอง)</button>
         <button data-k="kg" onclick="kindTab('kg')">สารเขียว (kg)</button>
       </div>
       <div id="kBag">
         <label for="a5Roast">ระดับคั่ว</label><select id="a5Roast" onchange="fill5()"></select>
-        <div id="kSize"><label for="a5Size">ขนาด</label>
-        <div class="seg" id="sizeSeg" style="margin-top:2px"></div></div>
+        <label for="a5Size">ขนาด</label>
+        <div class="seg" id="sizeSeg" style="margin-top:2px"></div>
       </div>
       <div id="kKg" style="display:none">
         <label for="a5Green">สินค้า</label><select id="a5Green" onchange="fill5()"></select>
@@ -651,14 +480,10 @@ nav button.on svg{stroke-width:1.9}
     <div class="seg">
       <button data-m="day" onclick="setMode('day')">รายวัน</button>
       <button class="on" data-m="month" onclick="setMode('month')">รายเดือน</button>
-      <button data-m="year" onclick="setMode('year')">ปีการผลิต</button>
+      <button data-m="year" onclick="setMode('year')">รายปี</button>
     </div>
-    <div style="margin:11px 0"><input id="sumKey" type="month" onchange="loadSum()">
-      <select id="sumCrop" onchange="loadSum()" hidden></select>
-      <div id="sumCropNote" class="hint" hidden>รอบปีการผลิต 1 พ.ย. – 31 ต.ค. เช่น กาแฟปี 69 = พ.ย. 68 – ต.ค. 69</div></div>
+    <div style="margin:11px 0"><input id="sumKey" type="month" onchange="loadSum()"></div>
     <div class="card" id="sumMain"><div class="empty">กำลังโหลด…</div></div>
-    <div class="card" id="sumCash" hidden></div>
-    <div class="card" id="sumStock" hidden></div>
 
     <div class="card"><h3>ต้นทุน 100 บาทไปไหนบ้าง</h3><div id="chSplit"></div></div>
     <div class="card"><h3>แนวโน้มรายได้กับกำไร</h3><div id="chTrend"></div></div>
@@ -775,54 +600,10 @@ nav button.on svg{stroke-width:1.9}
 
 <!-- ══ ออกใบเสร็จ ══ -->
 <section id="s-rcp" class="screen">
-  <div class="top"><button class="back" onclick="go(RCPBACK)">‹</button><h2 style="flex:1" id="rcpTitle">ออกใบเสร็จ</h2>
+  <div class="top"><button class="back" onclick="go('docs')">‹</button><h2 style="flex:1" id="rcpTitle">ออกใบเสร็จ</h2>
     <button class="link" onclick="openReceiptList()">ใบเสร็จทั้งหมด</button></div>
   <div class="wrap">
-    <div class="card" id="rPayCard">
-      <h3><span class="ttl"><svg class="ic"><use href="#i-coin"/></svg>วิธีรับเงิน</span><span class="pill" id="rPayTag">ต้องเลือก</span></h3>
-      <div class="seg" style="margin-top:10px" role="group" aria-label="วิธีรับเงิน">
-        <button id="rPayCash" onclick="rSetPay('cash')">เงินสด</button>
-        <button id="rPayXfer" onclick="rSetPay('transfer')">เงินโอน</button>
-      </div>
-      <div id="rXferBox" style="display:none;margin-top:10px">
-        <div class="verdict" id="rXferState"></div>
-        <div style="display:flex;gap:8px;margin-top:8px">
-          <button class="btn ghost sm" style="flex:1" id="rXferUp" onclick="rUploadProof()"><svg class="ic sm"><use href="#i-photo"/></svg>แนบสลิปตอนนี้</button>
-          <button class="btn ghost sm" style="flex:1" id="rXferView" onclick="rViewProof()" hidden><svg class="ic sm"><use href="#i-file"/></svg>ดูสลิป</button>
-        </div>
-        <div class="hint">ยังไม่มีสลิปก็ออกใบเสร็จได้ ระบบจะหมายเหตุไว้ว่า "ยังไม่มีหลักฐานการโอน" แล้วค่อยแนบทีหลังจากปุ่มคลิปหนีบในรายการขาย หรือในหน้าใบเสร็จที่ออกแล้ว</div>
-      </div>
-    </div>
-    <div class="card idcard" id="rIdCard">
-      <h3><span class="ttl"><svg class="ic"><use href="#i-photo"/></svg>แนบสำเนาบัตรประชาชน</span><span class="pill">ไม่บังคับ</span></h3>
-      <div class="hint">แนบเป็นหน้าสุดท้ายของเอกสารใบนี้ ทั้งตอนพิมพ์และไฟล์ที่เก็บใน Drive · เลือกรูปใหม่ทุกครั้ง ระบบไม่เก็บรูปบัตรไว้ในแอปหรือในชีต</div>
-      <div id="rIdEmpty"><button class="btn ghost" onclick="$('rIdFile').click()"><svg class="ic sm"><use href="#i-photo"/></svg>เลือกรูปบัตรประชาชน</button></div>
-      <div id="rIdBody" style="display:none">
-        <div class="idprev"><img id="rIdPrev" alt="ตัวอย่างสำเนาบัตรประชาชน"></div>
-        <div class="idtools">
-          <button class="btn ghost sm" onclick="idRotate('r')">หมุน 90°</button>
-          <button class="btn ghost sm" onclick="$('rIdFile').click()">เปลี่ยนรูป</button>
-          <button class="btn ghost sm" style="color:var(--bad)" onclick="idClear('r')">เอาออก</button>
-        </div>
-        <label for="rIdPurpose">ข้อความกำกับบนภาพ</label>
-        <input id="rIdPurpose" oninput="idSet('r')" placeholder="เช่น ใช้ประกอบใบเสนอราคาเท่านั้น">
-        <div class="hint">ข้อความยาวจะแบ่งเป็น 2 บรรทัดให้เอง · อยากกำหนดจุดขึ้นบรรทัดใหม่เอง ให้พิมพ์ | ตรงนั้น</div>
-        <label class="chkrow"><input type="checkbox" id="rIdCert" checked onchange="idSet('r')"><span>เขียน "สำเนาถูกต้อง" พร้อมลายเซ็น ชื่อ และวันที่รับรอง</span></label>
-        <div id="rIdCertBox">
-          <div class="g2">
-            <div><label for="rIdName">ชื่อผู้รับรอง</label><input id="rIdName" oninput="idSet('r')" placeholder="ใช้ชื่อผู้ลงนามในเอกสาร"></div>
-            <div><label for="rIdDate">วันที่รับรอง</label><input id="rIdDate" type="date" onchange="idSet('r')"></div>
-          </div>
-          <div class="hint" id="rIdSignHint"></div>
-        </div>
-      </div>
-      <input type="file" id="rIdFile" accept="image/*" style="display:none" onchange="idPicked(this,'r')">
-    </div>
     <div class="card">
-      <div id="rWhichBox" style="display:none">
-        <label for="rWhich">ใบเสร็จของบิลนี้</label>
-        <select id="rWhich" onchange="pickWhich()"></select>
-      </div>
       <div class="g2">
         <div><label for="rNo">เลขที่ใบเสร็จ</label><input id="rNo"></div>
         <div><label for="rDate">วันที่</label><input id="rDate" type="date"></div>
@@ -844,34 +625,13 @@ nav button.on svg{stroke-width:1.9}
         <div><label for="rCTel">โทรผู้ติดต่อ</label><input id="rCTel" inputmode="tel"></div>
       </div>
 
-      <label for="rDepPick">เลือกใบรับเงินมัดจำที่จะหัก</label>
-      <select id="rDepPick" onchange="pickDeposit()"></select>
       <div class="g2">
-        <div><label for="rDep">หักมัดจำ (บาท)</label><input id="rDep" type="number" inputmode="decimal" step="any" value="0" oninput="rAutoPay();rPrev()"></div>
+        <div><label for="rDep">หักมัดจำ (บาท)</label><input id="rDep" type="number" inputmode="decimal" step="any" value="0" oninput="rPrev()"></div>
         <div><label for="rDepRef">เลขที่ใบมัดจำ</label><input id="rDepRef" placeholder="-"></div>
       </div>
-      <label>รูปแบบการชำระ</label>
-      <div class="seg" role="group" aria-label="รูปแบบการชำระ">
-        <button id="rPlanFull" onclick="rSetPlan('full')">ชำระทั้งหมด</button>
-        <button id="rPlanInst" onclick="rSetPlan('inst')">แบ่งชำระเป็นงวด</button>
-      </div>
-      <div id="rPayBox" style="display:none">
-        <label for="rPay">รับเงินงวดนี้ (บาท)</label>
-        <input id="rPay" type="number" inputmode="decimal" step="any" placeholder="ใส่ยอดที่รับงวดนี้" oninput="RPAYMAN=true;rPrev()">
-      </div>
-      <div class="hint" id="rPayHint"></div>
       <label for="rRecvPick">ผู้รับเงิน</label>
       <select id="rRecvPick" onchange="pickRecv()"></select>
-      <input id="rRecv" placeholder="พิมพ์ชื่อผู้รับเงิน" style="margin-top:6px" oninput="rPrev();if(IDC.r)idSet('r')">
-      <div id="rSignBox">
-        <label>ลายมือชื่อผู้รับเงิน <span style="color:var(--muted)">· ไม่บังคับ เลือกใหม่ทุกครั้งที่ออกใบ ระบบไม่เก็บรูปไว้</span></label>
-        <div style="display:flex;align-items:center;gap:10px">
-          <div id="rSignPrev" style="flex:1;min-height:52px;border:1px dashed var(--line);border-radius:9px;display:flex;align-items:center;justify-content:center;background:#fff;font-size:12px;color:var(--muted)">ไม่มีลายเซ็น</div>
-          <button class="btn ghost sm" style="margin:0" onclick="$('rSignFile').click()">เลือกรูป</button>
-          <button class="x" id="rSignClear" style="display:none" aria-label="เอาลายเซ็นออก" onclick="setSign('','r')">×</button>
-        </div>
-        <input type="file" id="rSignFile" accept="image/png,image/*" style="display:none" onchange="onSignPicked(this,'r')">
-      </div>
+      <input id="rRecv" placeholder="พิมพ์ชื่อผู้รับเงิน" style="margin-top:6px" oninput="rPrev()">
 
       <label for="rCopies">พิมพ์</label>
       <select id="rCopies">
@@ -889,115 +649,11 @@ nav button.on svg{stroke-width:1.9}
 
 <!-- ══ ใบเสร็จทั้งหมด ══ -->
 <section id="s-rcplist" class="screen">
-  <div class="top"><button class="back" onclick="go('doc')">‹</button><h2 style="flex:1">ใบเสร็จที่ออกแล้ว</h2></div>
+  <div class="top"><button class="back" onclick="go('docs')">‹</button><h2 style="flex:1">ใบเสร็จที่ออกแล้ว</h2></div>
   <div class="wrap">
     <input id="rcpSearch" placeholder="ค้นหาเลขที่ใบเสร็จหรือชื่อลูกค้า" oninput="renderRcpList()" style="margin-bottom:11px">
     <div class="card"><div id="rcpList"><div class="empty">กำลังโหลด…</div></div></div>
     <div class="hint">กดไอคอนเอกสารเพื่อเปิดไฟล์ที่เก็บใน Google Drive · กดไอคอนใบเสร็จเพื่อแก้ไขและออกใหม่</div>
-  </div>
-</section>
-
-<!-- ══ ใบเสนอราคา / ใบรับเงินมัดจำ ══ -->
-<section id="s-qd" class="screen">
-  <div class="top"><button class="back" onclick="go('doc')">‹</button><h2 style="flex:1" id="qdTitle">ใบเสนอราคา</h2>
-    <button class="link" onclick="openQdList(QD.type)">ที่ออกแล้ว</button></div>
-  <div class="wrap">
-    <div class="card">
-      <div class="g2">
-        <div><label for="qNo">เลขที่</label><input id="qNo" oninput="qPrev()"></div>
-        <div><label for="qDate">วันที่</label><input id="qDate" type="date" onchange="qValidAuto();qPrev()"></div>
-      </div>
-      <div class="hint" id="qInfo"></div>
-      <div id="qValidBox"><label for="qValid">ยืนราคาถึง</label><input id="qValid" type="date" onchange="qPrev()"></div>
-      <div id="qRefBox" style="display:none">
-        <label for="qRef">ดึงรายการจากใบเสนอราคา <span style="color:var(--muted)">· ไม่บังคับ</span></label>
-        <select id="qRef" onchange="pullQuote()"></select>
-      </div>
-    </div>
-    <div class="card">
-      <h3><span class="ttl"><svg class="ic"><use href="#i-home"/></svg>ลูกค้า</span></h3>
-      <label for="qCPick">เลือกลูกค้าที่เคยบันทึก</label><select id="qCPick" onchange="qPickCust()"></select>
-      <label for="qName">ชื่อลูกค้า</label><input id="qName" oninput="qPrev()">
-      <label for="qAddr1">ที่อยู่</label><input id="qAddr1" placeholder="บรรทัดที่ 1">
-      <input id="qAddr2" placeholder="บรรทัดที่ 2" style="margin-top:6px">
-      <div class="g2">
-        <div><label for="qTel">โทร</label><input id="qTel" inputmode="tel"></div>
-        <div><label for="qTax">เลขประจำตัวผู้เสียภาษี</label><input id="qTax" inputmode="numeric"></div>
-      </div>
-      <div class="g2" id="qContactRow">
-        <div><label for="qContact">ผู้ติดต่อ</label><input id="qContact"></div>
-        <div><label for="qCTel">โทรผู้ติดต่อ</label><input id="qCTel" inputmode="tel"></div>
-      </div>
-    </div>
-    <div class="card">
-      <h3><span class="ttl"><svg class="ic"><use href="#i-bean"/></svg>รายการ</span><span class="pill" id="qCount">0</span></h3>
-      <div id="qLines"></div>
-      <button class="btn ghost" onclick="qAddLine()"><svg class="ic sm"><use href="#i-plus"/></svg>เพิ่มรายการ</button>
-    </div>
-    <div class="card idcard" id="qIdCard">
-      <h3><span class="ttl"><svg class="ic"><use href="#i-photo"/></svg>แนบสำเนาบัตรประชาชน</span><span class="pill">ไม่บังคับ</span></h3>
-      <div class="hint">แนบเป็นหน้าสุดท้ายของเอกสารใบนี้ ทั้งตอนพิมพ์และไฟล์ที่เก็บใน Drive · เลือกรูปใหม่ทุกครั้ง ระบบไม่เก็บรูปบัตรไว้ในแอปหรือในชีต</div>
-      <div id="qIdEmpty"><button class="btn ghost" onclick="$('qIdFile').click()"><svg class="ic sm"><use href="#i-photo"/></svg>เลือกรูปบัตรประชาชน</button></div>
-      <div id="qIdBody" style="display:none">
-        <div class="idprev"><img id="qIdPrev" alt="ตัวอย่างสำเนาบัตรประชาชน"></div>
-        <div class="idtools">
-          <button class="btn ghost sm" onclick="idRotate('q')">หมุน 90°</button>
-          <button class="btn ghost sm" onclick="$('qIdFile').click()">เปลี่ยนรูป</button>
-          <button class="btn ghost sm" style="color:var(--bad)" onclick="idClear('q')">เอาออก</button>
-        </div>
-        <label for="qIdPurpose">ข้อความกำกับบนภาพ</label>
-        <input id="qIdPurpose" oninput="idSet('q')" placeholder="เช่น ใช้ประกอบใบเสนอราคาเท่านั้น">
-        <div class="hint">ข้อความยาวจะแบ่งเป็น 2 บรรทัดให้เอง · อยากกำหนดจุดขึ้นบรรทัดใหม่เอง ให้พิมพ์ | ตรงนั้น</div>
-        <label class="chkrow"><input type="checkbox" id="qIdCert" checked onchange="idSet('q')"><span>เขียน "สำเนาถูกต้อง" พร้อมลายเซ็น ชื่อ และวันที่รับรอง</span></label>
-        <div id="qIdCertBox">
-          <div class="g2">
-            <div><label for="qIdName">ชื่อผู้รับรอง</label><input id="qIdName" oninput="idSet('q')" placeholder="ใช้ชื่อผู้ลงนามในเอกสาร"></div>
-            <div><label for="qIdDate">วันที่รับรอง</label><input id="qIdDate" type="date" onchange="idSet('q')"></div>
-          </div>
-          <div class="hint" id="qIdSignHint"></div>
-        </div>
-      </div>
-      <input type="file" id="qIdFile" accept="image/*" style="display:none" onchange="idPicked(this,'q')">
-    </div>
-    <div class="card">
-      <label for="qNote">หมายเหตุ</label><textarea id="qNote" rows="2" oninput="qPrev()"></textarea>
-      <label for="qSignPick" id="qSignLb">ผู้เสนอราคา</label><select id="qSignPick" onchange="qPickSigner()"></select>
-      <input id="qSigner" placeholder="พิมพ์ชื่อ" style="margin-top:6px" oninput="qPrev();if(IDC.q)idSet('q')">
-      <div id="qSignBox">
-        <label>ลายมือชื่อ <span style="color:var(--muted)">· ไม่บังคับ เลือกใหม่ทุกครั้งที่ออกใบ ระบบไม่เก็บรูปไว้</span></label>
-        <div style="display:flex;align-items:center;gap:10px">
-          <div id="qSignPrev" style="flex:1;min-height:52px;border:1px dashed var(--line);border-radius:9px;display:flex;align-items:center;justify-content:center;background:#fff;font-size:12px;color:var(--muted)">ไม่มีลายเซ็น</div>
-          <button class="btn ghost sm" style="margin:0" onclick="$('qSignFile').click()">เลือกรูป</button>
-          <button class="x" id="qSignClear" style="display:none" aria-label="เอาลายเซ็นออก" onclick="setSign('','q')">×</button>
-        </div>
-        <input type="file" id="qSignFile" accept="image/png,image/*" style="display:none" onchange="onSignPicked(this,'q')">
-      </div>
-      <label for="qCopies">พิมพ์</label>
-      <select id="qCopies">
-        <option value="both">ต้นฉบับ + สำเนา (2 แผ่น)</option>
-        <option value="orig">ต้นฉบับอย่างเดียว</option>
-        <option value="copy">สำเนาอย่างเดียว</option>
-      </select>
-      <div class="prev" id="qPrev">—</div>
-      <button class="btn b6" id="btnQd" onclick="makeQd(false)">สร้างเอกสาร</button>
-      <button class="btn ghost" id="btnQdNew" style="display:none" onclick="makeQd(true)">ออกเป็นฉบับแก้ไขใหม่</button>
-      <div class="hint">หน้าเอกสารจะเปิดขึ้นมา กดพิมพ์แล้วเลือก <b>บันทึกเป็น PDF</b> ได้ · ระบบเก็บไฟล์ลง Google Drive โฟลเดอร์เดียวกับใบเสร็จให้ด้วย · เอกสารนี้ไม่ตัดสต๊อก</div>
-    </div>
-  </div>
-  <datalist id="unitList"><option>kg</option><option>ถุง</option><option>ซอง</option><option>กล่อง</option><option>ชิ้น</option></datalist>
-</section>
-
-<section id="s-qdlist" class="screen">
-  <div class="top"><button class="back" onclick="go('doc')">‹</button><h2 style="flex:1" id="qlTitle">ใบเสนอราคาที่ออกแล้ว</h2>
-    <button class="link" onclick="openQd(QL)">+ ออกใบใหม่</button></div>
-  <div class="wrap">
-    <div class="seg" style="margin-bottom:11px">
-      <button data-ql="quote" onclick="openQdList('quote')">ใบเสนอราคา</button>
-      <button data-ql="deposit" onclick="openQdList('deposit')">ใบรับเงินมัดจำ</button>
-    </div>
-    <input id="qlSearch" placeholder="ค้นหาเลขที่หรือชื่อลูกค้า" oninput="renderQdList()" style="margin-bottom:11px">
-    <div class="card"><div id="qlList"><div class="empty">กำลังโหลด…</div></div></div>
-    <div class="hint" id="qlHint"></div>
   </div>
 </section>
 
@@ -1016,61 +672,21 @@ nav button.on svg{stroke-width:1.9}
     <button class="btn ghost" onclick="forceUpdate()">บังคับโหลดแอปเวอร์ชันล่าสุด</button>
     <button class="btn ghost" onclick="clearCache()">ล้างข้อมูลที่จำไว้ในเครื่อง แล้วดึงใหม่</button>
     <div style="text-align:center;font-size:11.5px;color:var(--muted);margin-top:10px" id="verLine"></div>
-  </div>
-  <div class="card">
-    <h3><span class="ttl"><svg class="ic"><use href="#i-scale"/></svg>ตรวจข้อมูลในชีต</span></h3>
-    <div class="hint">หารหัสสินค้าที่ Google Sheets แปลงเป็นวันที่ (เช่น Sun Mar 01 3001) และเลขประจำตัวผู้เสียภาษีที่ถูกเก็บเป็นตัวเลข แล้วซ่อมให้ทุกชีต</div>
-    <button class="btn ghost" onclick="runDataCheck()">ตรวจข้อมูล</button>
-    <div id="dcOut"></div>
   </div></div>
 </section>
 
 <nav>
   <button class="on" data-t="home" onclick="go('home')"><svg><use href="#i-home"/></svg>หน้าหลัก</button>
   <button data-t="rec" onclick="go('rec')"><svg><use href="#i-note"/></svg>บันทึก</button>
-  <button data-t="doc" onclick="go('doc')"><svg><use href="#i-file"/></svg>เอกสาร</button>
   <button data-t="stock" onclick="go('stock')"><svg><use href="#i-jar"/></svg>สต๊อก</button>
   <button data-t="sum" onclick="go('sum')"><svg><use href="#i-chart"/></svg>สรุป</button>
 </nav>
 
 <input type="file" id="proofFile" accept="image/*,application/pdf" style="display:none" onchange="onProofPicked(this)">
-<div class="topbar" id="topbar" hidden aria-hidden="true"><span></span></div>
-<div class="busy" id="busy" hidden role="alertdialog" aria-modal="true" aria-live="polite" aria-labelledby="busyTitle">
-  <div class="bbox">
-    <svg class="bcup" viewBox="0 0 64 64" aria-hidden="true">
-      <g fill="none" stroke="#C9BBA9" stroke-width="2" stroke-linecap="round">
-        <path class="st1" d="M24 20c-3-3 3-5 0-9"/><path class="st2" d="M32 20c-3-3 3-5 0-9"/><path class="st3" d="M40 20c-3-3 3-5 0-9"/>
-      </g>
-      <path d="M47 30h3.5a6 6 0 0 1 0 12H46" fill="none" stroke="#8C7B6B" stroke-width="2.2"/>
-      <path d="M12 25h36v16a14 14 0 0 1-14 14h-8a14 14 0 0 1-14-14z" fill="#FFFDF9" stroke="#8C7B6B" stroke-width="2.2"/>
-      <path class="fill" d="M14.5 30h31v11a11.5 11.5 0 0 1-11.5 11.5h-8A11.5 11.5 0 0 1 14.5 41z" fill="#8A5A3C"/>
-      <ellipse cx="30" cy="58" rx="22" ry="3" fill="#EEE8DF"/>
-    </svg>
-    <b id="busyTitle">กำลังทำงาน…</b>
-    <small id="busySub"></small>
-    <div class="bbar"><span></span></div>
-    <small id="busyTime" class="num"></small>
-  </div>
-</div>
-<div class="dlg" id="payDlg" hidden onclick="if(event.target===this)closePayDlg()">
-  <div class="dsheet" role="dialog" aria-modal="true" aria-labelledby="payTitle">
-    <h3 id="payTitle">วิธีรับเงิน</h3>
-    <div class="hint" id="payNow"></div>
-    <button class="paybtn" id="payCash" onclick="chooseCash()"><span class="ib" style="background:var(--rc);color:var(--rcd)"><svg class="ic"><use href="#i-coin"/></svg></span>
-      <span><b>เงินสด</b><small>ไม่ต้องแนบรูป · บันทึกว่ารับเป็นเงินสด</small></span></button>
-    <button class="paybtn" id="payXfer" onclick="chooseTransfer()"><span class="ib" style="background:var(--qb);color:var(--qbd)"><svg class="ic"><use href="#i-photo"/></svg></span>
-      <span><b>เงินโอน</b><small id="payXferSub">อัปโหลดรูปสลิปเป็นหลักฐาน</small></span></button>
-    <button class="paybtn" id="payLater" onclick="chooseXferLater()"><span class="ib" style="background:var(--dp);color:var(--dpd)"><svg class="ic"><use href="#i-clock"/></svg></span>
-      <span><b>เงินโอน · แนบสลิปภายหลัง</b><small>หมายเหตุไว้ว่ายังไม่มีหลักฐานการโอน</small></span></button>
-    <button class="paybtn" id="payView" onclick="viewProof()" hidden><span class="ib" style="background:#F5EEE8;color:#5B3A26"><svg class="ic"><use href="#i-file"/></svg></span>
-      <span><b>ดูรูปสลิปที่แนบไว้</b><small>เปิดไฟล์ใน Google Drive</small></span></button>
-    <button class="btn ghost" onclick="closePayDlg()">ปิด</button>
-  </div>
-</div>
 <div class="toast" id="toast"></div>
 
 <script>
-var APPVER='2026.12.14-ซ่อมรหัสสินค้า-2';   /* แก้เลขนี้ทุกครั้งที่แก้ไฟล์ จะได้รู้ว่าเครื่องโหลดตัวใหม่แล้วหรือยัง */
+var APPVER='2026.11.02-แก้ข้อความระดับคั่ว';   /* แก้เลขนี้ทุกครั้งที่แก้ไฟล์ จะได้รู้ว่าเครื่องโหลดตัวใหม่แล้วหรือยัง */
 var CFG=JSON.parse(localStorage.getItem('mttCfg')||'{}');
 var DATA=JSON.parse(localStorage.getItem('mttData')||'null');
 var BOX=JSON.parse(localStorage.getItem('mttBox')||'[]');
@@ -1281,55 +897,7 @@ function once(a,p,reqId,ms){
 
 /* ปัญหาเน็ตสะดุดเป็นเรื่องปกติบนมือถือ จึงลองใหม่ให้เองโดยใช้ reqId เดิม
    ฝั่งเซิร์ฟเวอร์จะไม่บันทึกซ้ำแม้คำขอแรกจะบันทึกสำเร็จไปแล้ว        */
-/* ══════════ ป๊อปอัปแสดงงานที่กำลังทำ ══════════
-   ทุกการเรียกเซิร์ฟเวอร์จะขึ้นป๊อปอัปบังหน้าจอ บอกว่ากำลังทำอะไร + เวลาที่ผ่านไป กันกดซ้ำ
-   ยกเว้นการโหลดข้อมูลเบื้องหลัง (bootstrap) ที่แสดงเป็นแถบบาง ๆ ด้านบนแทน ไม่ขวางการใช้งาน */
-var BUSYLABEL={
-  buyParchment:['บันทึกซื้อกะลา'], buyGreen:['บันทึกซื้อสารเขียว'], mill:['บันทึกผลิตสารเขียว'],
-  roast:['บันทึกผลิตเมล็ดคั่ว','ตัดสต๊อกสารเขียวและคำนวณต้นทุนแต่ละระดับคั่ว'],
-  buyMaterial:['บันทึกซื้อวัสดุ'], sell:['บันทึกการขาย','ตัดสต๊อกสินค้าและวัสดุ คำนวณกำไรของบิล'],
-  issue:['บันทึกตัดจ่าย'], count:['บันทึกผลตรวจนับ'], saveProduct:['บันทึกข้อมูลสินค้า'], savePackSpec:['บันทึกสเปกบรรจุ'],
-  updateDoc:['บันทึกการแก้ไข','ย้อนรายการเดิมแล้วบันทึกใหม่ อาจใช้เวลาสักครู่'], voidDoc:['ลบรายการ','คืนสต๊อกและทำเครื่องหมายยกเลิก'],
-  uploadProof:['อัปโหลดสลิปขึ้น Google Drive','ขึ้นกับความเร็วเน็ตและขนาดรูป'], markCash:['บันทึกว่ารับเงินสด'], markTransfer:['บันทึกว่าเป็นเงินโอน'], dataCheck:['ตรวจข้อมูลทุกชีต','อ่านทุกแถวในทุกชีต · อาจใช้เวลา 10–30 วินาที'], dataRepair:['ซ่อมข้อมูลในชีต','แก้ทุกชีตที่พบปัญหา · อย่าเพิ่งปิดแอป'],
-  saveReceipt:['บันทึกใบเสร็จ','แปลงเป็น PDF และเก็บลง Google Drive · ปกติ 5–15 วินาที'],
-  docSave:['บันทึกเอกสาร','แปลงเป็น PDF และเก็บลง Google Drive · ปกติ 5–15 วินาที'], docVoid:['ยกเลิกเอกสาร'],
-  docForm:['เตรียมแบบฟอร์ม','ดึงรายชื่อลูกค้า สินค้า และเลขที่เอกสารถัดไป'], docList:['โหลดรายการเอกสาร'], docGet:['เปิดเอกสาร'],
-  receiptData:['เตรียมใบเสร็จ','ดึงข้อมูลบิล ลูกค้า และใบมัดจำ'], listReceipts:['โหลดรายการใบเสร็จ'],
-  listDocs:['โหลดรายการที่บันทึก'], getDoc:['เปิดรายการเพื่อแก้ไข'], productDetail:['โหลดประวัติสินค้า'],
-  summary:['คำนวณสรุปต้นทุน-กำไร','รวมยอดซื้อ ผลิต ขาย และต้นทุนต่อซอง']
-};
-var BUSY_BG={bootstrap:1}, BUSYQ=[], _busyTick=null, _bgCount=0;
-function busyStart(a){
-  if(BUSY_BG[a]){ _bgCount++; $('topbar').hidden=false; return {bg:true}; }
-  var L=BUSYLABEL[a]||['กำลังทำงาน'], job={a:a,title:L[0],sub:L[1]||'',t0:Date.now(),note:''};
-  BUSYQ.push(job); busyRender();
-  if(!_busyTick) _busyTick=setInterval(busyRender,500);
-  if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();   /* กันกด Enter ซ้ำ */
-  return job;
-}
-function busyEnd(job){
-  if(!job) return;
-  if(job.bg){ _bgCount=Math.max(0,_bgCount-1); if(!_bgCount) $('topbar').hidden=true; return; }
-  BUSYQ=BUSYQ.filter(function(j){return j!==job;});
-  busyRender();
-}
-function busyNote(job,msg){ if(job&&!job.bg){ job.note=msg; busyRender(); } }
-function busyRender(){
-  var job=BUSYQ[BUSYQ.length-1];
-  if(!job){ $('busy').hidden=true; clearInterval(_busyTick); _busyTick=null; return; }
-  $('busy').hidden=false;
-  $('busyTitle').textContent='กำลัง'+job.title+'…'+(BUSYQ.length>1?' ('+BUSYQ.length+' งาน)':'');
-  var sec=(Date.now()-job.t0)/1000;
-  var sub=job.note||(sec>20?'ยังทำงานอยู่ · อย่าเพิ่งปิดแอปหรือกดซ้ำ':job.sub);
-  $('busySub').textContent=sub; $('busySub').className=job.note||sec>20?'warn':'';
-  $('busyTime').textContent=sec>=1?sec.toFixed(0)+' วินาที':'';
-}
-
 function api(a,p,reqId){
-  var job=busyStart(a);
-  return apiRun(a,p,reqId,job).then(function(r){ busyEnd(job); return r; },function(e){ busyEnd(job); throw e; });
-}
-function apiRun(a,p,reqId,job){
   if(!CFG.url) return Promise.reject(new Error('ยังไม่ได้ตั้งค่า URL ของ Apps Script'));
   var id = reqId || newId();
   var tries = 0, max = 3;
@@ -1340,7 +908,6 @@ function apiRun(a,p,reqId,job){
                 || /Failed to fetch|NetworkError|Load failed|network/i.test(e.message||'');
       if(net && tries<max){
         if(tries===1) toast('เน็ตสะดุด กำลังลองใหม่…','warn');
-        busyNote(job,'เน็ตสะดุด · กำลังลองใหม่ ครั้งที่ '+(tries+1)+' จาก '+max);
         return new Promise(function(r){setTimeout(r, tries*1800);}).then(attempt);
       }
       if(net) throw new Error('เชื่อมต่อไม่สำเร็จ — ตรวจรายการที่บันทึกก่อนบันทึกซ้ำ');
@@ -1365,6 +932,7 @@ function send(a,p,ok,after){
     BOX.push({action:a,payload:p,reqId:newId()}); localStorage.setItem('mttBox',JSON.stringify(BOX));
     toast('ออฟไลน์ — เก็บไว้ส่งภายหลัง'); if(after) after(); return;
   }
+  toast('กำลังบันทึก…');
   var t0=Date.now();
   api(a,p).then(function(r){
     var sec=((Date.now()-t0)/1000).toFixed(1);
@@ -1374,18 +942,12 @@ function send(a,p,ok,after){
 }
 
 /* ── nav ── */
-var CURSCREEN='home', CURTAB='home', RCPBACK='docs';
 function go(t){
-  CURSCREEN=t;
   document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on');});
   $('s-'+t).classList.add('on');
-  /* หน้าย่อยจะไฮไลต์แท็บหลักที่มันอยู่ · รายการขายและหน้าออกใบเสร็จอยู่ได้ทั้งแท็บบันทึกและแท็บเอกสาร */
-  var mainTab={home:'home',rec:'rec',doc:'doc',stock:'stock',sum:'sum'}[t] ||
-    (t==='qd'||t==='qdlist'||t==='rcplist'?'doc':
-    (t==='docs'||t==='rcp'?(CURTAB==='doc'?'doc':'rec'):
-    (t.indexOf('f')===0||t==='other'||t==='spec'?'rec':
-    (t==='det'||t==='new'?'stock':''))));
-  CURTAB=mainTab||CURTAB;
+  var mainTab={home:'home',rec:'rec',stock:'stock',sum:'sum'}[t] ||
+    (t.indexOf('f')===0||t==='other'||t==='spec'||t==='docs'||t==='rcp'||t==='rcplist'?'rec':
+    (t==='det'||t==='new'?'stock':''));
   document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.t===mainTab);});
   window.scrollTo(0,0);
   if(t==='sum') loadSum();
@@ -1398,17 +960,10 @@ function renderHome(){
   if(!DATA) return;
   var t=DATA.totals;
   $('hVal').textContent=f(t.stockValue);
-  $('hSub').textContent=t.skuCount+' รายการ · อัปเดต '+thDate(DATA.today);
-  $('hCrop').textContent=cropLabel(cropYear(DATA.today)).replace(/ \(.*$/,'')+' · '+THM[+String(DATA.today).slice(5,7)-1]+' '+(+String(DATA.today).slice(0,4)+543);
+  $('hSub').textContent=t.skuCount+' รายการ · '+t.monthOrders+' ออร์เดอร์เดือนนี้ · '+DATA.today;
   $('hRev').textContent=f(t.monthRevenue);
   $('hPro').textContent=f(t.monthProfit);
-  $('hPro').style.color=t.monthProfit<0?'var(--bad)':(t.monthProfit>0?'var(--ok)':'');
-  $('hOrd').textContent=t.monthOrders+' ออร์เดอร์';
-  var tgt=+DATA.settings.targetMargin||40, mg=t.monthRevenue>0?t.monthProfit/t.monthRevenue*100:null;
-  $('hMar').textContent=mg===null?'ยังไม่มียอดขาย':'อัตรากำไร '+f(mg)+'%';
-  $('hMarT').innerHTML=(mg===null?'—':'<b>'+f(mg)+'%</b>')+' / '+f(tgt)+'%';
-  $('hBar').style.width=(mg===null?0:Math.max(0,Math.min(100,mg/tgt*100)))+'%';
-  $('hBar').style.background=mg!==null&&mg>=tgt?'var(--ok)':'';
+  $('hMascot').innerHTML=mascot(t.monthRevenue,t.monthProfit,DATA.settings.targetMargin);
   renderChain();
 
   var days=DATA.settings.expiryDays;
@@ -1451,21 +1006,22 @@ function renderChain(){
     {n:'สารเขียว',s:'หลังสี เหลือ '+f(y.mill)+'%',w:y.mill/100,c:gb?gb.avgCost:0,q:gb?gb.qty:0,col:'var(--s2)',i:'bean',k:'s2',p:gb},
     {n:bean?bean.name:'เมล็ดคั่ว',s:'หลังคั่ว เหลือ '+f(y.roast)+'%',w:y.mill*y.roast/10000,c:bean?bean.avgCost:0,q:bean?bean.qty:0,col:'var(--s3)',i:'roast',k:'s3',p:bean}
   ];
-  var lab=['กะลา','สารเขียว','เมล็ดคั่ว'];
-  $('chain').innerHTML='<div class="chain3">'+st.map(function(x,i){
-    return (i?'<div class="ar"><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></div>':'')+
-      '<div class="cb c'+(i+1)+'" title="'+esc(x.n)+'"><div class="l">'+(i===2&&x.p?esc(x.n):lab[i])+'</div>'+
-      '<div class="v num">'+(x.c>0?f(x.c):'—')+'</div><div class="q">เหลือ '+f4(x.q)+' kg</div></div>';
-  }).join('')+'</div>';
-  $('chYield').innerHTML='<span>Yield สี <b class="num">'+f(y.mill)+'%</b></span><span>Yield คั่ว <b class="num">'+f(y.roast)+'%</b></span>'+
-    (y.parchmentPerRoastedKg>0?'<span>กะลา <b class="num">'+f(y.parchmentPerRoastedKg)+'</b> kg ต่อคั่ว 1 kg</span>':'');
-  $('chTag').textContent=(y.hasActual?y.batches+' รอบจริง':'ค่ามาตรฐาน')+' · บาท/kg';
+  $('chain').innerHTML=st.map(function(x){
+    return '<div style="display:flex;align-items:center;gap:11px;padding:8px 0">'+(x.p?itemArt(x.p,38):badge(x.i,x.k,34))+
+      '<div style="flex:0 0 64px;height:6px;background:var(--soft);border-radius:6px;overflow:hidden">'+
+      '<div style="width:'+Math.max(9,Math.round(x.w*100))+'%;height:100%;background:var(--'+x.k+'d);opacity:.55;border-radius:6px"></div></div>'+
+      '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500">'+esc(x.n)+'</div>'+
+      '<div style="font-size:10.5px;color:var(--muted)">'+x.s+'</div></div>'+
+      '<div style="text-align:right;white-space:nowrap"><div class="num" style="font-size:13.5px;font-weight:600">'+(x.c>0?f(x.c):'—')+'</div>'+
+      '<div style="font-size:10px;color:var(--muted)">บาท/kg · เหลือ '+f4(x.q)+'</div></div></div>';
+  }).join('');
+  $('chTag').textContent=y.hasActual?'จาก '+y.batches+' รอบจริง':'ค่ามาตรฐาน';
   var gc=DATA.greenCompare, extra='';
   if(gc&&gc.boughtKg>0){
     extra=' · สารเขียวซื้อสำเร็จสะสม '+f4(gc.boughtKg)+' kg เฉลี่ย '+f(gc.boughtAvg)+' บ./kg'+
       (gc.hasMill?' (สีเอง '+f(gc.millCostPerKg)+' บ./kg)':'');
   }
-  $('chHint').textContent=extra.replace(/^ · /,'');
+  $('chHint').textContent=(y.parchmentPerRoastedKg>0?'ต้องใช้กาแฟกะลาราว '+f(y.parchmentPerRoastedKg)+' kg เพื่อให้ได้เมล็ดคั่ว 1 kg':'')+extra;
 }
 
 /* ── selects ── */
@@ -1517,8 +1073,8 @@ var SHOP_FALLBACK={
   logo:'/logo.png',
   footer:'สินค้าตามรายการข้างต้นแม้จะได้ส่งมอบให้แก่ผู้ซื้อแล้วก็ยังคงเป็นทรัพย์สินของผู้ขายจนกว่าผู้ซื้อจะได้ชำระเงินเรียบร้อยแล้ว'
 };
-function shopInfo(sel){
-  var src=sel||((RCP&&RCP.seller)?RCP.seller:{});
+function shopInfo(){
+  var src=(RCP&&RCP.seller)?RCP.seller:{};
   var out={};
   Object.keys(SHOP_FALLBACK).forEach(function(k){
     var v=src[k];
@@ -1528,77 +1084,8 @@ function shopInfo(sel){
 }
 var RCP=null, LASTSALE='';
 
-/* ══════════ ชำระหลายงวด ══════════
-   แต่ละบิลออกใบเสร็จได้หลายใบ (งวด) · ใบใหม่ = รับเงินเพิ่ม · แก้ไข = ทับใบเดิมตามเลขที่ */
-var RMODE='new', REDIT=null, RPAYMAN=false;
-/* วิธีรับเงินตั้งต้น: แก้ใบเดิม = ตามที่ใบนั้นบันทึกไว้ · งวดใหม่ของบิลที่เคยรับแล้ว = ให้เลือกใหม่ */
-function rInitPay(){
-  var L=(RCP&&RCP.receipts)||[];
-  if(REDIT&&REDIT.method) RPAY=REDIT.method==='เงินสด'?'cash':'transfer';
-  else if(!REDIT&&L.length) RPAY='';
-  else RPAY=isCash(RCP.proofUrl)?'cash':(RCP.proofUrl?'transfer':'');
-  RCP.slipNow=false;
-  renderRPay();
-}
-function rOthers(){                       /* งวดก่อนหน้าของใบนี้ (แก้ใบงวด 1 จะไม่นับงวด 2 ที่ออกทีหลัง) */
-  var L=(RCP&&RCP.receipts)||[], cur=REDIT?REDIT.inst:L.length+1;
-  return L.filter(function(x){ return !(REDIT&&x.receiptNo===REDIT.receiptNo)&&x.inst<cur; });
-}
-function rBefore(){ return rOthers().reduce(function(a,x){return a+x.dep+x.pay;},0); }
-function rRemain(){ return Math.max(0, RCP.order.total-rBefore()-(+$('rDep').value||0)); }
-function rAutoPay(){
-  if(RPLAN==='full') $('rPay').value=+rRemain().toFixed(2);     /* ชำระทั้งหมด = ยอดที่เหลือเสมอ */
-}
-/* ── รูปแบบการชำระ: ทั้งหมด / แบ่งเป็นงวด ── */
-var RPLAN='full';
-function rSetPlan(m){
-  RPLAN=m;
-  if(m==='inst'&&!RPAYMAN) $('rPay').value='';
-  renderPlan(); rAutoPay(); rPrev();
-  if(m==='inst') setTimeout(function(){ $('rPay').focus(); },50);
-}
-function renderPlan(){
-  var L=(RCP&&RCP.receipts)||[];
-  $('rPlanFull').classList.toggle('on',RPLAN==='full');
-  $('rPlanInst').classList.toggle('on',RPLAN==='inst');
-  $('rPlanFull').textContent=rOthers().length?'ชำระส่วนที่เหลือทั้งหมด':'ชำระทั้งหมด';
-  $('rPayBox').style.display=RPLAN==='inst'?'block':'none';
-}
-function fillWhich(){
-  var L=RCP.receipts||[], paid=L.reduce(function(a,x){return a+x.dep+x.pay;},0);
-  var left=RCP.order.total-paid;
-  $('rWhichBox').style.display=L.length?'block':'none';
-  $('rWhich').innerHTML=(left>0.004||!L.length?'<option value="">+ ออกใบเสร็จงวดใหม่ (งวดที่ '+(L.length+1)+' · '+esc(RCP.nextNo)+')</option>':'')+
-    L.map(function(x){ return '<option value="'+esc(x.receiptNo)+'">แก้ไข '+esc(x.receiptNo)+' · งวดที่ '+x.inst+' · รับ '+f(x.pay)+(x.dep>0?' + มัดจำ '+f(x.dep):'')+'</option>'; }).join('');
-  return left;
-}
-function pickWhich(){
-  var no=$('rWhich').value, L=RCP.receipts||[];
-  REDIT=no?L.filter(function(x){return x.receiptNo===no;})[0]||null:null;
-  RMODE=REDIT?'edit':'new'; RPAYMAN=!!REDIT;
-  if(REDIT){
-    $('rNo').value=REDIT.receiptNo; $('rDate').value=REDIT.date||iso();
-    $('rDep').value=REDIT.dep||0; $('rDepRef').value=REDIT.depRef||''; $('rPay').value=REDIT.pay;
-    /* ใบที่ปิดยอดครบ = ชำระทั้งหมด · ใบที่ยังเหลือค้าง = แบ่งงวด */
-    RPLAN=(rBefore()+REDIT.dep+REDIT.pay>=RCP.order.total-0.004)?'full':'inst';
-  } else {
-    $('rNo').value=RCP.nextNo||RCP.receiptNo; $('rDate').value=iso();
-    $('rDep').value=0; $('rDepRef').value=''; RPLAN='full'; rAutoPay();
-  }
-  renderPlan();
-  var inst=REDIT?REDIT.inst:(L.length+1);
-  $('rcpTitle').textContent=REDIT?'แก้ไขใบเสร็จ':(L.length?'ออกใบเสร็จงวดที่ '+inst:'ออกใบเสร็จ');
-  $('rIssued').innerHTML=REDIT
-    ? '<span style="color:var(--warn)">แก้ไขใบเสร็จ '+esc(REDIT.receiptNo)+' (งวดที่ '+REDIT.inst+') · สร้างใหม่จะใช้เลขเดิมและแทนที่ไฟล์เดิมใน Drive</span>'
-    : 'ออร์เดอร์ '+esc(RCP.order.docNo)+' · '+esc(RCP.order.dateTh)+' · '+f(RCP.order.total)+' บาท'+(L.length?' · งวดที่ '+inst:'');
-  if(typeof renderDepPick==='function') renderDepPick();
-  if(RCP.receivers!==undefined&&$('rPayCash')) rInitPay();
-  rPrev();
-}
-
-function openReceipt(docNo,which){
+function openReceipt(docNo){
   if(!docNo) return toast('ไม่พบเลขที่ออร์เดอร์','err');
-  RCPBACK=CURSCREEN==='rcplist'?'rcplist':'docs';   /* ปุ่มย้อนกลับไปหน้าที่กดมา */
   toast('กำลังเตรียมใบเสร็จ…');
   api('receiptData',{docNo:docNo}).then(function(d){
     RCP=d;
@@ -1618,141 +1105,32 @@ function openReceipt(docNo,which){
       (d.customers||[]).map(function(x,i){return '<option value="'+i+'">'+esc(x.name)+'</option>';}).join('');
     var sel=(d.customers||[]).findIndex(function(x){return x.name===(c.name||'');});
     if(sel>=0) $('rPick').value=String(sel);
-    /* เลือกงวด: ยังค้างชำระ = ออกงวดใหม่ · ครบแล้ว = แก้ใบล่าสุด · ส่งเลขมา = แก้ใบนั้น */
-    var left=fillWhich(), L=d.receipts||[];
-    var pick=which&&L.some(function(x){return x.receiptNo===which;})?which:(left>0.004||!L.length?'':L[L.length-1].receiptNo);
-    $('rWhich').value=pick; pickWhich();
 
     var rc=d.receivers||[];
     $('rRecvPick').innerHTML='<option value="">— พิมพ์ใหม่เอง —</option>'+
       rc.map(function(x,i){return '<option value="'+i+'">'+esc(x.name)+'</option>';}).join('');
     if(rc.length){ $('rRecvPick').value='0'; $('rRecv').value=rc[0].name; }
     else $('rRecv').value=(d.seller&&d.seller.receiver)||'';
-    rInitPay();
-    /* วิธีรับเงินเลือกในการ์ด "วิธีรับเงิน" ด้านบน */
-    setSign('','r'); idReset('r');           /* ลายเซ็นและสำเนาบัตรเลือกใหม่ทุกใบ ไม่เก็บไว้ */
+    var noProof = d.requireProof && !d.proofUrl;
+    $('btnMakeRcp').disabled = noProof;
+    $('btnMakeRcp').textContent = noProof ? 'ต้องแนบหลักฐานก่อน'
+      : (d.issued ? 'บันทึกการแก้ไขและสร้างใหม่' : 'สร้างใบเสร็จ');
+    if(noProof) $('rIssued').innerHTML='<span style="color:var(--bad)">ยังไม่ได้แนบหลักฐานการรับเงินของบิลนี้ — กลับไปกดปุ่มคลิปหนีบกระดาษในรายการที่บันทึกเพื่อแนบก่อน</span>';
     rPrev(); go('rcp');
-  }).catch(function(e){ toast(e.message,'err'); });
-}
-
-/* ══════════ ตรวจและซ่อมข้อมูลในชีต ══════════ */
-var DCHK=null;
-function runDataCheck(){
-  $('dcOut').innerHTML='<div class="empty">กำลังตรวจทุกชีต…</div>';
-  api('dataCheck',{}).then(function(r){ DCHK=r; renderDataCheck(); })
-    .catch(function(e){ $('dcOut').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
-}
-function renderDataCheck(){
-  var r=DCHK, h='';
-  if(r.ok){ $('dcOut').innerHTML='<div class="verdict good" style="margin-top:12px">ข้อมูลในชีตเรียบร้อย ไม่พบรหัสหรือเลขที่ที่ผิดรูปแบบ</div>'; return; }
-  if(r.codes.length){
-    h+='<div class="verdict meh" style="margin-top:12px">พบรหัสสินค้าที่กลายเป็นวันที่ '+r.codes.length+' รหัส · ตรวจรหัสที่ถูกต้องในช่องด้านล่าง (ระบบเดาจากวันที่ให้ก่อน) แล้วกดซ่อม</div>';
-    h+=r.codes.map(function(g,i){
-      var where=Object.keys(g.sheets).map(function(k){return esc(k)+' '+g.sheets[k];}).join(' · ');
-      return '<div class="lv"><div class="h"><span>'+esc(g.names.join(', ')||'ไม่ทราบชื่อสินค้า')+'</span><span class="y">'+g.hits+' จุด</span></div>'+
-        '<div class="hint" style="margin-top:2px">ในชีตตอนนี้เป็นวันที่ '+esc(g.key)+(g.inProduct?'':' · ไม่พบในชีตสินค้า')+'<br>พบใน: '+where+'</div>'+
-        '<label for="dc'+i+'">รหัสที่ถูกต้อง</label><input id="dc'+i+'" value="'+esc(g.guess)+'" autocomplete="off"></div>';
-    }).join('');
-  }
-  if(r.others&&r.others.length){
-    h+='<div class="hint" style="margin-top:12px"><b>เรื่องอื่นที่พบ</b></div>'+
-      r.others.slice(0,30).map(function(o){ return '<div class="hint">· '+esc(o.sheet)+' แถว '+o.row+' ('+esc(o.col)+'): '+esc(o.msg)+'</div>'; }).join('')+
-      (r.others.length>30?'<div class="hint">…และอีก '+(r.others.length-30)+' จุด</div>':'');
-  }
-  h+='<button class="btn b6" onclick="runDataRepair()">ซ่อมข้อมูลทั้งหมด</button>'+
-     '<div class="hint">แนะนำให้สำรองไฟล์ชีตก่อน (ไฟล์ → ทำสำเนา) · ซ่อมแล้วระบบจะตั้งคอลัมน์รหัสเป็นข้อความธรรมดา กันโดนแปลงซ้ำ</div>';
-  $('dcOut').innerHTML=h;
-}
-function runDataRepair(){
-  if(!DCHK) return;
-  var map={}, miss='';
-  DCHK.codes.forEach(function(g,i){ var v=$('dc'+i).value.trim(); if(!v) miss=g.names[0]||g.key; map[g.key]=v; });
-  if(miss) return toast('ใส่รหัสที่ถูกต้องของ '+miss+' ก่อน','err');
-  if(!confirm('ซ่อมรหัส '+DCHK.codes.length+' รหัสในทุกชีต?\nแนะนำให้สำรองไฟล์ชีตไว้ก่อน')) return;
-  api('dataRepair',{codes:map}).then(function(r){
-    toast('ซ่อมแล้ว · รหัส '+r.codesFixed+' รหัส ('+(r.cells+r.jsonCells)+' จุด)'+(r.taxFixed?' · เลขผู้เสียภาษี '+r.taxFixed+' จุด':''));
-    DCHK={ok:!r.remaining&&!(r.others||[]).length,codes:[],others:r.others||[]};
-    renderDataCheck(); refresh(true);
   }).catch(function(e){ toast(e.message,'err'); });
 }
 
 /* ══════════ หลักฐานการรับเงิน ══════════ */
 var PROOFDOC='';
-/* เงินโอนที่ยังไม่แนบสลิป: เซิร์ฟเวอร์บันทึกข้อความนี้ไว้ในช่องหลักฐาน */
-var XFER_MARK='เงินโอน (ยังไม่มีหลักฐานการโอน)';
-function isXferPending(v){ return String(v||'').trim()===XFER_MARK; }
-function isProofFile(v){ return /^https?:\/\//i.test(String(v||'').trim()); }
-function payLabel(v){
-  if(!v) return '<span style="color:var(--warn)">ยังไม่บันทึกการรับเงิน</span>';
-  if(isCash(v)) return 'รับเงินสด';
-  if(String(v).trim()==='เงินโอน') return 'เงินโอน';          /* ใบงวดก่อนของบิลหลายงวด */
-  if(isXferPending(v)) return 'เงินโอน · <span style="color:var(--warn);font-weight:600">ยังไม่มีหลักฐานการโอน</span>';
-  return 'เงินโอน · แนบสลิปแล้ว';
-}
-
-/* ── วิธีรับเงินในหน้าออกใบเสร็จ ── */
-var RPAY='';
-function rSetPay(m){ RPAY=m; renderRPay(); rPrev(); }
-function renderRPay(){
-  var pu=RCP?RCP.proofUrl:'';
-  $('rPayCash').classList.toggle('on',RPAY==='cash');
-  $('rPayXfer').classList.toggle('on',RPAY==='transfer');
-  $('rXferBox').style.display=RPAY==='transfer'?'block':'none';
-  var has=isProofFile(pu)&&!(RMODE==='new'&&RCP&&(RCP.receipts||[]).length&&!RCP.slipNow);
-  $('rXferState').className='verdict '+(has?'good':'meh');
-  $('rXferState').textContent=has?'แนบสลิปการโอนไว้แล้ว':'ยังไม่มีหลักฐานการโอน · ออกใบเสร็จได้เลย แนบสลิปภายหลังได้';
-  $('rXferUp').innerHTML=ic('photo')+(has?'เปลี่ยนสลิป':'แนบสลิปตอนนี้');
-  $('rXferView').hidden=!has;
-  $('rPayTag').textContent=RPAY==='cash'?'เงินสด':(RPAY==='transfer'?(has?'โอน · มีสลิป':'โอน · รอสลิป'):'ต้องเลือก');
-  $('rPayTag').className='pill'+(RPAY?(RPAY==='transfer'&&!has?' w':' g'):' b');
-  var d=RCP||{};
-  $('btnMakeRcp').disabled=!RPAY;
-  $('btnMakeRcp').textContent=!RPAY?'เลือกวิธีรับเงินก่อน':(RMODE==='edit'?'บันทึกการแก้ไขและสร้างใหม่':'สร้างใบเสร็จ');
-}
-function rUploadProof(){ if(!RCP) return; PROOFDOC=RCP.order.docNo; $('proofFile').value=''; $('proofFile').click(); }
-function rViewProof(){ if(RCP&&isProofFile(RCP.proofUrl)) window.open(RCP.proofUrl,'_blank'); }
-/* แนบสลิปเสร็จแล้ว: อัปเดตหน้าที่เปิดอยู่ */
-function afterProof(url){
-  if(CURSCREEN==='rcp'&&RCP&&RCP.order.docNo===PROOFDOC){ RCP.proofUrl=url; RCP.slipNow=true; RPAY='transfer'; renderRPay(); rPrev(); }
-  else if(CURSCREEN==='rcplist') openReceiptList();
-  else loadDocs();
-}
-function chooseXferLater(){
-  closePayDlg();
-  api('markTransfer',{docNo:PROOFDOC}).then(function(){
-    toast('บันทึกแล้ว: เงินโอน · ยังไม่มีหลักฐานการโอน');
-    if(CURSCREEN==='rcplist') openReceiptList(); else loadDocs();
-  }).catch(function(e){ toast(e.message,'err'); });
-}
-/* หลักฐานการรับเงิน: เลือกก่อนว่าเงินสดหรือเงินโอน · เงินโอนค่อยอัปโหลดรูปสลิป
-   เงินสดเก็บคำว่า "เงินสด" ในช่องหลักฐาน (ไม่มีไฟล์) */
-var CASH_MARK='เงินสด', PROOFURL='';
-function isCash(v){ return String(v||'').trim()===CASH_MARK; }
 function proofMenu(docNo,url){
-  PROOFDOC=docNo; PROOFURL=url||'';
-  var cash=isCash(url), pend=isXferPending(url), xfer=isProofFile(url);
-  $('payTitle').textContent='วิธีรับเงิน · '+docNo;
-  $('payNow').innerHTML='ตอนนี้บันทึกไว้ว่า: '+payLabel(url);
-  $('payCash').classList.toggle('on',cash); $('payXfer').classList.toggle('on',xfer);
-  $('payLater').classList.toggle('pend',pend);
-  $('payLater').hidden=xfer;
-  $('payXferSub').textContent=xfer?'อัปโหลดรูปสลิปใหม่แทนรูปเดิม':(pend?'แนบรูปสลิปที่ค้างไว้ตอนนี้':'อัปโหลดรูปสลิปเป็นหลักฐาน');
-  $('payView').hidden=!xfer;
-  $('payDlg').hidden=false;
-}
-function closePayDlg(){ $('payDlg').hidden=true; }
-function viewProof(){ if(isProofFile(PROOFURL)) window.open(PROOFURL,'_blank'); closePayDlg(); }
-function chooseTransfer(){
-  closePayDlg();
+  PROOFDOC=docNo;
+  if(url){
+    if(confirm('บิลนี้แนบหลักฐานแล้ว\n\nกด ตกลง เพื่อเปิดดู\nกด ยกเลิก เพื่อเลือกไฟล์ใหม่แทนที่ของเดิม')){
+      window.open(url,'_blank'); return;
+    }
+  }
   $('proofFile').value='';
   $('proofFile').click();
-}
-function chooseCash(){
-  if(isCash(PROOFURL)){ closePayDlg(); return; }
-  if(isProofFile(PROOFURL)&&!confirm('บิลนี้แนบสลิปเงินโอนไว้แล้ว\nเปลี่ยนเป็นรับเงินสด รูปสลิปเดิมจะถูกย้ายลงถังขยะใน Drive\n\nยืนยันหรือไม่?')) return;
-  closePayDlg(); toast('กำลังบันทึกว่ารับเงินสด…');
-  api('markCash',{docNo:PROOFDOC}).then(function(){ toast('บันทึกแล้ว: รับเงินสด'); if(CURSCREEN==='rcplist') openReceiptList(); else loadDocs(); })
-    .catch(function(e){ toast(e.message,'err'); });
 }
 function onProofPicked(input){
   var f=input.files&&input.files[0];
@@ -1763,7 +1141,7 @@ function onProofPicked(input){
   rd.onload=function(){
     var b64=String(rd.result).split(',')[1];
     api('uploadProof',{docNo:PROOFDOC,data:b64,mimeType:f.type||'image/jpeg'})
-      .then(function(r){ toast('อัปโหลดหลักฐานแล้ว'); afterProof(r&&r.url||''); })
+      .then(function(r){ toast('อัปโหลดหลักฐานแล้ว'); loadDocs(); })
       .catch(function(e){ toast(e.message,'err'); });
   };
   rd.onerror=function(){ toast('อ่านไฟล์ไม่สำเร็จ','err'); };
@@ -1785,16 +1163,13 @@ function renderRcpList(){
     return ((r.receiptNo||'')+' '+(r.customer||'')).toLowerCase().indexOf(q)>=0;
   });
   $('rcpList').innerHTML=list.length?list.map(function(r){
-    return '<div class="doc">'+badge('receipt','rc',32)+'<div class="dx">'+
+    return '<div class="doc"><div class="dx">'+
       '<b>'+esc(r.receiptNo)+'</b>'+
-      '<small>'+r.date+' · '+esc(r.customer||'')+(r.inst>1||r.owe>0.004?' · งวดที่ '+(r.inst||1):'')+(r.deposit>0?' · หักมัดจำ '+f(r.deposit):'')+
-      (r.owe>0.004&&r.latest!==false?' · <span style="color:var(--warn);font-weight:600">ค้างชำระ '+f(r.owe)+'</span>':'')+
-      (r.docNo?' · '+payLabel(r.proofUrl):'')+'</small></div>'+
+      '<small>'+r.date+' · '+esc(r.customer||'')+(r.deposit>0?' · หักมัดจำ '+f(r.deposit):'')+'</small></div>'+
       '<div class="da">'+f(r.total)+'</div>'+
       '<div class="ops">'+
-       (r.docNo&&r.latest!==false?'<button class="op'+(isXferPending(r.proofUrl)?' c-yellow blink':' c-pink')+'" title="'+(isXferPending(r.proofUrl)?'แนบหลักฐานการโอนที่ค้างไว้':'ดู/เปลี่ยนวิธีรับเงิน')+'" onclick="proofMenu(\''+esc(r.docNo)+'\',\''+esc(r.proofUrl||'')+'\')">'+ic('clip')+'</button>':'')+
-       (r.url?'<button class="op c-brown" title="เปิดไฟล์" onclick="window.open(\''+esc(r.url)+'\',\'_blank\')">'+ic('file')+'</button>':'')+
-       (r.docNo?'<button class="op c-orange" title="แก้ไขใบเสร็จ" onclick="openReceipt(\''+esc(r.docNo)+'\',\''+esc(r.receiptNo)+'\')">'+ic('receipt')+'</button>':'')+
+       (r.url?'<button class="op" title="เปิดไฟล์" onclick="window.open(\''+esc(r.url)+'\',\'_blank\')">'+ic('file')+'</button>':'')+
+       (r.docNo?'<button class="op" title="แก้ไขใบเสร็จ" onclick="openReceipt(\''+esc(r.docNo)+'\')">'+ic('receipt')+'</button>':'')+
       '</div></div>';
   }).join(''):'<div class="empty">ยังไม่มีใบเสร็จที่ออก</div>';
 }
@@ -1812,33 +1187,20 @@ function pickCust(){
   $('rName').value=c.name||''; $('rAddr1').value=c.addr1||''; $('rAddr2').value=c.addr2||'';
   $('rTel').value=c.tel||''; $('rTax').value=c.taxId||'';
   $('rContact').value=c.contact||''; $('rCTel').value=c.contactTel||'';
-  renderDepPick(); rPrev();
+  rPrev();
 }
 
 function rPrev(){
   if(!RCP) return;
-  var tot=RCP.order.total, dep=+$('rDep').value||0, bf=rBefore(), pay=+$('rPay').value||0;
-  var owe=tot-bf-dep-pay;
-  $('rPayHint').innerHTML=(RPLAN==='full'
-      ? 'รับเต็มยอด<b> '+f(pay)+' บาท</b>'+(bf>0||dep>0?' (ยอดบิล '+f(tot)+(bf>0?' − ชำระแล้วงวดก่อน '+f(bf):'')+(dep>0?' − หักมัดจำ '+f(dep):'')+')':'')+' · ใบเสร็จจะขึ้นว่าชำระเงินครบถ้วน'
-      : 'ยอดบิล '+f(tot)+(bf>0?' · ชำระแล้วงวดก่อน '+f(bf):'')+(dep>0?' · หักมัดจำ '+f(dep):'')+
-        ' · <b>คงค้างก่อนรับงวดนี้ '+f(Math.max(0,tot-bf-dep))+'</b>'+(pay>0&&owe>0.004?' · หลังรับงวดนี้เหลือค้าง '+f(owe):'')+
-        (pay>0&&Math.abs(owe)<=0.004?' · งวดนี้ปิดยอดครบ':''))+
-    (owe<-0.004?' · <span style="color:var(--bad)">รับเกินยอดค้าง '+f(-owe)+'</span>':'');
-  $('rPrev').innerHTML=pr('รวมมูลค่าสินค้า',f(tot))+
-    (bf>0?pr('ชำระแล้วงวดก่อน','-'+f(bf)):'')+
+  var tot=RCP.order.total, dep=+$('rDep').value||0;
+  $('rPrev').innerHTML=pr('รวมเงิน',f(tot))+
     (dep>0?pr('หักมัดจำ','-'+f(dep)):'')+
-    pr('<b style="font-weight:600">รับเงินครั้งนี้</b>','<b>'+f(pay)+'</b>','hi')+
-    pr('ยอดค้างชำระ',owe>0.004?'<span style="color:var(--warn)">'+f(owe)+'</span>':'0 · ชำระครบ')+
+    pr('<b style="font-weight:600">รวมทั้งสิ้น</b>','<b>'+f(tot-dep)+'</b>','hi')+
     pr('ลูกค้า',esc($('rName').value||'— ยังไม่ได้กรอก —'))+
     pr('ผู้รับเงิน',esc($('rRecv').value||'— ยังไม่ได้กรอก —'));
 }
 
 
-function nextNoAfter(no){
-  var m=String(no).match(/^(.*?)(\d+)$/); if(!m) return no;
-  var n=String(+m[2]+1); while(n.length<m[2].length) n='0'+n; return m[1]+n;
-}
 /* ── สร้างหน้าใบเสร็จแล้วเปิดในแท็บใหม่ ── */
 function makeReceipt(){
   if(!RCP) return;
@@ -1851,14 +1213,6 @@ function makeReceipt(){
   var dt=$('rDate').value||iso();
   var dep=+$('rDep').value||0;
   var recv=$('rRecv').value.trim();
-  if(!RPAY) return toast('เลือกวิธีรับเงิน (เงินสด หรือ เงินโอน) ก่อน','err');
-  var payNow=+$('rPay').value||0, oweNow=RCP.order.total-rBefore()-dep-payNow;
-  if(payNow<0) return toast('ยอดรับครั้งนี้ติดลบไม่ได้','err');
-  if(payNow<=0&&dep<=0) return toast(RPLAN==='inst'?'ใส่ยอดที่รับงวดนี้ก่อน':'ใส่ยอดรับเงินครั้งนี้ก่อน','err');
-  if(oweNow<-0.01) return toast('ยอดรับเกินยอดค้างชำระ '+f(RCP.order.total-rBefore()-dep)+' บาท','err');
-  var allOth=(RCP.receipts||[]).filter(function(x){return !(REDIT&&x.receiptNo===REDIT.receiptNo);}).reduce(function(a,x){return a+x.dep+x.pay;},0);
-  if(allOth+dep+payNow>RCP.order.total+0.01) return toast('ยอดรวมทุกงวดจะเกินยอดบิล '+f(allOth+dep+payNow-RCP.order.total)+' บาท (งวดอื่นรับไว้แล้ว '+f(allOth)+')','err');
-  if(idNotReady('r')) return toast('กำลังเตรียมภาพสำเนาบัตร รอสักครู่แล้วกดอีกครั้ง','warn');
   var html=receiptHTML(no,dt,cust,dep,$('rDepRef').value.trim(),$('rCopies').value,recv);
 
   var w=window.open('','_blank');
@@ -1867,18 +1221,9 @@ function makeReceipt(){
 
   toast('กำลังบันทึกและอัปโหลดขึ้น Drive…');
   api('saveReceipt',{receiptNo:no,date:dt,docNo:RCP.order.docNo,customer:cust,receiver:recv,
-    total:RCP.order.total,deposit:dep,depositRef:$('rDepRef').value.trim(),payMethod:RPAY,
-    mode:RMODE,pay:payNow,slipNow:!!RCP.slipNow,
+    total:RCP.order.total,deposit:dep,depositRef:$('rDepRef').value.trim(),
     html:html, user:CFG.user||''})
     .then(function(r){
-      if(RPAY==='cash') RCP.proofUrl='เงินสด';
-      else if(!isProofFile(RCP.proofUrl)||(RMODE==='new'&&!RCP.slipNow&&(RCP.receipts||[]).length)) RCP.proofUrl=XFER_MARK;
-      RCP.issued=true; renderRPay();
-      /* อัปเดตรายการงวดในหน้านี้ เผื่อออกงวดถัดไปต่อเลย */
-      var rec={receiptNo:no,date:dt,dateTh:thDate(dt),dep:dep,depRef:$('rDepRef').value.trim(),pay:payNow,inst:(r&&r.inst)||1,url:'',method:RPAY==='cash'?'เงินสด':'เงินโอน'};
-      if(RMODE==='edit'&&REDIT){ RCP.receipts=RCP.receipts.map(function(x){return x.receiptNo===REDIT.receiptNo?rec:x;}); }
-      else { RCP.receipts=(RCP.receipts||[]).concat([rec]); RCP.nextNo=nextNoAfter(no); }
-      fillWhich(); $('rWhich').value=no; pickWhich();
       if(r&&r.uploadError) toast('บันทึกแล้ว แต่อัปขึ้น Drive ไม่สำเร็จ: '+r.uploadError,'warn');
       else if(r&&r.drive&&(r.drive.pdfUrl||r.drive.htmlUrl)) toast('บันทึกและอัปขึ้น Drive แล้ว · '+no);
       else toast('บันทึกใบเสร็จ '+no+' แล้ว');
@@ -1892,44 +1237,9 @@ function absUrl(u){
   if(/^https?:\/\//i.test(u)||/^data:/i.test(u)) return u;
   return location.origin+(u.charAt(0)==='/'?u:'/'+u);
 }
-/* หัวตารางรายการ: ใส่สีพื้นครีมเหลืองแบบ inline + bgcolor ด้วย
-   เพราะตัวแปลง HTML→PDF ของ Google Drive มักไม่อ่านสีพื้นจาก <style> */
-var TH_CREAM='#FCEFC4';
-var TH_CREAM_IMG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAF0lEQVR4XmP88/4IAzbAhFWUgWGQSgAAGrgCv3RbiAsAAAAASUVORK5CYII=';
-/* ตัวแปลง PDF ของ Drive ข้ามสีพื้นหลังทุกแบบ แต่พิมพ์รูปภาพ
-   จึงวางรูปสีครีมเหลืองเต็มช่องไว้ใต้ข้อความหัวตารางอีกชั้น */
-function thCream(h){
-  return h.replace(/<th(\s[^>]*)?>([\s\S]*?)<\/th>/g,function(m,attrs,inner){
-    attrs=attrs||'';
-    var st='background-color:'+TH_CREAM+';-webkit-print-color-adjust:exact;print-color-adjust:exact;padding:0;';
-    if(/\sstyle="/.test(attrs)) attrs=attrs.replace(/\sstyle="/,' style="'+st);
-    else attrs+=' style="'+st+'"';
-    return '<th bgcolor="'+TH_CREAM+'"'+attrs+'><div class="thx"><img class="thbg" alt="" src="'+TH_CREAM_IMG+'"><span>'+inner+'</span></div></th>';
-  });
-}
 function receiptHTML(no,dateIso,cust,dep,depRef,copies,recvName){
-  var paidCash=RPAY==='cash';
   var S=shopInfo(), O=RCP.order, L=RCP.lines;
-  var tot=O.total, bf=rBefore(), prevs=rOthers();
-  var net=Math.max(0,+$('rPay').value||0), inst=REDIT?REDIT.inst:((RCP.receipts||[]).length+1);
-  var simple=dep<=0&&bf<=0.004&&Math.abs(tot-net)<0.005;      /* รับครั้งเดียวจบ ไม่มีมัดจำ = แบบเดิม */
-  /* ข้อมูลใบมัดจำที่หัก: เลขที่ วันที่ และใบเสนอราคาที่อ้างอิง (ถ้ามี) */
-  var dRefNo=String(depRef||'').trim().split(/\s+/)[0]||'';
-  var dRow=(RCP.deposits||[]).filter(function(x){return x.no===dRefNo;})[0]||null;
-  var dRefDate=dRow?dRow.dateTh:String(depRef||'').trim().split(/\s+/).slice(1).join(' ');
-  var paidSum=bf+dep+net, owe=Math.max(0,tot-paidSum), full=owe<=0.004;
-  var parts=[];
-  if(dep>0) parts.push('ได้รับเงินมัดจำจำนวน '+money2(dep)+' บาท'+
-    (dRefNo?' ตามใบรับเงินมัดจำเลขที่ '+dRefNo+(dRefDate?' ลงวันที่ '+dRefDate:''):'')+
-    (dRow&&dRow.ref?' (อ้างอิงใบเสนอราคาเลขที่ '+dRow.ref+')':'')+' แล้ว');
-  if(prevs.length) parts.push('ชำระแล้วตามใบเสร็จ '+prevs.map(function(x){
-    return 'เลขที่ '+x.receiptNo+' (งวดที่ '+x.inst+(x.dateTh?' ลงวันที่ '+x.dateTh:'')+') จำนวน '+money2(x.pay+x.dep)+' บาท'+(x.dep>0?' (รวมหักมัดจำ '+money2(x.dep)+' บาท)':'');
-  }).join(', '));
-  parts.push(full
-    ? (parts.length?'และได้รับชำระเงินส่วนที่เหลือ':'ได้รับชำระเงิน')+'จำนวน '+money2(net)+' บาท ครบถ้วนตามใบเสร็จรับเงินฉบับนี้'
-    : 'ได้รับชำระงวดที่ '+inst+' จำนวน '+money2(net)+' บาท ตามใบเสร็จรับเงินฉบับนี้ คงค้างชำระ '+money2(owe)+' บาท');
-  var depNote=parts.join(' ')+(dep>tot?' · ยอดมัดจำมากกว่ายอดสินค้า '+money2(dep-tot)+' บาท':'');
-  var nRows=4+(bf>0.004?1:0)+(dep>0?1:0);
+  var tot=O.total, net=tot-dep;
   var pages=[];
   if(copies==='both'){ pages=['ต้นฉบับ','สำเนา']; }
   else if(copies==='copy'){ pages=['สำเนา']; } else { pages=['ต้นฉบับ']; }
@@ -1975,41 +1285,26 @@ function receiptHTML(no,dateIso,cust,dep,depRef,copies,recvName){
             '<td class="lb">โทร.</td><td class="u2">'+esc(cust.contactTel||'')+'</td></tr>'+
       '</table>'+
       '<table class="items"><thead><tr>'+
-        '<th style="width:5%">ลำดับ</th><th style="width:13%">ชื่อสินค้า</th><th style="width:43%">รายละเอียด</th>'+
-        '<th style="width:7%">จำนวน</th><th style="width:6%">หน่วย</th>'+
-        '<th style="width:12%">ราคา/หน่วย</th><th style="width:14%">จำนวนเงิน</th></tr></thead>'+
+        '<th style="width:6%">ลำดับ</th><th style="width:14%">ชื่อสินค้า</th><th style="width:31%">รายละเอียด</th>'+
+        '<th style="width:7%">จำนวน</th><th style="width:7%">หน่วย</th>'+
+        '<th style="width:16%">ราคา/หน่วย</th><th style="width:19%">จำนวนเงิน</th></tr></thead>'+
         '<tbody>'+rowsHTML()+
         /* ยอดเงินอยู่ในตารางเดียวกัน เส้นจึงต่อเนื่องกับตารางสินค้าพอดี */
         '<tr>'+
-          '<td class="pay" colspan="3" rowspan="'+(simple?5:nRows+1)+'">'+
+          '<td class="pay" colspan="4" rowspan="5">'+
             '<div class="paytitle">ชำระโดย</div>'+
-            /* แสดงเฉพาะวิธีที่เลือกตอนออกใบเสร็จ */
-            (paidCash
-              ? '<div class="chk"><span class="tick">☑</span> เงินสด</div>'
-              : '<div class="chk"><span class="tick">☑</span> โอนเงินเข้า'+(S.bank?' &nbsp; บัญชีธนาคาร'+esc(S.bank):'')+'</div>'+
-                (S.acctName?'<div class="ind">ชื่อบัญชี '+esc(S.acctName)+'</div>':'')+
-                (S.acctNo?'<div class="ind">เลขที่บัญชี '+esc(S.acctNo)+'</div>':''))+
+            (S.bank?'<div class="chk"><span class="tick">☑</span> โอนเงินเข้า &nbsp; บัญชีธนาคาร'+esc(S.bank)+'</div>':'')+
+            (S.acctName?'<div class="ind">ชื่อบัญชี '+esc(S.acctName)+'</div>':'')+
+            (S.acctNo?'<div class="ind">เลขที่บัญชี '+esc(S.acctNo)+'</div>':'')+
   
           '</td>'+
-          (!simple
-            /* มีมัดจำหรือแบ่งงวด: แยกยอดรับครั้งนี้ ยอดสะสม และยอดค้าง ให้ตามรอยได้ครบ */
-            ? '<td class="sl" colspan="3">รวมมูลค่าสินค้า</td><td class="r">'+money2(tot)+'</td></tr>'+
-              (bf>0.004?'<tr><td class="sl" colspan="3">ชำระแล้วงวดก่อน</td><td class="r">'+money2(bf)+'</td></tr>':'')+
-              (dep>0?'<tr><td class="sl" colspan="3">หักเงินมัดจำ</td><td class="r">'+money2(dep)+'</td></tr>':'')+
-              '<tr class="grand"><td class="sl" colspan="3">รับเงินครั้งนี้'+(full&&inst<2?'':' (งวดที่ '+inst+')')+'</td><td class="r">'+money2(net)+'</td></tr>'+
-              '<tr><td class="sl" colspan="3">ยอดชำระสะสม</td><td class="r">'+money2(paidSum)+'</td></tr>'+
-              '<tr><td class="sl" colspan="3">ยอดค้างชำระ</td><td class="r">'+money2(owe)+'</td></tr>'+
-              '<tr><td class="wrow" colspan="4"><span>รับครั้งนี้ (ตัวอักษร)</span><b>('+esc(bahtTH(net))+')</b></td></tr>'
-            : '<td class="sl" colspan="3">รวมเงิน</td><td class="r">'+money2(tot)+'</td></tr>'+
-              '<tr><td class="sl" colspan="3">หักมัดจำ</td><td class="r">-</td></tr>'+
-              '<tr><td class="sl" colspan="3">มูลค่าสินค้าหลักหักมัดจำ</td><td class="r">'+money2(net)+'</td></tr>'+
-              '<tr class="grand"><td class="sl" colspan="3">รวมเงินทั้งสิ้น</td><td class="r">'+money2(net)+'</td></tr>'+
-              '<tr><td class="wrow" colspan="4"><span>ตัวอักษร</span><b>('+esc(bahtTH(net))+')</b></td></tr>')+
+          '<td class="sl" colspan="2">รวมเงิน</td><td class="r">'+money2(tot)+'</td></tr>'+
+        '<tr><td class="sl" colspan="2">หักมัดจำ</td><td class="r">'+(dep>0?money2(dep):'-')+'</td></tr>'+
+        '<tr><td class="sl" colspan="2">มูลค่าสินค้าหลักหักมัดจำ</td><td class="r">'+money2(net)+'</td></tr>'+
+        '<tr class="grand"><td class="sl" colspan="2">รวมเงินทั้งสิ้น</td><td class="r">'+money2(net)+'</td></tr>'+
+        '<tr><td class="wrow" colspan="3"><span>ตัวอักษร</span><b>('+esc(bahtTH(net))+')</b></td></tr>'+
         '</tbody></table>'+
-      (!simple
-        ? '<div class="paidst">สถานะ : '+(full?'ชำระเงินครบถ้วน':'ชำระบางส่วน (งวดที่ '+inst+') · คงค้างชำระ '+money2(owe)+' บาท')+'</div>'+
-          '<div class="note">หมายเหตุ : '+esc(depNote)+'</div>'
-        : '<div class="note">หมายเหตุ : หักมัดจำตามใบรับเงินมัดจำ &nbsp;&nbsp; เลขที่ &nbsp;-</div>')+
+      '<div class="note">หมายเหตุ : หักมัดจำตามใบรับเงินมัดจำ &nbsp;&nbsp; เลขที่ &nbsp;'+esc(depRef||'-')+'</div>'+
       (S.footer?'<div class="note ind2">'+esc(S.footer)+'</div>':'')+
       '<table class="sign"><tr>'+
         '<td><div>'+esc(cust.name)+'</div><div>ได้รับสินค้าตามรายการข้างบนไว้เรียบร้อยแล้ว</div>'+
@@ -2017,42 +1312,38 @@ function receiptHTML(no,dateIso,cust,dep,depRef,copies,recvName){
           '<div class="cn">&nbsp;</div>'+          /* เว้นให้ตรงกับบรรทัด (ชื่อผู้รับเงิน) ฝั่งขวา */
           '<div class="ln">วันที่ <span></span></div></td>'+
         '<td class="rt"><div>ในนาม &nbsp; '+esc(S.name)+'</div><div>&nbsp;</div>'+
-          '<div class="ln sigln">ผู้รับเงิน <span>'+(SIGN.r?'<img class="sig" src="'+SIGN.r+'" alt="ลายมือชื่อ">':'')+'</span></div>'+
+          '<div class="ln">ผู้รับเงิน <span></span></div>'+
           '<div class="cn">('+esc(recvName||S.receiver||'')+')</div>'+
           '<div class="ln">วันที่ <span class="dt">'+esc(thDate(dateIso))+'</span></div></td>'+
       '</tr></table>'+
     '</div>';
-  }).join('')+idPageHTML('r','ใบเสร็จรับเงิน',no);
+  }).join('');
 
-  return thCream('<!DOCTYPE html><html lang="th"><head><meta charset="utf-8">'+
+  return '<!DOCTYPE html><html lang="th"><head><meta charset="utf-8">'+
   '<meta name="viewport" content="width=device-width,initial-scale=1">'+
   '<title>ใบเสร็จ '+esc(no)+'</title>'+
-  '<style>.paidst{margin-top:6px;font-weight:bold;font-size:12px}</style>'+
   
   '<style>'+
   '*{box-sizing:border-box}'+
-  DOCFONT_CSS+'body{font-family:'+DOCFONT_FAMILY+';font-size:11.5px;margin:0;background:#F5F1EA;color:#000}'+
+  'body{font-family:Tahoma,"Segoe UI","Leelawadee UI",sans-serif;font-size:11.5px;margin:0;background:#F5F1EA;color:#000}'+
   '.bar{position:sticky;top:0;display:flex;gap:8px;padding:10px;background:#fff;border-bottom:1px solid #ddd;z-index:9}'+
   '.bar button{flex:1;padding:12px;border:0;border-radius:10px;background:#4A3F35;color:#fff;font-size:14px;font-weight:bold;font-family:inherit;cursor:pointer}'+
   '.bar button.g{background:#fff;color:#4A3F35;border:1px solid #ccc}'+
   '.sheet{background:#fff;width:200mm;min-height:288mm;margin:12px auto;padding:11mm 10mm;border:1px solid #000;position:relative}'+
   '.mark{position:absolute;right:10mm;top:8mm;font-size:10.5px}'+
-  '.logo{position:absolute;left:12mm;top:10mm;width:25mm;height:25mm;object-fit:contain;border-radius:50%}'+
-  '.haslogo .top2{margin-top:52px}'+
+  '.logo{position:absolute;left:12mm;top:10mm;width:80px;height:80px;object-fit:contain;border-radius:50%}'+
+  '.haslogo .top2{margin-top:38px}'+
   '.hd{text-align:center;margin-bottom:14px;padding-top:6px}'+
   '.ttl{font-size:19px;font-weight:bold;letter-spacing:.5px}.sub{font-size:10.5px;margin-top:2px}'+
   '.top2{display:flex;justify-content:space-between;gap:12px;margin-top:8px}'+
   '.me{line-height:1.55;font-size:11.5px;padding-left:1mm}'+
   '.noBox td{padding:1px 4px;font-size:11.5px;white-space:nowrap}.noBox .u{border-bottom:1px dotted #000;min-width:124px}'+
   '.cust{width:100%;margin:9px 0 7px;border-collapse:collapse;font-size:11.5px;table-layout:fixed}'+
-  '.cust td{padding:2px 4px;vertical-align:bottom}.cust .lb{white-space:nowrap}'+'.cust td.taxc{padding:2px 4px}'+'.cust .taxw{display:flex;gap:6px;align-items:flex-end}'+'.cust .u3{flex:1;border-bottom:1px dotted #000;color:#2563EB;min-width:0}'+
-  '.cust .u2{border-bottom:1px dotted #000;color:#2563EB}'+
+  '.cust td{padding:2px 4px;vertical-align:bottom}.cust .lb{white-space:nowrap}'+'.cust td.taxc{padding:2px 4px}'+'.cust .taxw{display:flex;gap:6px;align-items:flex-end}'+'.cust .u3{flex:1;border-bottom:1px dotted #000;color:#1a3fa0;min-width:0}'+
+  '.cust .u2{border-bottom:1px dotted #000;color:#1a3fa0}'+
   '.items{width:100%;border-collapse:collapse;font-size:11.5px;table-layout:fixed}'+
   '.items th,.items td{border:1px solid #000;padding:3px 5px;height:20px;word-wrap:break-word}'+
-  '.items th{background:#FCEFC4;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-weight:bold;text-align:center;font-size:11px}'+
-  '.items th .thx{position:relative;padding:4px 5px;line-height:16px;min-height:16px;white-space:nowrap;overflow:hidden}'+
-  '.items th .thbg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}'+
-  '.items th .thx span{position:relative}'+
+  '.items th{background:#f6ecd8;font-weight:bold;text-align:center;font-size:11px}'+
   '.items .c{text-align:center}.items .r{text-align:right}'+
   '.items .blank td{height:20px}'+
   '.items td.pay{vertical-align:top;text-align:left;padding:6px 8px 10px}.paytitle{margin-bottom:3px}'+
@@ -2068,7 +1359,6 @@ function receiptHTML(no,dateIso,cust,dep,depRef,copies,recvName){
   '.ln{margin-top:8px}.ln span{display:inline-block;border-bottom:1px dotted #000;min-width:180px}'+
   '.ln .dt{text-align:center;border-bottom:1px dotted #000}'+
   '.cn{margin-left:60px}'+
-  '.sigln span{position:relative}.sig{position:absolute;left:6px;bottom:-6px;width:172px;height:auto}'+
   '@media print{body{background:#fff}.bar{display:none}'+
   '.sheet{width:auto;min-height:auto;margin:0;border:0;padding:8mm;page-break-after:always}'+
   '.sheet:last-child{page-break-after:auto}'+
@@ -2076,7 +1366,7 @@ function receiptHTML(no,dateIso,cust,dep,depRef,copies,recvName){
   '</style></head><body>'+
   '<div class="bar"><button onclick="window.print()">พิมพ์ / บันทึกเป็น PDF</button>'+
   '<button class="g" onclick="window.close()">ปิด</button></div>'+
-  page+'</body></html>');
+  page+'</body></html>';
 }
 
 /* วันที่ไทยและตัวอักษรไทย ทำฝั่งแอปด้วย จะได้ไม่ต้องรอเซิร์ฟเวอร์ */
@@ -2113,602 +1403,6 @@ function bahtTH(amount){
   return rd(baht)+'บาท'+(sat>0?rd(sat)+'สตางค์':'ถ้วน');
 }
 
-
-/* ฟอนต์เอกสาร: Noto Sans Thai Looped (SIL Open Font License 1.1, © The Noto Project Authors)
-   ฝังไว้ในตัวเอกสาร (ตัวปกติ + ตัวหนา เฉพาะอักษรไทยและละติน) ทุกเครื่องจึงแสดงฟอนต์เดียวกัน */
-var DOCFONT_CSS="@font-face{font-family:'Noto Sans Thai Looped';font-style:normal;font-weight:400;font-display:block;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}@font-face{font-family:'Noto Sans Thai Looped';font-style:normal;font-weight:700;font-display:block;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}@font-face{font-family:'Noto Sans Thai Looped';font-style:normal;font-weight:400;font-display:block;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Noto Sans Thai Looped';font-style:normal;font-weight:700;font-display:block;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}";
-var DOCFONT_FAMILY="'Noto Sans Thai Looped',Tahoma,'Segoe UI','Leelawadee UI',sans-serif";
-
-/* ══════════ ใบเสนอราคา · ใบรับเงินมัดจำ (เอกสารอิสระ ไม่ตัดสต๊อก) ══════════ */
-var QD={type:'quote',form:null,lines:[],editNo:'',base:'',ver:1}, SIGN={q:'',r:''}, QL='quote', QLIST=[];
-var QDNAME={quote:'ใบเสนอราคา',deposit:'ใบรับเงินมัดจำ'};
-function money2(v){ return (Math.round((Number(v)||0)*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
-function addDaysIso(isoStr,n){ var d=new Date(isoStr+'T00:00:00'); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
-
-/* เปิดฟอร์มใบใหม่ (หรือแก้ไขใบเดิมเมื่อส่ง doc มา) */
-function openQd(type,doc,copyFrom){
-  QD.type=type; QD.editNo=doc?doc.no:''; QD.base=doc?doc.base:''; QD.ver=doc?(doc.ver||1):1;
-  toast('กำลังเตรียม'+QDNAME[type]+'…');
-  return api('docForm',{type:type}).then(function(fm){
-    QD.form=fm;
-    var dep=type==='deposit';
-    $('qdTitle').textContent=(doc?'แก้ไข':'ออก')+QDNAME[type];
-    $('btnQd').className='btn '+(dep?'b5':'b6');
-    $('btnQd').textContent=doc?'บันทึกทับและสร้างใหม่':'สร้าง'+QDNAME[type];
-    $('btnQdNew').style.display=(doc&&type==='quote')?'flex':'none';
-    $('qValidBox').style.display=dep?'none':'block';
-    $('qRefBox').style.display=dep?'block':'none';
-    $('qSignLb').textContent=dep?'ผู้รับเงิน':'ผู้เสนอราคา';
-    $('qContactRow').style.display=dep?'grid':'none';   /* ใบเสนอราคาไม่มีผู้ติดต่อ */
-    setSign('','q'); idReset('q');                                          /* ลายเซ็นเลือกใหม่ทุกใบ */
-    $('qNo').value=doc?doc.no:(type==='quote'?fm.nextNo+'V1':fm.nextNo);
-    $('qNo').disabled=!!doc;
-    $('qDate').value=doc?doc.date:iso();
-    $('qInfo').innerHTML=doc
-      ? '<span style="color:var(--warn)">แก้ไข '+esc(doc.no)+' · กดบันทึกทับจะใช้เลขเดิมและแทนไฟล์ใน Drive'+(type==='quote'?' · หรือออกเป็นฉบับแก้ไขใหม่ (V'+(QD.ver+1)+') โดยเก็บฉบับเดิมไว้':'')+'</span>'
-      : (type==='quote'?'แก้ไขภายหลังแล้วออกเป็นฉบับใหม่ได้ (V2, V3…)':'ใส่ยอดเต็มกับ % มัดจำ ระบบคำนวณยอดรับและข้อความในรายละเอียดให้');
-    if(type==='quote') $('qValid').value=doc?(doc.validUntil||''):(fm.validDays>0?addDaysIso($('qDate').value,fm.validDays):'');
-    $('qNote').value=doc?(doc.note||''):(type==='quote'?(fm.defaultNote||''):'');
-    /* ลูกค้า */
-    $('qCPick').innerHTML='<option value="">— พิมพ์ใหม่เอง —</option>'+
-      (fm.customers||[]).map(function(x,i){return '<option value="'+i+'">'+esc(x.name)+'</option>';}).join('');
-    setQCust(doc?doc.customer:{});
-    var si=(fm.customers||[]).findIndex(function(x){return doc&&x.name===(doc.customer||{}).name;});
-    $('qCPick').value=si>=0?String(si):'';
-    /* ผู้ลงนาม */
-    var rc=fm.receivers||[];
-    $('qSignPick').innerHTML='<option value="">— พิมพ์ใหม่เอง —</option>'+rc.map(function(x,i){return '<option value="'+i+'">'+esc(x.name)+'</option>';}).join('');
-    if(doc&&doc.signer){ $('qSigner').value=doc.signer; var k=rc.findIndex(function(x){return x.name===doc.signer;}); $('qSignPick').value=k>=0?String(k):''; }
-    else if(rc.length){ $('qSignPick').value='0'; $('qSigner').value=rc[0].name; }
-    else $('qSigner').value=(fm.seller&&fm.seller.receiver)||'';
-    /* อ้างอิงใบเสนอราคา (ฝั่งมัดจำ) */
-    if(dep){
-      $('qRef').innerHTML='<option value="">— ไม่อ้างอิง —</option>'+(fm.quotes||[]).filter(function(q){return !q.superseded;}).map(function(q){
-        return '<option value="'+esc(q.no)+'">'+esc(q.no)+' · '+esc(q.customer||'')+' · '+f(q.total)+'</option>';}).join('');
-      $('qRef').value=doc?(doc.ref||''):'';
-    }
-    QD.lines=doc?(doc.lines||[]).map(function(l){return Object.assign({},l);}):[];
-    if(!doc&&copyFrom) return pullQuote(copyFrom);
-    if(!QD.lines.length) qAddLine(true);
-    renderQLines(); go('qd');
-  }).catch(function(e){ toast(e.message,'err'); });
-}
-/* ลายมือชื่อ: อ่านรูป ย่อให้กว้างไม่เกิน 600px เก็บพื้นใสไว้ แล้วใช้เฉพาะใบนี้ */
-function setSign(url,k){
-  k=k||'q'; SIGN[k]=url||'';
-  $(k+'SignPrev').innerHTML=SIGN[k]?'<img src="'+SIGN[k]+'" alt="ลายมือชื่อ" style="max-height:46px;max-width:100%">':'ไม่มีลายเซ็น';
-  $(k+'SignClear').style.display=SIGN[k]?'inline-block':'none';
-  $(k+'SignFile').value='';
-  if(IDC[k]) idSet(k);
-}
-function onSignPicked(input,k){
-  var file=input.files&&input.files[0]; if(!file) return;
-  if(!/^image\//.test(file.type)) return toast('เลือกไฟล์รูปภาพ (แนะนำ PNG พื้นใส)','err');
-  if(file.size>10*1024*1024) return toast('รูปใหญ่เกิน 10MB','err');
-  var rd=new FileReader();
-  rd.onload=function(){
-    var im=new Image();
-    im.onload=function(){
-      var w=Math.min(600,im.naturalWidth), h=Math.round(im.naturalHeight*w/im.naturalWidth);
-      var c=document.createElement('canvas'); c.width=w; c.height=h;
-      var g=c.getContext('2d'); g.drawImage(im,0,0,w,h);
-      /* ตัดขอบใสรอบลายเซ็นออก ลายเซ็นจะได้ขนาดเท่ากันทุกใบ */
-      try{
-        var px=g.getImageData(0,0,w,h).data, x0=w,y0=h,x1=-1,y1=-1;
-        for(var y=0;y<h;y++) for(var x=0;x<w;x++) if(px[(y*w+x)*4+3]>20){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
-        if(x1>x0&&y1>y0&&(x1-x0<w-4||y1-y0<h-4)){
-          var t=document.createElement('canvas'); t.width=x1-x0+1; t.height=y1-y0+1;
-          t.getContext('2d').drawImage(c,x0,y0,t.width,t.height,0,0,t.width,t.height); c=t;
-        }
-      }catch(e){}
-      /* ลายเซ็นหมึกน้ำเงิน → ปรับเป็นน้ำเงินเดียวกับตัวอักษรในเอกสาร (#2563EB) · ลายเซ็นสีอื่นคงสีเดิม */
-      try{
-        var cg=c.getContext('2d'), id=cg.getImageData(0,0,c.width,c.height), p=id.data, n=0, R=0, G=0, B=0;
-        for(var q=0;q<p.length;q+=4) if(p[q+3]>60){ R+=p[q]; G+=p[q+1]; B+=p[q+2]; n++; }
-        if(n&&B/n>R/n+30&&B/n>G/n+10){
-          for(q=0;q<p.length;q+=4) if(p[q+3]>0){ p[q]=0x25; p[q+1]=0x63; p[q+2]=0xEB; }
-          cg.putImageData(id,0,0);
-        }
-      }catch(e){}
-      setSign(c.toDataURL('image/png'),k);
-      if(!/png/i.test(file.type)) toast('ถ้ารูปมีพื้นขาว ลายเซ็นจะมีกรอบขาวทับเส้นประ · แนะนำใช้ PNG พื้นใส','warn');
-    };
-    im.onerror=function(){ toast('เปิดรูปนี้ไม่ได้','err'); };
-    im.src=rd.result;
-  };
-  rd.readAsDataURL(file);
-}
-function setQCust(c){
-  c=c||{};
-  $('qName').value=c.name||''; $('qAddr1').value=c.addr1||''; $('qAddr2').value=c.addr2||'';
-  $('qTel').value=c.tel||''; $('qTax').value=c.taxId||''; $('qContact').value=c.contact||''; $('qCTel').value=c.contactTel||'';
-}
-function qPickCust(){
-  var i=$('qCPick').value; if(i==='') return;
-  setQCust((QD.form.customers||[])[+i]); qPrev();
-}
-function qPickSigner(){
-  var i=$('qSignPick').value; if(i==='') return;
-  var r=(QD.form.receivers||[])[+i]; if(r) $('qSigner').value=r.name; qPrev();
-}
-function qValidAuto(){
-  if(QD.type!=='quote'||!QD.form||!(QD.form.validDays>0)||QD.editNo) return;
-  $('qValid').value=addDaysIso($('qDate').value||iso(),QD.form.validDays);
-}
-/* ดึงรายการจากใบเสนอราคามาใส่ใบมัดจำ (มัดจำ 50% เป็นค่าตั้งต้น) */
-function pullQuote(no){
-  no=no||$('qRef').value;
-  if(!no){ return Promise.resolve(); }
-  return api('docGet',{type:'quote',no:no}).then(function(q){
-    $('qRef').value=no;
-    setQCust(q.customer);
-    var si=(QD.form.customers||[]).findIndex(function(x){return x.name===(q.customer||{}).name;});
-    $('qCPick').value=si>=0?String(si):'';
-    QD.lines=(q.lines||[]).map(function(l){
-      var o={code:l.code||'',name:l.name||'',desc:l.desc||l.detail||'',qty:l.qty,unit:l.unit||'kg',price:l.price,pct:50,manual:false};
-      o.amount=depAmt(o); return o;
-    });
-    renderQLines(); go('qd'); toast('ดึงรายการจาก '+no+' แล้ว · มัดจำ 50% ปรับได้');
-  }).catch(function(e){ toast(e.message,'err'); });
-}
-
-/* ── รายการ ── */
-function qProducts(){ return (QD.form&&QD.form.products)||[]; }
-function qAddLine(silent){
-  var p=qProducts()[0];
-  var o={code:'',name:'',desc:'',qty:'',unit:'kg',price:'',pct:QD.type==='deposit'?50:'',amount:0,manual:false};
-  QD.lines.push(o);
-  if(!silent) renderQLines();
-}
-function qDelLine(i){ QD.lines.splice(i,1); if(!QD.lines.length) qAddLine(true); renderQLines(); }
-function depAmt(l){ var base=(+l.qty||0)*(+l.price||0); return Math.round(base*(+l.pct||0))/100; }
-function lineAmount(l){
-  if(QD.type==='deposit') return l.manual?(+l.amount||0):depAmt(l);
-  return (+l.qty||0)*(+l.price||0);
-}
-/* ข้อความรายละเอียดที่พิมพ์ลงเอกสาร */
-function lineDetail(l){
-  if(QD.type!=='deposit') return l.desc||'';
-  var base=(+l.qty||0)*(+l.price||0), t=l.desc||'';
-  if(base>0) t+=' ('+f4(l.qty)+(l.unit||'')+' × '+f(l.price)+' บาท = '+f(base)+' บาท)';
-  if(+l.pct>0) t+=' รับเงินมัดจำ '+f(l.pct)+'%';
-  return t.trim();
-}
-function renderQLines(){
-  var dep=QD.type==='deposit', prods=qProducts();
-  $('qCount').textContent=QD.lines.length;
-  $('qLines').innerHTML=QD.lines.map(function(l,i){
-    var pp=prods.filter(function(p){return p.code===l.code;})[0];
-    var art=pp?itemArt({name:pp.name,type:pp.type,roast:pp.roast,qty:1,reorder:0},30,true):'<span class="ib" style="background:var(--soft);color:var(--ink2)">'+ic('edit','sm')+'</span>';
-    return '<div class="lv">'+
-      '<div class="h"><span>'+art+'รายการที่ '+(i+1)+'</span>'+
-        (QD.lines.length>1?'<button class="x" aria-label="ลบรายการ" onclick="qDelLine('+i+')">×</button>':'')+'</div>'+
-      '<label>สินค้า</label><select onchange="qPickProd('+i+',this.value)">'+
-        '<option value="">— พิมพ์เอง —</option>'+
-        prods.map(function(p){return '<option value="'+esc(p.code)+'"'+(p.code===l.code?' selected':'')+'>'+esc(p.name)+(p.roast?' · '+esc(p.roast):'')+'</option>';}).join('')+
-      '</select>'+
-      '<div class="g2"><div><label>ชื่อสินค้า</label><input value="'+esc(l.name||'')+'" oninput="qSet('+i+',\'name\',this.value)"></div>'+
-        '<div><label>หน่วย</label><input list="unitList" value="'+esc(l.unit||'')+'" oninput="qSet('+i+',\'unit\',this.value)"></div></div>'+
-      '<label>รายละเอียด</label><input value="'+esc(l.desc||'')+'" oninput="qSet('+i+',\'desc\',this.value)">'+
-      '<div class="g2"><div><label>จำนวน</label><input type="number" inputmode="decimal" step="any" value="'+(l.qty===''?'':l.qty)+'" oninput="qSet('+i+',\'qty\',this.value)"></div>'+
-        '<div><label>ราคา/หน่วย</label><input type="number" inputmode="decimal" step="any" value="'+(l.price===''?'':l.price)+'" oninput="qSet('+i+',\'price\',this.value)"></div></div>'+
-      (dep?'<div class="g2"><div><label>มัดจำ (%)</label><input type="number" inputmode="decimal" step="any" value="'+(l.pct===''?'':l.pct)+'" oninput="qSet('+i+',\'pct\',this.value)"></div>'+
-        '<div><label>ยอดมัดจำ (บาท)</label><input id="qAmt'+i+'" type="number" inputmode="decimal" step="any" value="'+lineAmount(l)+'" oninput="qSetAmt('+i+',this.value)"></div></div>':'')+
-      '<div class="pr hi" style="margin-top:8px"><span id="qDet'+i+'" style="font-size:11.5px;color:var(--muted)">'+esc(dep?lineDetail(l):'')+'</span><b id="qLa'+i+'">'+f(lineAmount(l))+'</b></div>'+
-    '</div>';
-  }).join('');
-  qPrev();
-}
-function qPickProd(i,code){
-  var l=QD.lines[i], p=qProducts().filter(function(x){return x.code===code;})[0];
-  l.code=code;
-  if(p){ l.name=p.name; l.desc=p.detail; if(!l.unit) l.unit='kg'; if(!(+l.price)&&p.price) l.price=p.price; }
-  renderQLines();
-}
-function qSet(i,k,v){
-  var l=QD.lines[i]; if(!l) return;
-  l[k]=(k==='qty'||k==='price'||k==='pct')?(v===''?'':+v):v;
-  if(QD.type==='deposit'&&(k==='qty'||k==='price'||k==='pct')){ l.manual=false; var a=$('qAmt'+i); if(a) a.value=lineAmount(l); }
-  var d=$('qDet'+i); if(d&&QD.type==='deposit') d.textContent=lineDetail(l);
-  var la=$('qLa'+i); if(la) la.textContent=f(lineAmount(l));
-  qPrev();
-}
-function qSetAmt(i,v){
-  var l=QD.lines[i]; if(!l) return;
-  l.manual=true; l.amount=+v||0;
-  var la=$('qLa'+i); if(la) la.textContent=f(lineAmount(l));
-  qPrev();
-}
-function qTotal(){ return QD.lines.reduce(function(s,l){return s+lineAmount(l);},0); }
-function qPrev(){
-  if(!QD.form) return;
-  var tot=qTotal(), dep=QD.type==='deposit';
-  var used=QD.lines.filter(function(l){return (l.name||'').trim()&&lineAmount(l)>0;}).length;
-  $('qPrev').innerHTML=pr('รายการ',used+' รายการ')+
-    pr('<b style="font-weight:600">'+(dep?'รวมเงินมัดจำ':'รวมเงินทั้งสิ้น')+'</b>','<b>'+f(tot)+'</b>','hi')+
-    pr('ตัวอักษร','<span style="font-family:var(--f);font-weight:400">('+esc(bahtTH(tot))+')</span>')+
-    pr('ลูกค้า',esc($('qName').value||'— ยังไม่ได้กรอก —'))+
-    (!dep&&$('qValid').value?pr('ยืนราคาถึง',esc(thDate($('qValid').value))):'')+
-    pr(dep?'ผู้รับเงิน':'ผู้เสนอราคา',esc($('qSigner').value||'— ยังไม่ได้กรอก —'));
-}
-
-/* ── บันทึก + เปิดหน้าพิมพ์ ── */
-function makeQd(newVersion){
-  if(!QD.form) return;
-  var cust={name:$('qName').value.trim(),addr1:$('qAddr1').value.trim(),addr2:$('qAddr2').value.trim(),
-            tel:$('qTel').value.trim(),taxId:$('qTax').value.trim(),contact:$('qContact').value.trim(),contactTel:$('qCTel').value.trim()};
-  if(QD.type==='quote'){ delete cust.contact; delete cust.contactTel; }
-  if(!cust.name) return toast('กรอกชื่อลูกค้าก่อน','err');
-  var lines=QD.lines.filter(function(l){return (l.name||'').trim()&&lineAmount(l)>0;}).map(function(l){
-    return {code:l.code||'',name:l.name.trim(),desc:l.desc||'',detail:lineDetail(l),qty:l.qty===''?'':+l.qty,unit:l.unit||'',
-            price:l.price===''?'':+l.price,pct:l.pct===''?'':+l.pct,amount:Math.round(lineAmount(l)*100)/100,manual:!!l.manual};
-  });
-  if(!lines.length) return toast('ใส่ชื่อสินค้าและยอดเงินอย่างน้อย 1 รายการ','err');
-
-  /* เลขที่: ใบเสนอราคาแยกเป็นเลขหลัก + ฉบับ */
-  var no=$('qNo').value.trim(), base=no, ver=1;
-  if(QD.type==='quote'){
-    var m=/^(.*?)V(\d+)$/i.exec(no);
-    if(m){ base=m[1]; ver=+m[2]; }
-    if(newVersion){ ver=(QD.ver||ver)+1; no=base+'V'+ver; }
-  }
-  var dt=$('qDate').value||iso();
-  var data={type:QD.type,no:no,date:dt,validUntil:QD.type==='quote'?$('qValid').value:'',customer:cust,lines:lines,
-            signer:$('qSigner').value.trim(),note:$('qNote').value.trim(),ref:QD.type==='deposit'?$('qRef').value:'',
-            sign:SIGN.q};
-  if(idNotReady('q')) return toast('กำลังเตรียมภาพสำเนาบัตร รอสักครู่แล้วกดอีกครั้ง','warn');
-  var html=docHTML(data,$('qCopies').value);
-  var w=window.open('','_blank');
-  if(!w){ toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ ให้อนุญาต popup ก่อน','err'); return; }
-  w.document.write(html); w.document.close();
-
-  toast('กำลังบันทึกและอัปโหลดขึ้น Drive…');
-  api('docSave',{type:QD.type,base:base,ver:ver,newVersion:!!newVersion,date:dt,validUntil:data.validUntil,
-    customer:cust,lines:lines,signer:data.signer,note:data.note,ref:data.ref,html:html,user:CFG.user||''})
-    .then(function(r){
-      if(r&&r.uploadError) toast('บันทึก '+r.no+' แล้ว แต่อัปขึ้น Drive ไม่สำเร็จ: '+r.uploadError,'warn');
-      else toast('บันทึก '+r.no+' แล้ว'+(r.drive&&(r.drive.pdfUrl||r.drive.htmlUrl)?' · อัปขึ้น Drive แล้ว':''));
-      QD.editNo=r.no; QD.base=r.base; QD.ver=r.ver;
-      $('qNo').value=r.no; $('qNo').disabled=true;
-      $('btnQd').textContent='บันทึกทับและสร้างใหม่';
-      if(QD.type==='quote') $('btnQdNew').style.display='flex';
-    })
-    .catch(function(e){ toast('เปิดเอกสารแล้ว แต่บันทึกไม่สำเร็จ: '+e.message,'warn'); });
-}
-
-/* ── รายการเอกสารที่ออกแล้ว ── */
-function openQdList(type){
-  QL=type||QL; go('qdlist');
-  $('qlTitle').textContent=QDNAME[QL]+'ที่ออกแล้ว';
-  document.querySelectorAll('[data-ql]').forEach(function(b){b.classList.toggle('on',b.dataset.ql===QL);});
-  $('qlHint').textContent=QL==='quote'
-    ? 'ฉบับที่ถูกแก้แล้วจะขึ้นจาง ๆ · ปุ่มเหรียญ = ออกใบรับเงินมัดจำจากใบเสนอราคานี้'
-    : 'ใบมัดจำที่ถูกหักในใบเสร็จแล้วจะบอกเลขที่ใบเสร็จไว้ · ลบไม่ได้จนกว่าจะแก้ใบเสร็จนั้น';
-  $('qlList').innerHTML='<div class="empty">กำลังโหลด…</div>';
-  api('docList',{type:QL,limit:80}).then(function(d){ QLIST=d.docs||[]; renderQdList(); })
-    .catch(function(e){ $('qlList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
-}
-function renderQdList(){
-  var q=($('qlSearch').value||'').toLowerCase();
-  var list=QLIST.filter(function(r){ return !q||((r.no||'')+' '+(r.customer||'')).toLowerCase().indexOf(q)>=0; });
-  $('qlList').innerHTML=list.length?list.map(function(r){
-    var off=r.cancelled||r.superseded;
-    return '<div class="doc'+(off?' off':'')+'">'+badge(QL==='quote'?'file':'coin',QL==='quote'?'qb':'dp',32)+
-      '<div class="dx"><b>'+esc(r.no)+'</b><small>'+esc(r.date)+' · '+esc(r.customer||'')+
-        (r.cancelled?' · ยกเลิกแล้ว':(r.superseded?' · มีฉบับใหม่กว่า':''))+
-        (r.validUntil&&!off?' · ยืนราคาถึง '+esc(r.validUntil):'')+
-        (r.ref?' · อ้างอิง '+esc(r.ref):'')+
-        (r.usedIn?' · <span style="color:var(--ok)">หักแล้วใน '+esc(r.usedIn)+'</span>':'')+'</small></div>'+
-      '<div class="da">'+f(r.total)+'</div>'+
-      (r.cancelled?'':'<div class="ops">'+
-        (r.url?'<button class="op c-brown" title="เปิดไฟล์" onclick="window.open(\''+esc(r.url)+'\',\'_blank\')">'+ic('file')+'</button>':'')+
-        (QL==='quote'&&!r.superseded?'<button class="op c-yellow" title="ออกใบรับเงินมัดจำจากใบนี้" onclick="openQd(\'deposit\',null,\''+esc(r.no)+'\')">'+ic('coin')+'</button>':'')+
-        '<button class="op c-orange" title="แก้ไข" onclick="editQd(\''+esc(r.no)+'\')">'+ic('edit')+'</button>'+
-        '<button class="op del" title="ยกเลิก" onclick="voidQd(\''+esc(r.no)+'\')">'+ic('trash')+'</button>'+
-      '</div>')+
-    '</div>';
-  }).join(''):'<div class="empty">ยังไม่มี'+QDNAME[QL]+'</div>';
-}
-function editQd(no){
-  api('docGet',{type:QL,no:no}).then(function(d){ openQd(QL,d); }).catch(function(e){ toast(e.message,'err'); });
-}
-function voidQd(no){
-  if(!confirm('ยกเลิก '+no+' ?\nไฟล์ใน Drive จะถูกย้ายลงถังขยะ แต่ข้อมูลในชีตยังเก็บไว้ดูย้อนหลังได้')) return;
-  api('docVoid',{type:QL,no:no}).then(function(){ toast('ยกเลิก '+no+' แล้ว'); openQdList(QL); })
-    .catch(function(e){ toast(e.message,'err'); });
-}
-
-/* ── หน้าพิมพ์ ใช้รูปแบบเดียวกับใบเสร็จ ── */
-function docHTML(D,copies){
-  var S=shopInfo(QD.form&&QD.form.seller), dep=D.type==='deposit', L=D.lines;
-  var tot=L.reduce(function(s,l){return s+(+l.amount||0);},0);
-  var title=dep?'ใบรับเงินมัดจำ':'ใบเสนอราคา';
-  var pages=copies==='both'?['ต้นฉบับ','สำเนา']:(copies==='copy'?['สำเนา']:['ต้นฉบับ']);
-  function rows(){
-    var h='';
-    L.forEach(function(l,i){
-      h+=dep
-        ? '<tr><td class="c">'+(i+1)+'</td><td>'+esc(l.name)+'</td><td colspan="2">'+esc(l.detail)+'</td><td class="r">'+money2(l.amount)+'</td></tr>'
-        : '<tr><td class="c">'+(i+1)+'</td><td>'+esc(l.name)+'</td><td>'+esc(l.detail)+'</td><td class="c">'+(l.qty===''?'':f4(l.qty))+'</td>'+
-          '<td class="c">'+esc(l.unit||'')+'</td><td class="r">'+(l.price===''?'':money2(l.price))+'</td><td class="r">'+money2(l.amount)+'</td></tr>';
-    });
-    for(var k=L.length;k<8;k++) h+=dep?'<tr class="blank"><td>&nbsp;</td><td></td><td colspan="2"></td><td></td></tr>'
-                                      :'<tr class="blank"><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
-    return h;
-  }
-  var payBox='<div class="paytitle">'+(dep?'ชำระโดย':'การชำระเงิน')+'</div>'+
-    (S.bank?'<div class="chk"><span class="tick">'+(dep?'☑':'☐')+'</span> โอนเงินเข้า &nbsp; บัญชีธนาคาร'+esc(S.bank)+'</div>':'')+
-    (S.acctName?'<div class="ind">ชื่อบัญชี '+esc(S.acctName)+'</div>':'')+
-    (S.acctNo?'<div class="ind">เลขที่บัญชี '+esc(S.acctNo)+'</div>':'');
-  var head=dep
-    ? '<th>ลำดับ</th><th>ชื่อสินค้า</th><th colspan="2">รายละเอียด</th><th>จำนวนเงิน</th>'
-    : '<th style="width:6%">ลำดับ</th><th style="width:14%">ชื่อสินค้า</th><th style="width:41%">รายละเอียด</th><th style="width:7%">จำนวน</th>'+
-      '<th style="width:6%">หน่วย</th><th style="width:11%">ราคา/หน่วย</th><th style="width:15%">จำนวนเงิน</th>';
-  var foot=dep
-    ? '<tr><td class="pay" colspan="3" rowspan="2">'+payBox+'</td><td class="sl">รวมเงิน</td><td class="r"><b>'+money2(tot)+'</b></td></tr>'+
-      '<tr><td class="wrow wrap" colspan="2"><span>ตัวอักษร</span><b>('+esc(bahtTH(tot))+')</b></td></tr>'
-    : '<tr><td class="pay" colspan="4" rowspan="2">'+payBox+'</td><td class="sl" colspan="2">รวมเงินทั้งสิ้น</td><td class="r"><b>'+money2(tot)+'</b></td></tr>'+
-      '<tr><td class="wrow" colspan="3"><span>ตัวอักษร</span><b>('+esc(bahtTH(tot))+')</b></td></tr>';
-  var noteTxt=(D.note||'')+(dep&&D.ref?((D.note?' · ':'')+'อ้างอิงใบเสนอราคาเลขที่ '+D.ref):'');
-  var sign=dep
-    ? '<table class="sign"><tr><td></td><td class="rt"><div>ในนาม &nbsp; '+esc(S.name)+'</div><div>&nbsp;</div>'+
-        '<div class="ln sigln">ผู้รับเงิน <span>'+(D.sign?'<img class="sig" src="'+D.sign+'" alt="ลายมือชื่อ">':'')+'</span></div><div class="cn">('+esc(D.signer||S.receiver||'')+')</div>'+
-        '<div class="ln">วันที่ <span class="dt">'+esc(thDate(D.date))+'</span></div></td></tr></table>'
-    : '<table class="sign"><tr><td><div>&nbsp;</div><div>&nbsp;</div>'+
-        '<div class="ln">อนุมัติ <span></span></div><div class="cn">(<span class="blankname"></span>)</div>'+
-        '<div class="ln">วันที่ <span></span></div></td>'+
-        '<td class="rt"><div>ในนาม &nbsp; '+esc(S.name)+'</div><div>&nbsp;</div>'+
-        '<div class="ln sigln">ผู้เสนอราคา <span>'+(D.sign?'<img class="sig" src="'+D.sign+'" alt="ลายมือชื่อ">':'')+'</span></div><div class="cn">('+esc(D.signer||S.receiver||'')+')</div>'+
-        '<div class="ln">วันที่ <span class="dt">'+esc(thDate(D.date))+'</span></div></td></tr></table>';
-  var c=D.customer||{};
-  var page=pages.map(function(tag){
-    return '<div class="sheet'+(S.logo?' haslogo':'')+'">'+
-      '<div class="mark">(เอกสารออกเป็นชุด)</div>'+
-      (S.logo?'<img class="logo" src="'+esc(absUrl(S.logo))+'" alt="">':'')+
-      '<div class="hd"><div class="ttl">'+title+'</div><div class="sub">'+tag+'</div></div>'+
-      '<div class="top2"><div class="me"><b>'+esc(S.name)+'</b><br>'+
-        (S.addr1?esc(S.addr1)+'<br>':'')+(S.addr2?esc(S.addr2)+'<br>':'')+
-        (S.taxId?'เลขประจำตัวผู้เสียภาษี '+esc(S.taxId)+'<br>':'')+(S.tel?'โทร '+esc(S.tel):'')+'</div>'+
-        '<div class="noBox"><table><tr><td>เลขที่</td><td class="u">'+esc(D.no)+'</td></tr>'+
-        '<tr><td>วันที่</td><td class="u">'+esc(thDate(D.date))+'</td></tr>'+
-        (!dep&&D.validUntil?'<tr><td>ยืนราคาถึง</td><td class="u">'+esc(thDate(D.validUntil))+'</td></tr>':'')+
-        '</table></div></div>'+
-      '<table class="cust"><colgroup><col style="width:6%"><col style="width:45%"><col style="width:13%"><col style="width:36%"></colgroup>'+
-        '<tr><td class="lb">ลูกค้า</td><td class="u2">'+esc(c.name||'')+'</td><td colspan="2"></td></tr>'+
-        '<tr><td class="lb">ที่อยู่</td><td class="u2">'+esc(c.addr1||'')+'</td><td colspan="2"></td></tr>'+
-        '<tr><td></td><td class="u2">'+esc(c.addr2||'')+'</td><td colspan="2"></td></tr>'+
-        (dep
-          ? '<tr><td class="lb">โทร.</td><td class="u2">'+esc(c.tel||'')+'</td><td class="lb">ผู้ติดต่อ</td><td class="u2">'+esc(c.contact||'')+'</td></tr>'+
-            '<tr><td class="taxc" colspan="2"><div class="taxw"><span class="lb">เลขประจำตัวผู้เสียภาษี</span><span class="u3">'+esc(c.taxId||'')+'</span></div></td>'+
-            '<td class="lb">โทร.</td><td class="u2">'+esc(c.contactTel||'')+'</td></tr>'
-          : '<tr><td class="lb">โทร.</td><td class="u2">'+esc(c.tel||'')+'</td><td colspan="2"></td></tr>'+
-            '<tr><td class="taxc" colspan="2"><div class="taxw"><span class="lb">เลขประจำตัวผู้เสียภาษี</span><span class="u3">'+esc(c.taxId||'')+'</span></div></td><td colspan="2"></td></tr>')+
-      '</table>'+
-      '<table class="items">'+(dep?'<colgroup><col style="width:7%"><col style="width:15%"><col style="width:42%"><col style="width:22%"><col style="width:14%"></colgroup>':'')+
-        '<thead><tr>'+head+'</tr></thead><tbody>'+rows()+foot+'</tbody></table>'+
-      (noteTxt?'<div class="note">หมายเหตุ : '+esc(noteTxt)+'</div>':'')+
-      sign+
-    '</div>';
-  }).join('')+idPageHTML('q',title,D.no);
-  return thCream('<!DOCTYPE html><html lang="th"><head><meta charset="utf-8">'+
-  '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+' '+esc(D.no)+'</title><style>'+
-  '*{box-sizing:border-box}'+
-  DOCFONT_CSS+'body{font-family:'+DOCFONT_FAMILY+';font-size:11.5px;margin:0;background:#F5F1EA;color:#000}'+
-  '.bar{position:sticky;top:0;display:flex;gap:8px;padding:10px;background:#fff;border-bottom:1px solid #ddd;z-index:9}'+
-  '.bar button{flex:1;padding:12px;border:0;border-radius:10px;background:#4A3F35;color:#fff;font-size:14px;font-weight:bold;font-family:inherit;cursor:pointer}'+
-  '.bar button.g{background:#fff;color:#4A3F35;border:1px solid #ccc}'+
-  '.sheet{background:#fff;width:200mm;min-height:288mm;margin:12px auto;padding:11mm 10mm;border:1px solid #000;position:relative}'+
-  '.mark{position:absolute;right:10mm;top:8mm;font-size:10.5px}'+
-  '.logo{position:absolute;left:12mm;top:10mm;width:25mm;height:25mm;object-fit:contain;border-radius:50%}'+
-  '.haslogo .top2{margin-top:52px}'+
-  '.hd{text-align:center;margin-bottom:14px;padding-top:6px}'+
-  '.ttl{font-size:19px;font-weight:bold;letter-spacing:.5px}.sub{font-size:10.5px;margin-top:2px}'+
-  '.top2{display:flex;justify-content:space-between;gap:12px;margin-top:8px}'+
-  '.me{line-height:1.55;font-size:11.5px;padding-left:1mm}'+
-  '.noBox td{padding:1px 4px;font-size:11.5px;white-space:nowrap}.noBox .u{border-bottom:1px dotted #000;min-width:124px}'+
-  '.cust{width:100%;margin:9px 0 7px;border-collapse:collapse;font-size:11.5px;table-layout:fixed}'+
-  '.cust td{padding:2px 4px;vertical-align:bottom}.cust .lb{white-space:nowrap}.cust td.taxc{padding:2px 4px}'+
-  '.cust .taxw{display:flex;gap:6px;align-items:flex-end}.cust .u3{flex:1;border-bottom:1px dotted #000;color:#2563EB;min-width:0}'+
-  '.cust .u2{border-bottom:1px dotted #000;color:#2563EB}'+
-  '.items{width:100%;border-collapse:collapse;font-size:11.5px;table-layout:fixed}'+
-  '.items th,.items td{border:1px solid #000;padding:3px 5px;height:20px;word-wrap:break-word}'+
-  '.items th{background:#FCEFC4;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-weight:bold;text-align:center;font-size:11px}'+
-  '.items th .thx{position:relative;padding:4px 5px;line-height:16px;min-height:16px;white-space:nowrap;overflow:hidden}'+
-  '.items th .thbg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}'+
-  '.items th .thx span{position:relative}'+
-  '.items .c{text-align:center}.items .r{text-align:right}'+
-  '.items td.pay{vertical-align:top;text-align:left;padding:6px 8px 10px}.paytitle{margin-bottom:3px}'+
-  '.items td.sl{text-align:right;font-size:10.5px;white-space:nowrap;padding:3px 6px;font-weight:bold}'+
-  '.chk{margin-top:2px}.ind{margin-left:82px}.tick{font-size:16px;line-height:1;vertical-align:-2px}'+
-  '.items td.wrow{white-space:nowrap;padding:3px 8px}.items td.wrow span{float:left}.items td.wrow b{display:block;text-align:center}'+
-  '.items td.wrow.wrap{white-space:normal}.items td.wrow.wrap span{float:none;display:block;font-size:10.5px}'+
-  '.note{font-size:10.5px;margin-top:7px;line-height:1.5}'+
-  '.sign{width:100%;margin-top:58px;font-size:11.5px;table-layout:fixed}'+
-  '.sign td{width:50%;vertical-align:top;line-height:1.85}.sign td.rt{padding-left:70px}'+
-  '.ln{margin-top:8px}.ln span{display:inline-block;border-bottom:1px dotted #000;min-width:180px}'+
-  '.ln .dt{text-align:center}.cn{margin-left:60px}.blankname{display:inline-block;min-width:150px}'+
-  '.sigln span{position:relative}.sig{position:absolute;left:6px;bottom:-6px;width:172px;height:auto}'+
-  '@media print{body{background:#fff}.bar{display:none}.sheet{width:auto;min-height:auto;margin:0;border:0;padding:8mm;page-break-after:always}'+
-  '.sheet:last-child{page-break-after:auto}@page{size:A4;margin:6mm}}'+
-  '</style></head><body><div class="bar"><button onclick="window.print()">พิมพ์ / บันทึกเป็น PDF</button>'+
-  '<button class="g" onclick="window.close()">ปิด</button></div>'+page+'</body></html>');
-}
-
-/* ── ใบเสร็จ: เลือกใบมัดจำมาหัก ── */
-function renderDepPick(){
-  if(!$('rDepPick')||!RCP) return;
-  var list=RCP.deposits||[], cn=($('rName').value||'').trim();
-  var mine=list.filter(function(d){return cn&&d.customer===cn;}), rest=list.filter(function(d){return !(cn&&d.customer===cn);});
-  function opt(d){ return '<option value="'+esc(d.no)+'">'+esc(d.no)+' · '+esc(d.customer||'')+' · '+f(d.total)+(d.usedIn?' · หักแล้วใน '+esc(d.usedIn):'')+'</option>'; }
-  $('rDepPick').innerHTML='<option value="">— ไม่หัก / พิมพ์เอง —</option>'+
-    (mine.length?'<optgroup label="ของลูกค้าคนนี้">'+mine.map(opt).join('')+'</optgroup>':'')+
-    (rest.length?'<optgroup label="ทั้งหมด">'+rest.map(opt).join('')+'</optgroup>':'');
-  var cur=$('rDepRef').value.trim().split(/\s+/)[0];
-  if(cur&&list.some(function(d){return d.no===cur;})) $('rDepPick').value=cur;
-}
-function pickDeposit(){
-  var no=$('rDepPick').value;
-  if(!no){ $('rDep').value=0; $('rDepRef').value=''; rPrev(); return; }
-  var d=(RCP.deposits||[]).filter(function(x){return x.no===no;})[0]; if(!d) return;
-  if(d.usedIn&&!confirm('ใบมัดจำ '+no+' ถูกหักในใบเสร็จ '+d.usedIn+' ไปแล้ว\nยังต้องการหักซ้ำในใบนี้หรือไม่?')){ $('rDepPick').value=''; return; }
-  $('rDep').value=d.total; $('rDepRef').value=d.no+'   '+d.dateTh; rPrev();
-  if(d.total>RCP.order.total) toast('ยอดมัดจำ '+f(d.total)+' มากกว่ายอดบิลนี้ '+f(RCP.order.total)+' — ตรวจสอบหรือแก้ยอดหักเองได้','warn');
-}
-
-
-/* ══════════ แนบสำเนาบัตรประชาชน (ใบเสนอราคา/มัดจำ = 'q', ใบเสร็จ = 'r') ══════════
-   รูปอยู่ในหน่วยความจำของหน้านี้เท่านั้น ไม่เก็บลงเครื่อง ไม่ส่งเข้าชีต
-   ภาพที่ประกอบเสร็จ (ข้อความกำกับ + สำเนาถูกต้อง + ลายเซ็น + ชื่อ + วันที่) จะถูกใส่เป็นหน้าสุดท้ายของเอกสาร */
-var IDC={q:null,r:null}, _docFontReady=null;
-function idSignerName(k){ return ((k==='r'?$('rRecv'):$('qSigner')).value||'').trim(); }
-function idDocLabel(k){ return k==='r'?'ใบเสร็จรับเงิน':(QDNAME[QD.type]||'เอกสาร'); }
-function idDocNo(k){ return ((k==='r'?$('rNo'):$('qNo')).value||'').trim(); }
-function idDocDate(k){ return (k==='r'?$('rDate'):$('qDate')).value||iso(); }
-function idReset(k){
-  IDC[k]=null;
-  if(!$(k+'IdCard')) return;
-  $(k+'IdEmpty').style.display='block'; $(k+'IdBody').style.display='none';
-  $(k+'IdPrev').removeAttribute('src'); $(k+'IdFile').value='';
-  $(k+'IdPurpose').value=''; $(k+'IdName').value=''; $(k+'IdDate').value=''; $(k+'IdCert').checked=true;
-}
-/* ใช้ฟอนต์เดียวกับเอกสารวาดตัวอักษรลงภาพ */
-function ensureDocFont(){
-  if(_docFontReady) return _docFontReady;
-  if(!window.FontFace||!document.fonts){ _docFontReady=Promise.resolve(); return _docFontReady; }
-  var re=/font-weight:(\d+);[^}]*?src:url\((data:[^)]+)\)[^}]*?unicode-range:([^}]+)\}/g, m, all=[];
-  while((m=re.exec(DOCFONT_CSS))){
-    try{ var ff=new FontFace('DocFontID','url('+m[2]+')',{weight:m[1],unicodeRange:m[3]}); document.fonts.add(ff); all.push(ff.load()); }catch(e){}
-  }
-  _docFontReady=Promise.all(all).catch(function(){});
-  return _docFontReady;
-}
-function idPicked(input,k){
-  var file=input.files&&input.files[0]; if(!file) return;
-  if(!/^image\//.test(file.type)) return toast('เลือกไฟล์รูปภาพ','err');
-  if(file.size>20*1024*1024) return toast('รูปใหญ่เกิน 20MB','err');
-  var rd=new FileReader();
-  rd.onload=function(){
-    var im=new Image();
-    im.onload=function(){
-      var prev=IDC[k];
-      IDC[k]={img:im,rot:0,out:'',busy:false};
-      $(k+'IdEmpty').style.display='none'; $(k+'IdBody').style.display='block';
-      if(!prev||!$(k+'IdPurpose').value.trim()) $(k+'IdPurpose').value='ใช้ประกอบ'+idDocLabel(k)+(idDocNo(k)?' เลขที่ '+idDocNo(k):'')+' เท่านั้น';
-      if(!$(k+'IdDate').value) $(k+'IdDate').value=idDocDate(k);
-      idSet(k);
-    };
-    im.onerror=function(){ toast('เปิดรูปนี้ไม่ได้','err'); };
-    im.src=rd.result;
-  };
-  rd.readAsDataURL(file);
-  input.value='';
-}
-function idRotate(k){ if(!IDC[k]) return; IDC[k].rot=(IDC[k].rot+90)%360; idSet(k); }
-function idClear(k){ idReset(k); }
-function idSet(k){
-  var st=IDC[k]; if(!st) return;
-  var cert=$(k+'IdCert').checked;
-  $(k+'IdCertBox').style.display=cert?'block':'none';
-  $(k+'IdSignHint').textContent=cert
-    ? (SIGN[k]?'ใช้ลายเซ็นที่เลือกไว้ในช่อง "ลายมือชื่อ" ของเอกสารนี้':'ยังไม่ได้เลือกรูปลายเซ็นในช่อง "ลายมือชื่อ" · บนภาพจะเว้นเส้นไว้ให้เซ็นมือ')+
-      ' · ช่องชื่อว่างไว้ = ใช้ชื่อ '+(idSignerName(k)||'ผู้ลงนาม')
-    : '';
-  st.busy=true; clearTimeout(st.timer);
-  st.timer=setTimeout(function(){ idCompose(k); },160);   /* รอพิมพ์เสร็จค่อยวาดใหม่ */
-}
-/* วาดภาพสำเนาบัตร + ข้อความกำกับ + การรับรองสำเนา */
-function idCompose(k){
-  var st=IDC[k]; if(!st) return Promise.resolve('');
-  st.busy=true; var token={}; st.token=token;
-  return ensureDocFont().then(function(){
-    return new Promise(function(done){
-      if(!SIGN[k]) return done(null);
-      var s=new Image(); s.onload=function(){done(s);}; s.onerror=function(){done(null);}; s.src=SIGN[k];
-    });
-  }).then(function(sig){
-    if(IDC[k]!==st||st.token!==token) return '';
-    var im=st.img, rot=st.rot, sw=im.naturalWidth, sh=im.naturalHeight;
-    var rw=(rot%180)?sh:sw, rh=(rot%180)?sw:sh;
-    var W=Math.min(1400,rw), sc=W/rw, H=Math.round(rh*sc);
-    var c=document.createElement('canvas'); c.width=W; c.height=H;
-    var g=c.getContext('2d');
-    g.fillStyle='#fff'; g.fillRect(0,0,W,H);
-    g.save(); g.translate(W/2,H/2); g.rotate(rot*Math.PI/180);
-    g.drawImage(im,-sw*sc/2,-sh*sc/2,sw*sc,sh*sc); g.restore();
-    var F="'DocFontID','Noto Sans Thai Looped',Tahoma,sans-serif", ink='#2563EB', U=Math.min(W,H*1.58);
-    function txt(t,x,y,size,bold,align){   /* หมึกน้ำเงินล้วน ไม่มีขอบขาว */
-      g.font=(bold?'700 ':'400 ')+Math.round(size)+'px '+F; g.textAlign=align||'center'; g.textBaseline='middle';
-      g.fillStyle=ink; g.fillText(t,x,y);
-    }
-    function tw(t,size,bold){ g.font=(bold?'700 ':'400 ')+Math.round(size)+'px '+F; return g.measureText(t).width; }
-    /* แบ่งข้อความไทยเป็น 2 บรรทัด: ตัดที่ช่องว่างใกล้กลางที่สุด ถ้าไม่มีช่องว่าง ตัดที่ตัวอักษรที่ไม่ใช่สระ/วรรณยุกต์ลอย และไม่ตามหลังสระหน้า */
-    function split2(t){
-      var mid=t.length/2, best=-1, bd=1e9, i;
-      for(i=1;i<t.length;i++) if(t[i]===' '&&Math.abs(i-mid)<bd){ bd=Math.abs(i-mid); best=i; }
-      if(best>0&&bd<t.length*0.3) return [t.slice(0,best).trim(),t.slice(best+1).trim()];
-      var mark=/[ัำ-ฺๅ็-๎]/, lead=/[เ-ไ]/;
-      best=-1; bd=1e9;
-      for(i=1;i<t.length;i++){
-        if(mark.test(t[i])||lead.test(t[i-1])) continue;
-        if(Math.abs(i-mid)<bd){ bd=Math.abs(i-mid); best=i; }
-      }
-      return best>0?[t.slice(0,best),t.slice(best)]:[t];
-    }
-    /* ข้อความกำกับ: เขียนเฉียงพาดกลางบัตร มีเส้นขนานบน-ล่าง · ยาวเกินจะแบ่ง 2 บรรทัด */
-    var pur=$(k+'IdPurpose').value.trim();
-    if(pur){
-      var maxW=W*0.86, fs=U/19, lines=[pur];
-      if(pur.indexOf('|')>=0){ lines=pur.split('|').map(function(x){return x.trim();}).filter(Boolean).slice(0,2); fs=U/22; }   /* พิมพ์ | เพื่อกำหนดจุดขึ้นบรรทัดใหม่เอง */
-      else if(tw(pur,fs,true)>maxW){
-        if(tw(pur,fs*0.8,true)<=maxW) fs*=0.8;
-        else lines=split2(pur);
-      }
-      var widest=function(){ return Math.max.apply(null,lines.map(function(l){return tw(l,fs,true);})); };
-      while(widest()>maxW&&fs>12) fs*=0.94;
-      var lw=widest(), lh=fs*1.25, half=(lines.length-1)*lh/2;
-      g.save(); g.translate(W/2,H*0.47); g.rotate(-0.17);
-      g.strokeStyle=ink; g.globalAlpha=.9; g.lineWidth=Math.max(2,fs*0.08);
-      [-1,1].forEach(function(d){ var yy=d*(half+fs*0.85); g.beginPath(); g.moveTo(-lw/2-fs*0.4,yy); g.lineTo(lw/2+fs*0.4,yy); g.stroke(); });
-      g.globalAlpha=1;
-      lines.forEach(function(l,i){ txt(l,0,-half+i*lh,fs,true); });
-      g.restore();
-    }
-    /* สำเนาถูกต้อง + ลายเซ็น + (ชื่อ) + วันที่ · ขนาดเล็กลง วางซ้ายของรูปถ่ายในบัตร (รูปถ่ายอยู่ราว 72–98% ของความกว้าง) */
-    if($(k+'IdCert').checked){
-      var name=$(k+'IdName').value.trim()||idSignerName(k), dt=$(k+'IdDate').value||idDocDate(k);
-      var bs=U/33, sH=bs*2.3, dTxt=thDate(dt);
-      var sW=0, hh=0;
-      if(sig){ sW=Math.min(W*0.26,sig.naturalWidth*sH/sig.naturalHeight); hh=sig.naturalHeight*sW/sig.naturalWidth; }
-      var hw=Math.max(tw('สำเนาถูกต้อง',bs*1.2,true), sig?sW:W*0.22, name?tw('('+name+')',bs,false):0, tw(dTxt,bs,false))/2;
-      var cx=Math.min(W*0.53, W*0.70-hw);
-      var total=bs*1.2+sH+(name?bs*1.25:0)+bs*1.25;
-      var y=H-bs*1.1-total+bs*0.6;
-      txt('สำเนาถูกต้อง',cx,y,bs*1.2,true);
-      var sy=y+bs*0.75;
-      if(sig) g.drawImage(sig,cx-sW/2,sy+(sH-hh)/2,sW,hh);
-      else { g.strokeStyle=ink; g.lineWidth=2; g.setLineDash([4,4]); g.beginPath(); g.moveTo(cx-W*0.11,sy+sH*0.8); g.lineTo(cx+W*0.11,sy+sH*0.8); g.stroke(); g.setLineDash([]); }
-      y=sy+sH+bs*0.55;
-      if(name){ txt('('+name+')',cx,y,bs,false); y+=bs*1.25; }
-      txt(dTxt,cx,y,bs,false);
-    }
-    st.out=c.toDataURL('image/jpeg',0.86); st.busy=false;
-    $(k+'IdPrev').src=st.out;
-    return st.out;
-  }).catch(function(e){ st.busy=false; toast('สร้างภาพสำเนาบัตรไม่สำเร็จ: '+e.message,'err'); return ''; });
-}
-/* หน้าแนบท้ายเอกสาร */
-function idPageHTML(k,title,no){
-  var st=IDC[k]; if(!st||!st.out) return '';
-  return '<div class="sheet" style="min-height:auto">'+
-    '<div style="text-align:center;font-size:15px;font-weight:bold">สำเนาบัตรประจำตัวประชาชน</div>'+
-    '<div style="text-align:center;font-size:10.5px;margin-top:2px">แนบ'+esc(title)+(no?' เลขที่ '+esc(no):'')+'</div>'+
-    /* กว้าง 86 มม. สูง 54.25 มม. (สัดส่วนเท่าบัตรจริง · ภาพไม่ถูกยืด ถ้าสัดส่วนไม่ตรงจะย่อให้อยู่ในกรอบนี้) */
-    '<img src="'+st.out+'" alt="สำเนาบัตรประชาชน" style="display:block;width:86mm;height:54.25mm;object-fit:contain;margin:14mm auto 6mm">'+
-  '</div>';
-}
-/* กดสร้างเอกสารตอนภาพยังประกอบไม่เสร็จ */
-function idNotReady(k){ var st=IDC[k]; return !!(st&&st.busy); }
-
 /* ══════════ รายการที่บันทึก · แก้ไข · ลบ ══════════ */
 var DOCKIND='buyParchment', EDIT=null;
 var KINDLABEL={buyParchment:'1 ซื้อกะลา',buyGreen:'1B ซื้อสารเขียว',mill:'2 ผลิตสารเขียว',roast:'3 ผลิตเมล็ดคั่ว',
@@ -2716,7 +1410,7 @@ var KINDLABEL={buyParchment:'1 ซื้อกะลา',buyGreen:'1B ซื้�
 var KINDFORM={buyParchment:'f1',buyGreen:'fg',mill:'f2',roast:'f3',buyMaterial:'f4',sell:'f5',issue:'other'};
 
 function openDocs(kind){ DOCKIND=kind||DOCKIND; go('docs'); loadDocs(); }
-function backFromDocs(){ go(EDIT?KINDFORM[EDIT.kind]:(CURTAB==='doc'?'doc':'rec')); }
+function backFromDocs(){ go(EDIT?KINDFORM[EDIT.kind]:'rec'); }
 
 function loadDocs(){
   $('docTitle').textContent='รายการ '+KINDLABEL[DOCKIND];
@@ -2730,17 +1424,16 @@ function loadDocs(){
       return '<div class="doc'+(d.cancelled?' off':'')+'">'+(dp?itemArt(dp,32,true):badge(KINDIC[DOCKIND]||'bean',KINDCOL[DOCKIND]||'s6',32))+
         '<div class="dx"><b>'+esc(d.title)+(d.cancelled?' <span class="pill b">ยกเลิกแล้ว</span>':'')+'</b>'+
         '<small>'+d.date+' · '+esc(d.doc)+(d.sub?' · '+esc(d.sub):'')+
-        (d.receiptNo?' · <span style="color:var(--s5d)">ใบเสร็จ '+esc(d.receiptNo)+(d.receiptCount>1?' ('+d.receiptCount+' งวด)':'')+'</span>':'')+
-        (d.receiptNo&&d.owe>0.004?' · <span style="color:var(--warn);font-weight:600">ค้างชำระ '+f(d.owe)+'</span>':'')+
-        (DOCKIND==='sell'?' · '+payLabel(d.proofUrl):'')+'</small></div>'+
+        (d.receiptNo?' · <span style="color:var(--s5d)">ใบเสร็จ '+esc(d.receiptNo)+'</span>':'')+
+        (DOCKIND==='sell'&&!d.proofUrl?' · <span style="color:var(--warn)">ยังไม่แนบหลักฐาน</span>':'')+'</small></div>'+
         '<div class="da">'+f(d.amt)+'</div>'+
         (d.cancelled?'':'<div class="ops">'+
           (DOCKIND==='sell'?
-            '<button class="op'+(isXferPending(d.proofUrl)?' c-yellow blink':(d.proofUrl?' c-pink':''))+'" title="'+(isXferPending(d.proofUrl)?'แนบหลักฐานการโอนที่ค้างไว้':(d.proofUrl?(isCash(d.proofUrl)?'รับเงินสด · กดเพื่อเปลี่ยน':'ดู/เปลี่ยนหลักฐานการรับเงิน'):'บันทึกการรับเงิน (เงินสด / เงินโอน)'))+'" onclick="proofMenu(\''+esc(d.doc)+'\',\''+esc(d.proofUrl||'')+'\')">'+(isCash(d.proofUrl)?ic('coin'):(isProofFile(d.proofUrl)?ic('photo'):ic('clip')))+'</button>'+
-            (d.receiptUrl?'<button class="op c-brown" title="เปิดไฟล์ใบเสร็จ" onclick="window.open(\''+esc(d.receiptUrl)+'\',\'_blank\')">'+ic('file')+'</button>':'')+
-            '<button class="op '+(d.receiptNo&&!(d.owe>0.004)?'c-orange':'c-green blink')+'" title="'+(!d.receiptNo?'ออกใบเสร็จ':(d.owe>0.004?'ออกใบเสร็จงวดถัดไป':'แก้ไขใบเสร็จ '+esc(d.receiptNo)))+'" onclick="openReceipt(\''+esc(d.doc)+'\')">'+ic('receipt')+'</button>'
+            '<button class="op'+(d.proofUrl?' on':'')+'" title="'+(d.proofUrl?'ดู/เปลี่ยนหลักฐานการรับเงิน':'แนบหลักฐานการรับเงิน')+'" onclick="proofMenu(\''+esc(d.doc)+'\',\''+esc(d.proofUrl||'')+'\')">'+(d.proofUrl?ic('photo'):ic('clip'))+'</button>'+
+            (d.receiptUrl?'<button class="op" title="เปิดไฟล์ใบเสร็จ" onclick="window.open(\''+esc(d.receiptUrl)+'\',\'_blank\')">'+ic('file')+'</button>':'')+
+            (d.proofUrl?'<button class="op" title="'+(d.receiptNo?'แก้ไขใบเสร็จ '+esc(d.receiptNo):'ออกใบเสร็จ')+'" onclick="openReceipt(\''+esc(d.doc)+'\')">'+ic('receipt')+'</button>':'')
           :'')+
-          '<button class="op c-orange" title="แก้ไข" onclick="startEdit(\''+esc(d.doc)+'\')">'+ic('edit')+'</button>'+
+          '<button class="op" title="แก้ไข" onclick="startEdit(\''+esc(d.doc)+'\')">'+ic('edit')+'</button>'+
           '<button class="op del" title="ลบ" onclick="askDelete(\''+esc(d.doc)+'\',\''+esc(d.title)+'\')">'+ic('trash')+'</button>'+
         '</div>')+'</div>';
     }).join(''):'<div class="empty">ยังไม่มีรายการ</div>';
@@ -2826,11 +1519,11 @@ function fillForm(kind,d){
     renderBoxes();
     CART=(d.lines||[]).map(function(l){
       var p=null;
-      if(l.kind==='ซอง'||l.roast){ T('เมล็ดคั่ว').forEach(function(b){ if((b.roast||b.name)===l.roast) p=b; }); }
+      if(l.kind==='ซอง'){ T('เมล็ดคั่ว').forEach(function(b){ if((b.roast||b.name)===l.roast) p=b; }); }
       else p=T('สารเขียว')[0];
       if(!p) p=T('เมล็ดคั่ว')[0];
       return {code:p.code,kind:l.kind,size:l.size,
-              name:p.name+(l.kind==='ซอง'?' '+l.size+'g':(l.roast?' (kg)':'')),
+              name:p.name+(l.kind==='ซอง'?' '+l.size+'g':''),
               unit:l.kind==='ซอง'?'ซอง':'kg',qty:l.qty,price:l.price,cost:l.cost};
     });
     renderCart(); p5();
@@ -3069,15 +1762,14 @@ function save4(){
 /* ── 5 ── */
 function kindTab(k){
   KIND=k;
-  $('kBag').style.display=(k==='ซอง'||k==='kgR')?'block':'none';
-  $('kSize').style.display=k==='ซอง'?'block':'none';
+  $('kBag').style.display=k==='ซอง'?'block':'none';
   $('kKg').style.display=k==='kg'?'block':'none';
   document.querySelectorAll('[data-k]').forEach(function(b){b.classList.toggle('on',b.dataset.k===k);});
   fill5();
 }
 function fill5(){
   fillSel();
-  var p= KIND!=='kg' ? P($('a5Roast').value) : P($('a5Green').value);
+  var p= KIND==='ซอง' ? P($('a5Roast').value) : P($('a5Green').value);
   if(!p) return;
   if(KIND==='ซอง'){
     var kg=SIZE/1000;
@@ -3094,7 +1786,7 @@ function fill5(){
 }
 function addLine(){
   var q=+$('a5Qty').value||0, price=+$('a5Price').value||0;
-  var p= KIND!=='kg' ? P($('a5Roast').value) : P($('a5Green').value);
+  var p= KIND==='ซอง' ? P($('a5Roast').value) : P($('a5Green').value);
   if(!p||q<=0) return toast('เลือกสินค้าและจำนวน','err');
   var unitCost;
   if(KIND==='ซอง'){
@@ -3103,7 +1795,7 @@ function addLine(){
     var po=spec&&spec.pouchCode?P(spec.pouchCode):null, sk=spec&&spec.stickerCode?P(spec.stickerCode):null;
     unitCost=p.avgCost*kg+(po?po.avgCost*spec.pouchQty:0)+(sk?sk.avgCost*spec.stickerQty:0);
   } else unitCost=p.avgCost;
-  CART.push({code:p.code,kind:KIND==='kgR'?'kg':KIND,size:KIND==='ซอง'?SIZE:0,name:p.name+(KIND==='ซอง'?' '+SIZE+'g':(KIND==='kgR'?' (kg)':'')),
+  CART.push({code:p.code,kind:KIND,size:KIND==='ซอง'?SIZE:0,name:p.name+(KIND==='ซอง'?' '+SIZE+'g':''),
     unit:KIND==='ซอง'?'ซอง':'kg',qty:q,price:price,cost:unitCost});
   $('a5Qty').value=''; $('a5Price').value=''; renderCart(); p5();
 }
@@ -3352,7 +2044,7 @@ function drawTrend(tr,mode){
     return '<circle cx="'+(L+i*bw+bw/2).toFixed(1)+'" cy="'+y(p.profit).toFixed(1)+'" r="2.4" fill="'+CH.line+'"/>';
   }).join(''):'';
 
-  var unit={day:'14 วันล่าสุด',month:'รายวันในเดือนนี้',year:'รายเดือน พ.ย. – ต.ค.'}[mode]||'';
+  var unit={day:'14 วันล่าสุด',month:'รายวันในเดือนนี้',year:'รายเดือน'}[mode]||'';
   var tot=tr.reduce(function(a,b){return a+b.revenue;},0);
   var pf=tr.reduce(function(a,b){return a+b.profit;},0);
   el.innerHTML=svg_('0 0 '+W+' '+H, g+bars+line+dots+lbl)+
@@ -3487,38 +2179,18 @@ function drawCharts(r){
 function setMode(m){
   MODE=m;
   document.querySelectorAll('[data-m]').forEach(function(b){b.classList.toggle('on',b.dataset.m===m);});
-  var i=$('sumKey'), y=m==='year';
-  i.hidden=y; $('sumCrop').hidden=!y; $('sumCropNote').hidden=!y;
+  var i=$('sumKey');
   if(m==='day'){i.type='date';i.value=iso();}
   else if(m==='month'){i.type='month';i.value=iso().slice(0,7);}
-  else fillCrop();
+  else {i.type='number';i.value=iso().slice(0,4);}
   loadSum();
 }
-/* ── ปีการผลิตกาแฟ: รอบ 1 พ.ย. – 31 ต.ค. ──
-   รหัสปี = ปี ค.ศ. ของเดือน ต.ค. ที่ปิดรอบ เช่น 2026 = กาแฟปี 69 (พ.ย. 68 – ต.ค. 69) */
-var CROP_START=11;
-function cropYear(d){ d=d||iso(); var y=+d.slice(0,4), m=+d.slice(5,7); return m>=CROP_START?y+1:y; }
-function cropLabel(y){
-  var two=function(v){return ('0'+(v%100)).slice(-2);};
-  return 'กาแฟปี '+two(y+543)+' (พ.ย. '+two(y+542)+' – ต.ค. '+two(y+543)+')';
-}
-function fillCrop(){
-  var sel=$('sumCrop'), cur=cropYear(), keep=sel.value, h='';
-  for(var y=cur;y>=cur-5;y--) h+='<option value="'+y+'">'+cropLabel(y)+(y===cur?' · ปีนี้':'')+'</option>';
-  sel.innerHTML=h; sel.value=keep&&sel.querySelector('option[value="'+keep+'"]')?keep:String(cur);
-}
 function loadSum(){
-  var k=MODE==='year'?($('sumCrop').value||cropYear()):($('sumKey').value||iso().slice(0,MODE==='day'?10:7));
+  var k=$('sumKey').value||iso().slice(0,MODE==='day'?10:(MODE==='month'?7:4));
   $('sumMain').innerHTML='<div class="empty">กำลังโหลด…</div>';
   api('summary',{mode:MODE,key:String(k)}).then(function(r){
-    var s=r.summary, lab={day:'วันที่ ',month:'เดือน ',year:''}[MODE];
-    var title=(MODE==='year'?cropLabel(+r.key):r.key);
-    var col=function(v){return '<b style="color:'+(v>=0?'var(--ok)':'var(--bad)')+'">'+f(v)+'</b>';};
-    var sub=function(t){return '<div class="hint" style="margin:-4px 0 8px">'+t+'</div>';};
-
-    /* ① กำไร–ขาดทุน: นับต้นทุนเฉพาะของที่ใช้กับออร์เดอร์ในช่วงนี้ */
-    var h='<h3>① กำไร–ขาดทุน · '+lab+title+'</h3>'+
-      sub('นับต้นทุนเฉพาะของที่ใช้กับออร์เดอร์ในช่วงนี้')+
+    var s=r.summary, lab={day:'วันที่',month:'เดือน',year:'ปี'}[MODE];
+    var h='<h3>สรุป'+lab+' '+r.key+'</h3>'+
       pr('มูลค่าสินค้า',f(s.goods))+pr('ค่าส่งที่เก็บลูกค้า',f(s.shipCharged))+
       pr('รายได้รวม',f(s.revenue),'hi')+
       pr('ต้นทุนเมล็ด',f(s.beanCost))+pr('ซอง + สติ๊กเกอร์',f(s.pouchCost))+
@@ -3526,44 +2198,19 @@ function loadSum(){
       pr('ต้นทุนรวม',f(s.cogs))+
       pr('<b style="font-weight:600">กำไรขั้นต้น</b>','<b style="color:'+(s.profit>=0?'var(--ok)':'var(--bad)')+'">'+f(s.profit)+' ('+f(s.margin)+'%)</b>','hi');
     if(s.fixed>0) h+=pr('ค่าใช้จ่ายคงที่',f(s.fixed))+
-      pr('<b style="font-weight:600">กำไรสุทธิ</b>',col(s.netProfit));
+      pr('<b style="font-weight:600">กำไรสุทธิ</b>','<b style="color:'+(s.netProfit>=0?'var(--ok)':'var(--bad)')+'">'+f(s.netProfit)+'</b>');
     h+=pr('ส่วนต่างค่าส่ง','<span style="color:'+(s.shipGap<0?'var(--bad)':'var(--ok)')+'">'+(s.shipGap>=0?'+':'')+f(s.shipGap)+'</span>')+
-      pr('ออร์เดอร์ / เฉลี่ยต่อบิล',s.orders+' / '+f(s.avgOrder));
-    $('sumMain').innerHTML=h;
-
-    /* ② เงินที่จ่ายซื้อของเข้า: ไม่หักในกำไร */
-    var cash=s.buyParchment+s.buyGreen+s.buyMaterial+s.millFee+s.roastFee;
-    var c2='<h3>② เงินจ่ายซื้อของเข้าและค่าแปรรูป</h3>'+
-      sub('ไม่หักในกำไร · ของที่ยังไม่ได้ใช้จะอยู่ในสต๊อกและยกไปช่วงถัดไป')+
-      pr('ซื้อกะลา',(s.buyParchmentKg?f4(s.buyParchmentKg)+' kg · ':'')+f(s.buyParchment))+
-      pr('ซื้อสารเขียว',(s.buyGreenKg?f4(s.buyGreenKg)+' kg · ':'')+f(s.buyGreen))+
-      (s.buyGreen>0?pr('สารเขียว/kg ซื้อ vs สีเอง',f(s.buyGreenPerKg)+' / '+(s.millCostPerKg>0?f(s.millCostPerKg):'—')):'')+
-      pr('ซื้อวัสดุอุปกรณ์',f(s.buyMaterial))+
+      pr('ออร์เดอร์ / เฉลี่ยต่อบิล',s.orders+' / '+f(s.avgOrder))+
+      pr('ซื้อกะลา',f4(s.buyParchmentKg)+' kg · '+f(s.buyParchment))+
+      (s.buyGreen>0?pr('ซื้อสารเขียว',f4(s.buyGreenKg)+' kg · '+f(s.buyGreen))+
+        pr('สารเขียว/kg ซื้อ vs สีเอง',f(s.buyGreenPerKg)+' / '+(s.millCostPerKg>0?f(s.millCostPerKg):'—')):'')+
+      pr('ซื้อวัสดุ',f(s.buyMaterial))+
       pr('ค่าสี + ค่าส่งสารเขียว',f(s.millFee))+
       pr('ค่าแรง + ค่าเช่าเครื่องคั่ว',f(s.roastFee))+
-      pr('<span style="font-weight:600">รวมเงินที่จ่าย</span>','<b>'+f(cash)+'</b>','hi');
-    if(s.millIn>0) c2+=pr('สี '+f4(s.millIn)+' → '+f4(s.millOut)+' kg','หาย '+f4(s.millLost)+' · '+f(s.millYield)+'%','hi');
-    if(s.roastIn>0) c2+=pr('คั่ว '+f4(s.roastIn)+' → '+f4(s.roastOut)+' kg','หาย '+f4(s.roastLost)+' · '+f(s.roastYield)+'%',s.millIn>0?'':'hi');
-    $('sumCash').innerHTML=c2; $('sumCash').hidden=false;
-
-    /* ③ สต๊อกยกมา → ยกไป */
-    var k=r.stock, el3=$('sumStock');
-    if(k&&!k.future){
-      var sg=function(v){return (v>=0?'+':'−')+' '+f(Math.abs(v));};
-      var c3='<h3>③ มูลค่าสต๊อก ยกมา → '+(k.current?'คงเหลือตอนนี้':'ยกไป')+'</h3>'+
-        sub('กะลา สารเขียว เมล็ดคั่ว และวัสดุ ตามต้นทุน')+
-        pr('ยกมา ณ '+thDate(k.start),f(Math.abs(k.open)<1?0:k.open))+
-        pr('ซื้อเข้า',sg(k.buy))+
-        (Math.abs(k.opening)>=0.01?pr('ยอดยกมาตั้งต้น (สินค้าใหม่)',sg(k.opening)):'')+
-        pr('ค่าสี · ค่าคั่ว (เพิ่มมูลค่าให้ของ)',sg(k.fees))+
-        pr('ใช้ไปกับออร์เดอร์',sg(-k.used))+
-        pr('ตัดจ่าย / ของเสีย','<span class="neg">'+sg(-k.loss)+'</span>')+
-        (Math.abs(k.adjust)>=0.01?pr('ปรับยอดตรวจนับ',sg(k.adjust)):'')+
-        pr('<span style="font-weight:600">'+(k.current?'คงเหลือตอนนี้':'ยกไป ณ '+thDate(k.end))+'</span>','<b>'+f(k.close)+'</b>','hi')+
-        '<div class="hint">ระบบคิดต้นทุนเฉลี่ยแบบปัดทศนิยม ยอดย้อนหลังจึงอาจคลาดได้ไม่กี่บาท</div>';
-      el3.innerHTML=c3; el3.hidden=false;
-    } else { el3.hidden=true; }
-
+      pr('มูลค่าตัดจ่าย/ของเสีย','<span class="neg">'+f(s.lossValue)+'</span>');
+    if(s.millIn>0) h+=pr('สี '+f4(s.millIn)+' → '+f4(s.millOut)+' kg','หาย '+f4(s.millLost)+' · '+f(s.millYield)+'%','hi');
+    if(s.roastIn>0) h+=pr('คั่ว '+f4(s.roastIn)+' → '+f4(s.roastOut)+' kg','หาย '+f4(s.roastLost)+' · '+f(s.roastYield)+'%');
+    $('sumMain').innerHTML=h;
 
     $('sumRows').innerHTML=r.rows.length?
       '<table><tr><th>รายการ</th><th style="text-align:right">จำนวน</th><th style="text-align:right">ขาย</th><th style="text-align:right">กำไร</th><th style="text-align:right">%</th></tr>'+
@@ -3579,7 +2226,7 @@ function loadSum(){
 
     renderPerBag(r.perBag);
     drawCharts(r);
-  }).catch(function(e){$('sumMain').innerHTML='<div class="empty">'+esc(e.message)+'</div>';$('sumCash').hidden=true;$('sumStock').hidden=true;});
+  }).catch(function(e){$('sumMain').innerHTML='<div class="empty">'+esc(e.message)+'</div>';});
 }
 function renderPerBag(pb){
   if(!pb||!pb.rows.length){$('perBag').innerHTML='<div class="empty">ยังไม่มีข้อมูลต้นทุน</div>';return;}
@@ -3768,7 +2415,7 @@ window.addEventListener('online',online);window.addEventListener('offline',onlin
   /* ทางลัดจากไอคอนแอป เช่น ?go=f5 ให้เปิดหน้านั้นเลย */
   var qs=(location.search||'').match(/[?&]go=([a-z0-9]+)/i);
   var want=qs?qs[1]:'';
-  var okScreens={home:1,rec:1,doc:1,stock:1,sum:1,f1:1,fg:1,f2:1,f3:1,f4:1,f5:1,other:1,set:1};
+  var okScreens={home:1,rec:1,stock:1,sum:1,f1:1,fg:1,f2:1,f3:1,f4:1,f5:1,other:1,set:1};
   if(CFG.url){ refresh(); if(want&&okScreens[want]) go(want); }
   else go('set');
   if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
