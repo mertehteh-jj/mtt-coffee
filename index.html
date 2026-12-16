@@ -239,6 +239,7 @@ td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
 @keyframes opblink{0%,100%{box-shadow:0 0 0 0 rgba(63,138,79,.55);background:#EEF7F0}50%{box-shadow:0 0 0 6px rgba(63,138,79,0);background:#C9E8D1}}
 .doc .op.on{color:var(--ok);border-color:#CFDCC4}
 .doc.off{opacity:.5}
+.doc.dim{opacity:.72}
 .doc.off .dx b{text-decoration:line-through}
 .editbar{background:var(--s6);color:var(--s6d);border-radius:10px;padding:10px 12px;font-size:12.5px;
          font-weight:500;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:9px}
@@ -332,6 +333,13 @@ details.more{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
 details.more summary{cursor:pointer;font-size:12.5px;color:var(--ink2);list-style:none}
 details.more summary::before{content:'▸ ';}
 details.more[open] summary::before{content:'▾ ';}
+.chkline{display:flex;align-items:flex-start;gap:8px;font-size:13.5px;margin:10px 0 2px;cursor:pointer;line-height:1.4}
+.chkline input,.nrc input{-webkit-appearance:checkbox;appearance:auto;padding:0;border:0;background:none;box-shadow:none;min-height:0}
+.chkline input{width:18px;height:18px;margin:1px 0 0;flex:0 0 auto;accent-color:var(--acc)}
+.chkline small{display:block;color:var(--muted);font-size:11.5px}
+.nrc{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink2);margin-top:4px;cursor:pointer}
+.nrc input{width:15px;height:15px;margin:0;accent-color:var(--acc)}
+.op[disabled]{opacity:.35;cursor:not-allowed;animation:none}
 .pbar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#F0E9E1;margin:6px 0 10px}
 .pbar i{display:block;height:10px}
 
@@ -658,6 +666,7 @@ details.more[open] summary::before{content:'▾ ';}
         <div><label for="a5Chan">ช่องทาง</label><select id="a5Chan" onchange="chanChange()"></select></div>
       </div>
       <label for="a5Cust">ลูกค้า</label><input id="a5Cust">
+      <label class="chkline"><input type="checkbox" id="a5NoRc"><span>ลูกค้าไม่รับใบเสร็จ<small>ปิดการออกใบเสร็จของบิลนี้ · เปลี่ยนใจภายหลังได้ที่แท็บเอกสาร → ใบเสร็จรับเงิน</small></span></label>
       <div class="prev" id="v5">เพิ่มรายการสินค้าก่อน</div>
       <button class="btn b5" onclick="save5()"><svg class="ic"><use href="#i-togo"/></svg>บันทึกการขาย</button>
       <button class="btn ghost" id="btnRcpLast" style="display:none" onclick="proofMenu(LASTSALE,'')">แนบหลักฐานการรับเงินของบิลที่เพิ่งบันทึก</button>
@@ -914,8 +923,9 @@ details.more[open] summary::before{content:'▾ ';}
   <div class="top"><button class="back" onclick="go('doc')">‹</button><h2 style="flex:1">ออกใบเสร็จ · เลือกบิลขาย</h2></div>
   <div class="wrap">
     <div class="seg" style="margin-bottom:10px" role="group" aria-label="แสดงบิล">
-      <button id="rpkTodo" class="on" onclick="RPKALL=false;renderRcpPick()">ยังไม่ออก / ค้างชำระ</button>
-      <button id="rpkAll" onclick="RPKALL=true;renderRcpPick()">ทั้งหมด</button>
+      <button id="rpkTodo" class="on" onclick="RPKF='todo';renderRcpPick()">ยังไม่ออก / ค้าง</button>
+      <button id="rpkNo" onclick="RPKF='no';renderRcpPick()">ไม่รับใบเสร็จ</button>
+      <button id="rpkAll" onclick="RPKF='all';renderRcpPick()">ทั้งหมด</button>
     </div>
     <input id="rpkSearch" placeholder="ค้นหาชื่อลูกค้าหรือเลขที่ออร์เดอร์" oninput="renderRcpPick()" style="margin-bottom:11px">
     <div class="card"><div id="rpkList"><div class="empty">กำลังโหลด…</div></div></div>
@@ -1105,7 +1115,7 @@ details.more[open] summary::before{content:'▾ ';}
 <div class="toast" id="toast"></div>
 
 <script>
-var APPVER='2026.12.16-สรุปการรับเงิน';   /* แก้เลขนี้ทุกครั้งที่แก้ไฟล์ จะได้รู้ว่าเครื่องโหลดตัวใหม่แล้วหรือยัง */
+var APPVER='2026.12.16-ไม่รับใบเสร็จ';   /* แก้เลขนี้ทุกครั้งที่แก้ไฟล์ จะได้รู้ว่าเครื่องโหลดตัวใหม่แล้วหรือยัง */
 var CFG=JSON.parse(localStorage.getItem('mttCfg')||'{}');
 var DATA=JSON.parse(localStorage.getItem('mttData')||'null');
 var BOX=JSON.parse(localStorage.getItem('mttBox')||'[]');
@@ -1325,7 +1335,7 @@ var BUSYLABEL={
   buyMaterial:['บันทึกซื้อวัสดุ'], sell:['บันทึกการขาย','ตัดสต๊อกสินค้าและวัสดุ คำนวณกำไรของบิล'],
   issue:['บันทึกตัดจ่าย'], count:['บันทึกผลตรวจนับ'], saveProduct:['บันทึกข้อมูลสินค้า'], savePackSpec:['บันทึกสเปกบรรจุ'],
   updateDoc:['บันทึกการแก้ไข','ย้อนรายการเดิมแล้วบันทึกใหม่ อาจใช้เวลาสักครู่'], voidDoc:['ลบรายการ','คืนสต๊อกและทำเครื่องหมายยกเลิก'],
-  uploadProof:['อัปโหลดสลิปขึ้น Google Drive','ขึ้นกับความเร็วเน็ตและขนาดรูป'], markCash:['บันทึกว่ารับเงินสด'], markTransfer:['บันทึกว่าเป็นเงินโอน'], voidReceipt:['ยกเลิกใบเสร็จ'], dataCheck:['ตรวจข้อมูลทุกชีต','อ่านทุกแถวในทุกชีต · อาจใช้เวลา 10–30 วินาที'], dataRepair:['ซ่อมข้อมูลในชีต','แก้ทุกชีตที่พบปัญหา · อย่าเพิ่งปิดแอป'],
+  uploadProof:['อัปโหลดสลิปขึ้น Google Drive','ขึ้นกับความเร็วเน็ตและขนาดรูป'], markCash:['บันทึกว่ารับเงินสด'], markTransfer:['บันทึกว่าเป็นเงินโอน'], setNoReceipt:['บันทึกตัวเลือกใบเสร็จ'], voidReceipt:['ยกเลิกใบเสร็จ'], dataCheck:['ตรวจข้อมูลทุกชีต','อ่านทุกแถวในทุกชีต · อาจใช้เวลา 10–30 วินาที'], dataRepair:['ซ่อมข้อมูลในชีต','แก้ทุกชีตที่พบปัญหา · อย่าเพิ่งปิดแอป'],
   saveReceipt:['บันทึกใบเสร็จ','แปลงเป็น PDF และเก็บลง Google Drive · ปกติ 5–15 วินาที'],
   docSave:['บันทึกเอกสาร','แปลงเป็น PDF และเก็บลง Google Drive · ปกติ 5–15 วินาที'], docVoid:['ยกเลิกเอกสาร'],
   docForm:['เตรียมแบบฟอร์ม','ดึงรายชื่อลูกค้า สินค้า และเลขที่เอกสารถัดไป'], docList:['โหลดรายการเอกสาร'], docGet:['เปิดเอกสาร'],
@@ -1663,6 +1673,10 @@ function openReceipt(docNo,which){
       (d.customers||[]).map(function(x,i){return '<option value="'+i+'">'+esc(x.name)+'</option>';}).join('');
     var sel=(d.customers||[]).findIndex(function(x){return x.name===(c.name||'');});
     if(sel>=0) $('rPick').value=String(sel);
+    if(d.noReceipt&&!(d.receipts||[]).length){
+      toast('บิลนี้เลือก "ลูกค้าไม่รับใบเสร็จ" ไว้ · เอาติ๊กออกที่หน้าออกใบเสร็จก่อน','warn');
+      rcpBack(); return;
+    }
     /* เลือกงวด: ยังค้างชำระ = ออกงวดใหม่ · ครบแล้ว = แก้ใบล่าสุด · ส่งเลขมา = แก้ใบนั้น */
     var left=fillWhich(), L=d.receipts||[];
     var pick=which&&L.some(function(x){return x.receiptNo===which;})?which:(left>0.004||!L.length?'':L[L.length-1].receiptNo);
@@ -1817,7 +1831,7 @@ function onProofPicked(input){
 
 var RCPLIST=[];
 /* ── หน้าเลือกบิลขายเพื่อออกใบเสร็จ ── */
-var RPK=[], RPKALL=false;
+var RPK=[], RPKF='todo';
 function openRcpPick(){
   go('rcppick'); $('rpkList').innerHTML='<div class="empty">กำลังโหลด…</div>';
   api('listDocs',{kind:'sell',limit:80}).then(function(r){
@@ -1825,26 +1839,43 @@ function openRcpPick(){
   }).catch(function(e){ $('rpkList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
 }
 function renderRcpPick(){
-  $('rpkTodo').classList.toggle('on',!RPKALL); $('rpkAll').classList.toggle('on',RPKALL);
+  $('rpkTodo').classList.toggle('on',RPKF==='todo'); $('rpkNo').classList.toggle('on',RPKF==='no'); $('rpkAll').classList.toggle('on',RPKF==='all');
   var q=($('rpkSearch').value||'').toLowerCase();
   var list=RPK.filter(function(d){
-    var todo=!d.receiptNo||d.owe>0.004;
-    if(!RPKALL&&!todo) return false;
+    var todo=!d.noReceipt&&(!d.receiptNo||d.owe>0.004||d.over>0.004);
+    if(RPKF==='todo'&&!todo) return false;
+    if(RPKF==='no'&&!d.noReceipt) return false;
     return !q||((d.title||'')+' '+(d.doc||'')).toLowerCase().indexOf(q)>=0;
   });
   $('rpkList').innerHTML=list.length?list.map(function(d){
-    var todo=!d.receiptNo||d.owe>0.004;
-    var st=!d.receiptNo?'<span style="color:var(--warn);font-weight:600">ยังไม่ออกใบเสร็จ</span>'
+    var todo=!d.noReceipt&&(!d.receiptNo||d.owe>0.004);
+    var st=d.noReceipt?'<span style="color:var(--muted);font-weight:600">ลูกค้าไม่รับใบเสร็จ</span>'
+      :!d.receiptNo?'<span style="color:var(--warn);font-weight:600">ยังไม่ออกใบเสร็จ</span>'
+      :(d.over>0.004?'ใบเสร็จ '+esc(d.receiptNo)+' · <span style="color:var(--bad);font-weight:600">ยอดใบเสร็จเกินบิล '+f(d.over)+' · แก้ไขใบเสร็จ</span>'
       :(d.owe>0.004?'ใบเสร็จ '+esc(d.receiptNo)+(d.receiptCount>1?' ('+d.receiptCount+' งวด)':'')+' · <span style="color:var(--warn);font-weight:600">ค้างชำระ '+f(d.owe)+'</span>'
-      :'<span style="color:var(--s5d)">ออกใบเสร็จครบแล้ว · '+esc(d.receiptNo)+(d.receiptCount>1?' ('+d.receiptCount+' งวด)':'')+'</span>');
-    return '<div class="doc">'+badge('receipt','rc',32)+'<div class="dx"><b>'+esc(d.title)+'</b>'+
-      '<small>'+d.date+' · '+esc(d.doc)+' · '+st+' · '+payLabel(d.proofUrl)+'</small></div>'+
+      :'<span style="color:var(--s5d)">ออกใบเสร็จครบแล้ว · '+esc(d.receiptNo)+(d.receiptCount>1?' ('+d.receiptCount+' งวด)':'')+'</span>'));
+    return '<div class="doc'+(d.noReceipt?' dim':'')+'">'+badge('receipt','rc',32)+'<div class="dx"><b>'+esc(d.title)+'</b>'+
+      '<small>'+d.date+' · '+esc(d.doc)+' · '+st+' · '+payLabel(d.proofUrl)+'</small>'+
+      (!d.receiptNo?'<label class="nrc"><input type="checkbox"'+(d.noReceipt?' checked':'')+' onchange="toggleNoRc(\''+esc(d.doc)+'\',this)"> ไม่ออกใบเสร็จ</label>':'')+
+      '</div>'+
       '<div class="da">'+f(d.amt)+'</div><div class="ops">'+
-      (todo
-        ? '<button class="op c-green blink" title="'+(d.receiptNo?'ออกใบเสร็จงวดถัดไป':'ออกใบเสร็จ')+'" onclick="openReceipt(\''+esc(d.doc)+'\')">'+ic('receipt')+'</button>'
-        : (d.receiptUrl?'<button class="op c-brown" title="ดูใบเสร็จ" onclick="window.open(\''+esc(d.receiptUrl)+'\',\'_blank\')">'+ic('file')+'</button>':''))+
+      (d.noReceipt
+        ? '<button class="op" disabled title="ลูกค้าไม่รับใบเสร็จ · เอาติ๊ก &quot;ไม่ออกใบเสร็จ&quot; ออกเพื่อเปิดใช้">'+ic('receipt')+'</button>'
+        : todo
+          ? '<button class="op c-green blink" title="'+(d.receiptNo?'ออกใบเสร็จงวดถัดไป':'ออกใบเสร็จ')+'" onclick="openReceipt(\''+esc(d.doc)+'\')">'+ic('receipt')+'</button>'
+          : (d.over>0.004?'<button class="op c-orange" title="แก้ไขใบเสร็จ" onclick="openReceipt(\''+esc(d.doc)+'\',\''+esc(d.receiptNo)+'\')">'+ic('edit')+'</button>':'')+
+            (d.receiptUrl?'<button class="op c-brown" title="ดูใบเสร็จ" onclick="window.open(\''+esc(d.receiptUrl)+'\',\'_blank\')">'+ic('file')+'</button>':''))+
       '</div></div>';
-  }).join(''):'<div class="empty">'+(RPKALL?'ยังไม่มีบิลขาย':'ไม่มีบิลที่รอออกใบเสร็จ 🎉'.replace(' 🎉',''))+'</div>';
+  }).join(''):'<div class="empty">'+(RPKF==='all'?'ยังไม่มีบิลขาย':(RPKF==='no'?'ไม่มีบิลที่เลือกไม่ออกใบเสร็จ':'ไม่มีบิลที่รอออกใบเสร็จ'))+'</div>';
+}
+/* ติ๊ก = ไม่ออกใบเสร็จ (ปิดปุ่ม) · เอาติ๊กออก = เปิดปุ่มกลับ */
+function toggleNoRc(doc,el){
+  var on=el.checked;
+  api('setNoReceipt',{docNo:doc,on:on}).then(function(){
+    RPK.forEach(function(d){ if(d.doc===doc) d.noReceipt=on; });
+    toast(on?'บิล '+doc+' · ไม่ออกใบเสร็จ':'บิล '+doc+' · เปิดให้ออกใบเสร็จได้แล้ว');
+    renderRcpPick();
+  }).catch(function(e){ el.checked=!on; toast(e.message,'err'); });
 }
 function rcpBack(){
   if(RCPBACK==='rcppick') openRcpPick();
@@ -2824,6 +2855,8 @@ function loadDocs(){
         '<small>'+d.date+' · '+esc(d.doc)+(d.sub?' · '+esc(d.sub):'')+
         (d.receiptNo?' · <span style="color:var(--s5d)">ใบเสร็จ '+esc(d.receiptNo)+(d.receiptCount>1?' ('+d.receiptCount+' งวด)':'')+'</span>':'')+
         (d.receiptNo&&d.owe>0.004?' · <span style="color:var(--warn);font-weight:600">ค้างชำระ '+f(d.owe)+'</span>':'')+
+        (d.receiptNo&&d.over>0.004?' · <span style="color:var(--bad);font-weight:600">ยอดใบเสร็จเกินบิล '+f(d.over)+'</span>':'')+
+        (DOCKIND==='sell'&&d.noReceipt&&!d.receiptNo?' · <span style="color:var(--muted)">ไม่รับใบเสร็จ</span>':'')+
         (DOCKIND==='sell'?' · '+payLabel(d.proofUrl):'')+'</small></div>'+
         '<div class="da">'+f(d.amt)+'</div>'+
         (d.cancelled?'':'<div class="ops">'+
@@ -2904,7 +2937,7 @@ function fillForm(kind,d){
     $('a4Fr').value=d.freight; $('a4Date').value=d.date; $('a4Sup').value=d.supplier||'';
     p4();
   } else if(kind==='sell'){
-    $('a5Date').value=d.date; $('a5Cust').value=d.customer||'';
+    $('a5Date').value=d.date; $('a5Cust').value=d.customer||''; $('a5NoRc').checked=!!d.noReceipt;
     if(d.channel) $('a5Chan').value=d.channel;
     $('a5ShipIn').value=d.shipCharged; $('a5ShipOut').value=d.shipPaid;
     $('a5Tape').value=0; $('a5Bubble').value=0;
@@ -3347,11 +3380,12 @@ function save5(){
               name:(p&&p.name)||l.name||'', roast:(p&&p.roast)||''};
     }),
     packItems:items,shipCharged:+$('a5ShipIn').value||0,shipPaid:+$('a5ShipOut').value||0,
-    customer:$('a5Cust').value.trim(),channel:$('a5Chan').value,date:$('a5Date').value||iso(),user:CFG.user||''},
+    customer:$('a5Cust').value.trim(),channel:$('a5Chan').value,date:$('a5Date').value||iso(),user:CFG.user||'',
+    noReceipt:$('a5NoRc').checked},
     'บันทึกการขายแล้ว',function(r){
       if(r&&r.docNo){ LASTSALE=r.docNo; $('btnRcpLast').style.display='block'; }
       CART=[];renderCart();$('a5Cust').value='';$('a5ShipIn').value='0';$('a5ShipOut').value='0';
-      $('a5Bubble').value='0';$('a5Tape').value='0';p5();
+      $('a5Bubble').value='0';$('a5Tape').value='0';$('a5NoRc').checked=false;p5();
     });
 }
 
@@ -3643,6 +3677,7 @@ function loadSum(){
         pr('<span style="color:var(--mDay)">●</span> เงินโอน · มีสลิป',(PY.xfer.n-PY.pending.n)+' บิล · '+f(PY.xfer.amt-PY.pending.amt))+
         pr('<span style="color:#C99A1E">●</span> เงินโอน · ยังไม่มีสลิป',PY.pending.n?'<b style="color:var(--warn)">'+PY.pending.n+' บิล · '+f(PY.pending.amt)+'</b>':'0')+
         pr('<span style="color:#A89C90">●</span> ยังไม่บันทึกการรับเงิน',PY.noPay.n?'<b style="color:var(--warn)">'+PY.noPay.n+' บิล · '+f(PY.noPay.amt)+'</b>':'0')+
+        (PY.optOut&&PY.optOut.n?pr('ลูกค้าไม่รับใบเสร็จ',PY.optOut.n+' บิล · '+f(PY.optOut.amt)):'')+
         pr('ยังไม่ออกใบเสร็จ',PY.noReceipt.n?'<b style="color:var(--warn)">'+PY.noReceipt.n+' บิล · '+f(PY.noReceipt.amt)+'</b>':'ออกครบทุกบิล','hi')+
         (PY.owing.n?pr('ค้างชำระ (บิลแบ่งงวด)','<b style="color:var(--warn)">'+PY.owing.n+' บิล · '+f(PY.owing.amt)+'</b>'):'')+
         (PY.noReceipt.n||PY.owing.n?'<button class="btn ghost sm" style="margin-top:10px" onclick="openRcpPick()">'+ic('receipt')+'ไปออกใบเสร็จ</button>':'');
