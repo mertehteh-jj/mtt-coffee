@@ -341,6 +341,11 @@ details.more[open] summary::before{content:'▾ ';}
 .rcseg button{border:0;background:none;font-family:var(--f);font-size:11.5px;padding:4px 11px;color:var(--ink2);cursor:pointer;min-height:26px}
 .rcseg button.on{background:var(--rc);color:var(--rcd);font-weight:600}
 .rcseg button.on.no{background:#EDE6DE;color:var(--ink)}
+.rcseg.saving button{cursor:wait}
+.rcseg.saving button:not(:has(.spin)){opacity:.45}
+.spin{display:inline-block;width:11px;height:11px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;
+      margin-right:5px;vertical-align:-1px;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .nrc{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink2);margin-top:4px;cursor:pointer}
 .nrc input{width:15px;height:15px;margin:0;accent-color:var(--acc)}
 .op[disabled]{opacity:.35;cursor:not-allowed;animation:none}
@@ -1347,7 +1352,8 @@ var BUSYLABEL={
   listDocs:['โหลดรายการที่บันทึก'], getDoc:['เปิดรายการเพื่อแก้ไข'], productDetail:['โหลดประวัติสินค้า'],
   summary:['คำนวณสรุปต้นทุน-กำไร','รวมยอดซื้อ ผลิต ขาย และต้นทุนต่อซอง']
 };
-var BUSY_BG={bootstrap:1}, BUSYQ=[], _busyTick=null, _bgCount=0;
+var BUSY_BG={bootstrap:1, setNoReceipt:1},   /* setNoReceipt: ปุ่มหมุนในตัว ไม่ขึ้นป๊อปอัป */
+   _bgUnused=0, BUSYQ=[], _busyTick=null, _bgCount=0;
 function busyStart(a){
   if(BUSY_BG[a]){ _bgCount++; $('topbar').hidden=false; return {bg:true}; }
   var L=BUSYLABEL[a]||['กำลังทำงาน'], job={a:a,title:L[0],sub:L[1]||'',t0:Date.now(),note:''};
@@ -1842,23 +1848,14 @@ function openRcpPick(){
     RPK=(r.docs||[]).filter(function(d){ return !d.cancelled; }); renderRcpPick();
   }).catch(function(e){ $('rpkList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
 }
-function renderRcpPick(){
-  $('rpkTodo').classList.toggle('on',RPKF==='todo'); $('rpkNo').classList.toggle('on',RPKF==='no'); $('rpkAll').classList.toggle('on',RPKF==='all');
-  var q=($('rpkSearch').value||'').toLowerCase();
-  var list=RPK.filter(function(d){
-    var todo=!d.noReceipt&&(!d.receiptNo||d.owe>0.004||d.over>0.004);
-    if(RPKF==='todo'&&!todo) return false;
-    if(RPKF==='no'&&!d.noReceipt) return false;
-    return !q||((d.title||'')+' '+(d.doc||'')).toLowerCase().indexOf(q)>=0;
-  });
-  $('rpkList').innerHTML=list.length?list.map(function(d){
+function pickRow(d){
     var todo=!d.noReceipt&&(!d.receiptNo||d.owe>0.004);
     var st=d.noReceipt?'<span style="color:var(--muted);font-weight:600">ลูกค้าไม่รับใบเสร็จ</span>'
       :!d.receiptNo?'<span style="color:var(--warn);font-weight:600">ยังไม่ออกใบเสร็จ</span>'
       :(d.over>0.004?'ใบเสร็จ '+esc(d.receiptNo)+' · <span style="color:var(--bad);font-weight:600">ยอดใบเสร็จเกินบิล '+f(d.over)+' · แก้ไขใบเสร็จ</span>'
       :(d.owe>0.004?'ใบเสร็จ '+esc(d.receiptNo)+(d.receiptCount>1?' ('+d.receiptCount+' งวด)':'')+' · <span style="color:var(--warn);font-weight:600">ค้างชำระ '+f(d.owe)+'</span>'
       :'<span style="color:var(--s5d)">ออกใบเสร็จครบแล้ว · '+esc(d.receiptNo)+(d.receiptCount>1?' ('+d.receiptCount+' งวด)':'')+'</span>'));
-    return '<div class="doc'+(d.noReceipt?' dim':'')+'">'+badge('receipt','rc',32)+'<div class="dx"><b>'+esc(d.title)+'</b>'+
+    return '<div class="doc'+(d.noReceipt?' dim':'')+'" data-doc="'+esc(d.doc)+'">'+badge('receipt','rc',32)+'<div class="dx"><b>'+esc(d.title)+'</b>'+
       '<small>'+d.date+' · '+esc(d.doc)+' · '+st+' · '+payLabel(d.proofUrl)+'</small>'+
       rcSeg(d)+
       '</div>'+
@@ -1870,7 +1867,17 @@ function renderRcpPick(){
           : (d.over>0.004?'<button class="op c-orange" title="แก้ไขใบเสร็จ" onclick="openReceipt(\''+esc(d.doc)+'\',\''+esc(d.receiptNo)+'\')">'+ic('edit')+'</button>':'')+
             (d.receiptUrl?'<button class="op c-brown" title="ดูใบเสร็จ" onclick="window.open(\''+esc(d.receiptUrl)+'\',\'_blank\')">'+ic('file')+'</button>':''))+
       '</div></div>';
-  }).join(''):'<div class="empty">'+(RPKF==='all'?'ยังไม่มีบิลขาย':(RPKF==='no'?'ไม่มีบิลที่เลือกไม่ออกใบเสร็จ':'ไม่มีบิลที่รอออกใบเสร็จ'))+'</div>';
+}
+function renderRcpPick(){
+  $('rpkTodo').classList.toggle('on',RPKF==='todo'); $('rpkNo').classList.toggle('on',RPKF==='no'); $('rpkAll').classList.toggle('on',RPKF==='all');
+  var q=($('rpkSearch').value||'').toLowerCase();
+  var list=RPK.filter(function(d){
+    var todo=!d.noReceipt&&(!d.receiptNo||d.owe>0.004||d.over>0.004);
+    if(RPKF==='todo'&&!todo) return false;
+    if(RPKF==='no'&&!d.noReceipt) return false;
+    return !q||((d.title||'')+' '+(d.doc||'')).toLowerCase().indexOf(q)>=0;
+  });
+  $('rpkList').innerHTML=list.length?list.map(pickRow).join(''):'<div class="empty">'+(RPKF==='all'?'ยังไม่มีบิลขาย':(RPKF==='no'?'ไม่มีบิลที่เลือกไม่ออกใบเสร็จ':'ไม่มีบิลที่รอออกใบเสร็จ'))+'</div>';
 }
 /* ── ตัวเลือก ออกใบเสร็จ / ไม่ออก ── (บิลที่ยังไม่มีใบเสร็จเท่านั้น)
    ไม่ออก = ปิดปุ่มออกใบเสร็จ · ออกใบเสร็จ = เปิดกลับ */
@@ -1878,18 +1885,35 @@ function rcSeg(d){
   if(d.receiptNo) return '';
   var no=!!d.noReceipt, k=esc(d.doc);
   return '<span class="rcseg" role="group" aria-label="ออกใบเสร็จหรือไม่">'+
-    '<button class="'+(no?'':'on')+'" onclick="setNoRc(\''+k+'\',false)">ออกใบเสร็จ</button>'+
-    '<button class="'+(no?'on no':'')+'" onclick="setNoRc(\''+k+'\',true)">ไม่ออก</button></span>';
+    '<button class="'+(no?'':'on')+'" onclick="setNoRc(\''+k+'\',false,this)">ออกใบเสร็จ</button>'+
+    '<button class="'+(no?'on no':'')+'" onclick="setNoRc(\''+k+'\',true,this)">ไม่ออก</button></span>';
 }
-function setNoRc(doc,on){
+function setNoRc(doc,on,btn){
   var cur=(RPK.concat(DOCROWS||[])).filter(function(d){return d.doc===doc;})[0];
   if(cur&&!!cur.noReceipt===on) return;
+  /* ปุ่มหมุนในตัว: ล็อกทั้งคู่ระหว่างบันทึก กันกดซ้ำ */
+  var seg=btn&&btn.parentNode, keep=btn?btn.innerHTML:'';
+  if(seg){ seg.classList.add('saving'); [].forEach.call(seg.querySelectorAll('button'),function(b){b.disabled=true;}); btn.innerHTML='<i class="spin" aria-hidden="true"></i>กำลังบันทึก'; }
   api('setNoReceipt',{docNo:doc,on:on}).then(function(){
     RPK.forEach(function(d){ if(d.doc===doc) d.noReceipt=on; });
     (DOCROWS||[]).forEach(function(d){ if(d.doc===doc) d.noReceipt=on; });
     toast(on?'บิล '+doc+' · ไม่ออกใบเสร็จ':'บิล '+doc+' · เปิดให้ออกใบเสร็จได้แล้ว');
-    if(CURSCREEN==='rcppick') renderRcpPick(); else if(CURSCREEN==='docs') loadDocs();
-  }).catch(function(e){ toast(e.message,'err'); });
+    /* วาดใหม่เฉพาะจุดที่เปลี่ยน อยู่หน้าเดิม ตำแหน่งเดิม */
+    if(CURSCREEN==='rcppick'){
+      var row=seg&&seg.closest('.doc'), d=RPK.filter(function(x){return x.doc===doc;})[0];
+      if(row&&d){
+        var h0=row.offsetHeight, t=document.createElement('div'); t.innerHTML=pickRow(d);
+        var nr=t.firstChild; row.replaceWith(nr);
+        if(nr.offsetHeight<h0) nr.style.minHeight=h0+'px';   /* คงความสูงแถว หน้าจอไม่กระตุก */
+      }
+    } else if(seg){
+      var d2=(DOCROWS||[]).filter(function(x){return x.doc===doc;})[0];
+      if(d2){ var t2=document.createElement('div'); t2.innerHTML=rcSeg(d2); seg.replaceWith(t2.firstChild); }
+    }
+  }).catch(function(e){
+    toast(e.message,'err');
+    if(seg){ seg.classList.remove('saving'); [].forEach.call(seg.querySelectorAll('button'),function(b){b.disabled=false;}); btn.innerHTML=keep; }
+  });
 }
 function rcpBack(){
   if(RCPBACK==='rcppick') openRcpPick();

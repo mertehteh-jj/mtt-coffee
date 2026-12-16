@@ -1,5 +1,5 @@
 /* เปลี่ยนเลขนี้ทุกครั้งที่แก้ index.html เพื่อบังคับให้เครื่องที่ติดตั้งไว้โหลดของใหม่ */
-const CACHE = 'mtt-v62';   // 2026.12.16 ตัวเลือก ออก/ไม่ออก ใบเสร็จในรายการขาย
+const CACHE = 'mtt-v63';   // 2026.12.16 ปุ่มออก/ไม่ออกใบเสร็จแบบหมุนในตัว อยู่ที่เดิม
 const ASSETS = ['./', './index.html', './manifest.json', './mtt-logo-192.png', './mtt-logo-512.png', './logo.png'];
 
 self.addEventListener('install', e => {
