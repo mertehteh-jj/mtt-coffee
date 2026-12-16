@@ -337,6 +337,10 @@ details.more[open] summary::before{content:'▾ ';}
 .chkline input,.nrc input{-webkit-appearance:checkbox;appearance:auto;padding:0;border:0;background:none;box-shadow:none;min-height:0}
 .chkline input{width:18px;height:18px;margin:1px 0 0;flex:0 0 auto;accent-color:var(--acc)}
 .chkline small{display:block;color:var(--muted);font-size:11.5px}
+.rcseg{display:inline-flex;margin-top:6px;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+.rcseg button{border:0;background:none;font-family:var(--f);font-size:11.5px;padding:4px 11px;color:var(--ink2);cursor:pointer;min-height:26px}
+.rcseg button.on{background:var(--rc);color:var(--rcd);font-weight:600}
+.rcseg button.on.no{background:#EDE6DE;color:var(--ink)}
 .nrc{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink2);margin-top:4px;cursor:pointer}
 .nrc input{width:15px;height:15px;margin:0;accent-color:var(--acc)}
 .op[disabled]{opacity:.35;cursor:not-allowed;animation:none}
@@ -1856,11 +1860,11 @@ function renderRcpPick(){
       :'<span style="color:var(--s5d)">ออกใบเสร็จครบแล้ว · '+esc(d.receiptNo)+(d.receiptCount>1?' ('+d.receiptCount+' งวด)':'')+'</span>'));
     return '<div class="doc'+(d.noReceipt?' dim':'')+'">'+badge('receipt','rc',32)+'<div class="dx"><b>'+esc(d.title)+'</b>'+
       '<small>'+d.date+' · '+esc(d.doc)+' · '+st+' · '+payLabel(d.proofUrl)+'</small>'+
-      (!d.receiptNo?'<label class="nrc"><input type="checkbox"'+(d.noReceipt?' checked':'')+' onchange="toggleNoRc(\''+esc(d.doc)+'\',this)"> ไม่ออกใบเสร็จ</label>':'')+
+      rcSeg(d)+
       '</div>'+
       '<div class="da">'+f(d.amt)+'</div><div class="ops">'+
       (d.noReceipt
-        ? '<button class="op" disabled title="ลูกค้าไม่รับใบเสร็จ · เอาติ๊ก &quot;ไม่ออกใบเสร็จ&quot; ออกเพื่อเปิดใช้">'+ic('receipt')+'</button>'
+        ? '<button class="op" disabled title="ลูกค้าไม่รับใบเสร็จ · กด &quot;ออกใบเสร็จ&quot; เพื่อเปิดใช้">'+ic('receipt')+'</button>'
         : todo
           ? '<button class="op c-green blink" title="'+(d.receiptNo?'ออกใบเสร็จงวดถัดไป':'ออกใบเสร็จ')+'" onclick="openReceipt(\''+esc(d.doc)+'\')">'+ic('receipt')+'</button>'
           : (d.over>0.004?'<button class="op c-orange" title="แก้ไขใบเสร็จ" onclick="openReceipt(\''+esc(d.doc)+'\',\''+esc(d.receiptNo)+'\')">'+ic('edit')+'</button>':'')+
@@ -1868,14 +1872,24 @@ function renderRcpPick(){
       '</div></div>';
   }).join(''):'<div class="empty">'+(RPKF==='all'?'ยังไม่มีบิลขาย':(RPKF==='no'?'ไม่มีบิลที่เลือกไม่ออกใบเสร็จ':'ไม่มีบิลที่รอออกใบเสร็จ'))+'</div>';
 }
-/* ติ๊ก = ไม่ออกใบเสร็จ (ปิดปุ่ม) · เอาติ๊กออก = เปิดปุ่มกลับ */
-function toggleNoRc(doc,el){
-  var on=el.checked;
+/* ── ตัวเลือก ออกใบเสร็จ / ไม่ออก ── (บิลที่ยังไม่มีใบเสร็จเท่านั้น)
+   ไม่ออก = ปิดปุ่มออกใบเสร็จ · ออกใบเสร็จ = เปิดกลับ */
+function rcSeg(d){
+  if(d.receiptNo) return '';
+  var no=!!d.noReceipt, k=esc(d.doc);
+  return '<span class="rcseg" role="group" aria-label="ออกใบเสร็จหรือไม่">'+
+    '<button class="'+(no?'':'on')+'" onclick="setNoRc(\''+k+'\',false)">ออกใบเสร็จ</button>'+
+    '<button class="'+(no?'on no':'')+'" onclick="setNoRc(\''+k+'\',true)">ไม่ออก</button></span>';
+}
+function setNoRc(doc,on){
+  var cur=(RPK.concat(DOCROWS||[])).filter(function(d){return d.doc===doc;})[0];
+  if(cur&&!!cur.noReceipt===on) return;
   api('setNoReceipt',{docNo:doc,on:on}).then(function(){
     RPK.forEach(function(d){ if(d.doc===doc) d.noReceipt=on; });
+    (DOCROWS||[]).forEach(function(d){ if(d.doc===doc) d.noReceipt=on; });
     toast(on?'บิล '+doc+' · ไม่ออกใบเสร็จ':'บิล '+doc+' · เปิดให้ออกใบเสร็จได้แล้ว');
-    renderRcpPick();
-  }).catch(function(e){ el.checked=!on; toast(e.message,'err'); });
+    if(CURSCREEN==='rcppick') renderRcpPick(); else if(CURSCREEN==='docs') loadDocs();
+  }).catch(function(e){ toast(e.message,'err'); });
 }
 function rcpBack(){
   if(RCPBACK==='rcppick') openRcpPick();
@@ -2833,7 +2847,7 @@ function idPageHTML(k,title,no){
 function idNotReady(k){ var st=IDC[k]; return !!(st&&st.busy); }
 
 /* ══════════ รายการที่บันทึก · แก้ไข · ลบ ══════════ */
-var DOCKIND='buyParchment', EDIT=null;
+var DOCKIND='buyParchment', EDIT=null, DOCROWS=[];
 var KINDLABEL={buyParchment:'1 ซื้อกะลา',buyGreen:'1B ซื้อสารเขียว',mill:'2 ผลิตสารเขียว',roast:'3 ผลิตเมล็ดคั่ว',
                buyMaterial:'4 ซื้อวัสดุ',sell:'5 ขาย',issue:'ตัดจ่าย'};
 var KINDFORM={buyParchment:'f1',buyGreen:'fg',mill:'f2',roast:'f3',buyMaterial:'f4',sell:'f5',issue:'other'};
@@ -2848,6 +2862,7 @@ function loadDocs(){
   }).join('');
   $('docList').innerHTML='<div class="empty">กำลังโหลด…</div>';
   api('listDocs',{kind:DOCKIND,limit:40}).then(function(r){
+    DOCROWS=r.docs||[];
     $('docList').innerHTML=r.docs.length?r.docs.map(function(d){
       var dp=(DOCKIND==='buyMaterial'||DOCKIND==='issue')?PN(d.title):null;
       return '<div class="doc'+(d.cancelled?' off':'')+'">'+(dp?itemArt(dp,32,true):badge(KINDIC[DOCKIND]||'bean',KINDCOL[DOCKIND]||'s6',32))+
@@ -2856,8 +2871,8 @@ function loadDocs(){
         (d.receiptNo?' · <span style="color:var(--s5d)">ใบเสร็จ '+esc(d.receiptNo)+(d.receiptCount>1?' ('+d.receiptCount+' งวด)':'')+'</span>':'')+
         (d.receiptNo&&d.owe>0.004?' · <span style="color:var(--warn);font-weight:600">ค้างชำระ '+f(d.owe)+'</span>':'')+
         (d.receiptNo&&d.over>0.004?' · <span style="color:var(--bad);font-weight:600">ยอดใบเสร็จเกินบิล '+f(d.over)+'</span>':'')+
-        (DOCKIND==='sell'&&d.noReceipt&&!d.receiptNo?' · <span style="color:var(--muted)">ไม่รับใบเสร็จ</span>':'')+
-        (DOCKIND==='sell'?' · '+payLabel(d.proofUrl):'')+'</small></div>'+
+        (DOCKIND==='sell'?' · '+payLabel(d.proofUrl):'')+'</small>'+
+        (DOCKIND==='sell'&&!d.cancelled?rcSeg(d):'')+'</div>'+
         '<div class="da">'+f(d.amt)+'</div>'+
         (d.cancelled?'':'<div class="ops">'+
           (DOCKIND==='sell'?
