@@ -171,6 +171,18 @@ nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5;st
 .seg button.on{background:var(--card);color:var(--ink);font-weight:500;box-shadow:0 0 0 1px var(--line)}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;margin-bottom:10px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
+/* ── ปุ่มเลือกรายการที่บันทึก: มือถือ = ตาราง 4 ช่อง 2 แถว (เห็นครบ) · จอกว้าง = แถวเดียว ── */
+.kgrid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.kgrid button{display:flex;align-items:center;gap:6px;border:1.5px solid transparent;background:var(--kc);color:var(--kd);
+  border-radius:99px;padding:8px 14px;font-family:var(--f);font-size:13px;font-weight:500;cursor:pointer;min-height:40px}
+.kgrid button .ic{width:18px;height:18px;stroke-width:1.7}
+.kgrid button.on{background:var(--kd);color:#fff;font-weight:600;box-shadow:0 3px 10px rgba(34,26,21,.22)}
+@media (max-width:720px){
+  .kgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .kgrid button{flex-direction:column;justify-content:center;gap:4px;border-radius:14px;padding:9px 3px 8px;min-height:72px;
+    font-size:11.5px;line-height:1.25;text-align:center}
+  .kgrid button .ic{width:21px;height:21px}
+}
 .chips button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 13px;font-size:12.5px;
               color:var(--ink2);white-space:nowrap;cursor:pointer;font-family:var(--f);display:inline-flex;align-items:center;gap:5px}
 .chips button.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}
@@ -806,7 +818,7 @@ details.more[open] summary::before{content:'▾ ';}
 <section id="s-docs" class="screen">
   <div class="top"><button class="back" onclick="backFromDocs()">‹</button><h2 id="docTitle" style="flex:1">รายการที่บันทึก</h2></div>
   <div class="wrap">
-    <div class="chips" id="docKinds"></div>
+    <div class="kgrid" id="docKinds" role="group" aria-label="เลือกรายการ"></div>
     <div class="card"><div id="docList"><div class="empty">กำลังโหลด…</div></div></div>
     <button class="btn ghost" onclick="openReceiptList()">ดูใบเสร็จที่ออกแล้วทั้งหมด</button>
     <div class="hint">การลบจะย้อนผลกระทบต่อสต๊อกให้อัตโนมัติ และทำเครื่องหมายยกเลิกไว้ในชีต ไม่ถูกนับในยอดสรุปอีก แต่ยังตรวจสอบย้อนหลังได้</div>
@@ -2871,9 +2883,13 @@ function idPageHTML(k,title,no){
 function idNotReady(k){ var st=IDC[k]; return !!(st&&st.busy); }
 
 /* ══════════ รายการที่บันทึก · แก้ไข · ลบ ══════════ */
-var DOCKIND='buyParchment', EDIT=null, DOCROWS=[];
-var KINDLABEL={buyParchment:'1 ซื้อกะลา',buyGreen:'1B ซื้อสารเขียว',mill:'2 ผลิตสารเขียว',roast:'3 ผลิตเมล็ดคั่ว',
-               buyMaterial:'4 ซื้อวัสดุ',sell:'5 ขาย',issue:'ตัดจ่าย'};
+var DOCKIND='sell', EDIT=null, DOCROWS=[];
+/* ลำดับปุ่ม: ที่ใช้บ่อยขึ้นก่อน · ซื้อกะลา/ผลิตสารเขียว (ไม่ได้ใช้ตั้งแต่ปีการผลิต 70) ไว้ท้าย */
+var KINDLABEL={buyGreen:'1B ซื้อสารเขียว',roast:'3 ผลิตเมล็ดคั่ว',buyMaterial:'4 ซื้อวัสดุ',sell:'5 ขาย',
+               issue:'ตัดจ่าย',buyParchment:'1 ซื้อกะลา',mill:'2 ผลิตสารเขียว'};
+/* สีปุ่มแต่ละรายการ: ตั้งให้ต่างกันชัด ๆ [พื้นอ่อน, สีเข้ม] */
+var KINDCOL={buyGreen:['#E3EEDC','#3F6B35'],roast:['#EBDDD0','#6B4227'],buyMaterial:['#E1E8F0','#3D5A78'],
+             sell:['#F4DCD6','#A23B2C'],issue:['#ECE2F0','#6E4A85'],buyParchment:['#F5EACB','#8A6416'],mill:['#DCEEEB','#2E6E66']};
 var KINDFORM={buyParchment:'f1',buyGreen:'fg',mill:'f2',roast:'f3',buyMaterial:'f4',sell:'f5',issue:'other'};
 
 function openDocs(kind){ DOCKIND=kind||DOCKIND; go('docs'); loadDocs(); }
@@ -2882,7 +2898,9 @@ function backFromDocs(){ go(EDIT?KINDFORM[EDIT.kind]:(CURTAB==='doc'?'doc':'rec'
 function loadDocs(){
   $('docTitle').textContent='รายการ '+KINDLABEL[DOCKIND];
   $('docKinds').innerHTML=Object.keys(KINDLABEL).map(function(k){
-    return '<button class="'+(DOCKIND===k?'on':'')+'" onclick="DOCKIND=\''+k+'\';loadDocs()">'+ic(KINDIC[k]||'bean','sm')+KINDLABEL[k]+'</button>';
+    var c=KINDCOL[k]||['#E9E3D9','#4A3F35'];
+    return '<button class="'+(DOCKIND===k?'on':'')+'" style="--kc:'+c[0]+';--kd:'+c[1]+'" aria-pressed="'+(DOCKIND===k)+'" '+
+      'onclick="DOCKIND=\''+k+'\';loadDocs()">'+ic(KINDIC[k]||'bean')+'<span>'+KINDLABEL[k]+'</span></button>';
   }).join('');
   $('docList').innerHTML='<div class="empty">กำลังโหลด…</div>';
   api('listDocs',{kind:DOCKIND,limit:40}).then(function(r){
