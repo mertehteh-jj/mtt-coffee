@@ -1,5 +1,5 @@
 /* เปลี่ยนเลขนี้ทุกครั้งที่แก้ index.html เพื่อบังคับให้เครื่องที่ติดตั้งไว้โหลดของใหม่ */
-const CACHE = 'mtt-v64';   // 2026.12.17 เมนูรายการบันทึกแบบตาราง 4 ช่อง สีต่างกัน
+const CACHE = 'mtt-v65';   // 2026.12.17 ปุ่มประเภทสินค้าในหน้าสต๊อกแบบตาราง สีต่างกัน
 const ASSETS = ['./', './index.html', './manifest.json', './mtt-logo-192.png', './mtt-logo-512.png', './logo.png'];
 
 self.addEventListener('install', e => {

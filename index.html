@@ -177,8 +177,12 @@ nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5;st
   border-radius:99px;padding:8px 14px;font-family:var(--f);font-size:13px;font-weight:500;cursor:pointer;min-height:40px}
 .kgrid button .ic{width:18px;height:18px;stroke-width:1.7}
 .kgrid button.on{background:var(--kd);color:#fff;font-weight:600;box-shadow:0 3px 10px rgba(34,26,21,.22)}
+.kgrid .kn{font-size:10.5px;font-weight:600;opacity:.75;margin-left:5px}
+#typeChips{--kcols:4}
 @media (max-width:720px){
-  .kgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .kgrid{display:grid;grid-template-columns:repeat(var(--kcols,4),minmax(0,1fr));gap:8px}
+  #typeChips{gap:6px}
+  .kgrid .kn{display:block;margin:1px 0 0}
   .kgrid button{flex-direction:column;justify-content:center;gap:4px;border-radius:14px;padding:9px 3px 8px;min-height:72px;
     font-size:11.5px;line-height:1.25;text-align:center}
   .kgrid button .ic{width:21px;height:21px}
@@ -733,7 +737,7 @@ details.more[open] summary::before{content:'▾ ';}
   <div class="top"><h2>สต๊อก</h2><button class="link" onclick="openNew()">+ เพิ่มสินค้า</button></div>
   <div class="wrap">
     <input id="pSearch" placeholder="ค้นหาชื่อหรือรหัส" oninput="renderProducts()" style="margin-bottom:11px">
-    <div class="chips" id="typeChips"></div>
+    <div class="kgrid" id="typeChips" role="group" aria-label="ประเภทสินค้า"></div>
     <div id="pList"></div>
   </div>
 </section>
@@ -1158,6 +1162,10 @@ function ic(n,c){ return '<svg class="ic'+(c?' '+c:'')+'" aria-hidden="true"><us
 var KINDIC={buyParchment:'sack',buyGreen:'greenbag',mill:'mill',roast:'roast',buyMaterial:'pouch',sell:'togo',issue:'trash'};
 var KINDCOL={buyParchment:'s1',buyGreen:'s1b',mill:'s2',roast:'s3',buyMaterial:'s4',sell:'s5',issue:'s6'};
 var TYPEIC={'กาแฟกะลา':'sack','สารเขียว':'bean','เมล็ดคั่ว':'roast','วัสดุอุปกรณ์':'pouch'};
+/* สีปุ่มประเภทสินค้า [พื้นอ่อน, สีเข้ม] · ประเภทอื่นที่เพิ่มเองใช้สีในชุด _x */
+var TYPEBTN={'':['#ECE5DC','#3A2A20'],'สารเขียว':['#E3EEDC','#3F6B35'],'เมล็ดคั่ว':['#EBDDD0','#6B4227'],
+             'วัสดุอุปกรณ์':['#E1E8F0','#3D5A78'],'กาแฟกะลา':['#F5EACB','#8A6416'],
+             _x:[['#ECE2F0','#6E4A85'],['#DCEEEB','#2E6E66'],['#F4DCD6','#A23B2C']]};
 var TYPECOL={'กาแฟกะลา':'s1','สารเขียว':'s2','เมล็ดคั่ว':'s3','วัสดุอุปกรณ์':'s4'};
 var ROASTCOL=['#C9A57A','#A5754F','#7A4F35','#4B3122'];   /* อ่อน → เข้ม */
 function badge(n,col,sz){
@@ -3824,9 +3832,17 @@ var LASTPB=null;
 function renderProducts(){
   if(!DATA) return;
   var q=($('pSearch').value||'').toLowerCase();
-  var types=[''].concat(DATA.settings.types);
-  $('typeChips').innerHTML=types.map(function(c){
-    return '<button class="'+(TF===c?'on':'')+'" onclick="TF=\''+esc(c)+'\';renderProducts()">'+(c?ic(TYPEIC[c]||'box','sm'):'')+(c||'ทั้งหมด')+'</button>';
+  /* ปุ่มประเภท: แบบตารางไอคอนเดียวกับหน้ารายการที่บันทึก · กาแฟกะลาไว้ท้าย (ไม่ได้ใช้ตั้งแต่ปีการผลิต 70) */
+  var tl=(DATA.settings.types||[]).slice().sort(function(a,b){ return (a==='กาแฟกะลา')-(b==='กาแฟกะลา'); });
+  var types=[''].concat(tl);
+  var cnt=function(c){ return DATA.products.filter(function(p){ return !c||p.type===c; }).length; };
+  /* ไม่เกิน 5 ประเภท: แถวเดียวบนมือถือ · มากกว่านั้น: 4 ช่องต่อแถว */
+  $('typeChips').style.setProperty('--kcols',types.length<=5?types.length:4);
+  $('typeChips').innerHTML=types.map(function(c,i){
+    var col=TYPEBTN[c]||TYPEBTN._x[i%TYPEBTN._x.length];
+    return '<button class="'+(TF===c?'on':'')+'" style="--kc:'+col[0]+';--kd:'+col[1]+'" aria-pressed="'+(TF===c)+'" '+
+      'onclick="TF=\''+esc(c)+'\';renderProducts()">'+ic(c?(TYPEIC[c]||'box'):'jar')+
+      '<span>'+esc(c||'ทั้งหมด')+'<small class="kn">'+cnt(c)+' รายการ</small></span></button>';
   }).join('');
   var list=DATA.products.filter(function(p){
     if(TF&&p.type!==TF) return false;
